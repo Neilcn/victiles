@@ -38,7 +38,7 @@
             "desktop_image": "shopify://shop_images/christmas_sale_desktop.jpg",
             "desktop_text_vertical_position": "center",
             "desktop_text_horizontal_position": "center",
-            "mobile_image": "shopify://shop_images/Charcoal_Black_Friday_Sale_Banner.png",
+            "mobile_image": "shopify://shop_images/christmas_sale_mobile.jpg",
             "mobile_text_vertical_position": "center",
             "mobile_text_horizontal_position": "center",
             "out-background-color": "rgba(0,0,0,0)",
