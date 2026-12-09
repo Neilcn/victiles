@@ -23,10 +23,9 @@
         },
         "announcement_DKVb4L": {
           "type": "announcement",
-          "disabled": true,
           "settings": {
-            "text": "Black Friday Sale Extra 10% Off",
-            "link": ""
+            "text": "Christmas Sale Extra 10% Off",
+            "link": "shopify://pages/christmas-sale"
           }
         },
         "announcement_dzfXyR": {
