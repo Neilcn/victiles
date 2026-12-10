@@ -62,12 +62,150 @@
     "collection_list_kNirjw": {
       "type": "collection-list",
       "blocks": {
+        "featured_collection_BLL8cc": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "vanity-kingsley-collection",
+            "text_collection": "Kingsley"
+          }
+        },
+        "featured_collection_WxAqBh": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "vanity-noma-collection",
+            "text_collection": "Noma"
+          }
+        },
+        "featured_collection_cKTKLf": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "vanity-windsor-collection",
+            "text_collection": "Windsor"
+          }
+        },
+        "featured_collection_iJUCmH": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "vanity-bristol-collection",
+            "image_collection": "shopify://shop_images/cwh68-1200wm-mi-1100-1024x784.webp",
+            "text_collection": "Bristol"
+          }
+        },
+        "featured_collection_M4w6rt": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "vanity-duplex-wall-hung-collection",
+            "text_collection": "Duplex (Wall Hung)"
+          }
+        },
+        "featured_collection_g9yANW": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "vanity-duplex-floor-standing-collection",
+            "text_collection": "Duplex (Floor Standing)"
+          }
+        },
         "featured_collection_3diYyi": {
           "type": "featured_collection",
           "settings": {
             "collection": "vanity-hudson-collection",
             "image_collection": "shopify://shop_images/sk68-1500a6-mi-800_81396ef4-069f-4f48-97b1-4cb70dda35c1.webp",
             "text_collection": "Hudson"
+          }
+        },
+        "featured_collection_NzAzRe": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "vanity-plateau-collection",
+            "image_collection": "shopify://shop_images/IMG_0010-1500D-1-1024x700.webp",
+            "text_collection": "Plateau"
+          }
+        },
+        "featured_collection_4gefMh": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "vanity-elena-collection",
+            "image_collection": "shopify://shop_images/ELENA-MB-768x591.png",
+            "text_collection": "Elena"
+          }
+        },
+        "featured_collection_D3pihk": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "vanity-mina-collection",
+            "text_collection": "Mina"
+          }
+        },
+        "featured_collection_h9HFad": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "vanity-quinn-collection",
+            "text_collection": "Quinn"
+          }
+        },
+        "featured_collection_fJ3CR8": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "vanity-luna-collection",
+            "text_collection": "Luna"
+          }
+        },
+        "featured_collection_RXxNjy": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "vanity-tobi-collection",
+            "image_collection": "shopify://shop_images/IMG_0198-1536x1026.webp",
+            "text_collection": "Tobi"
+          }
+        },
+        "featured_collection_exU9CW": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "vanity-royce-collection",
+            "image_collection": "shopify://shop_images/IMG_0281-1536x1024.png",
+            "text_collection": "Royce"
+          }
+        },
+        "featured_collection_yrCFKg": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "vanity-sammy-collection",
+            "text_collection": "Sammy"
+          }
+        },
+        "featured_collection_qtRKyg": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "vanity-willow-collection",
+            "text_collection": "Willow"
+          }
+        },
+        "featured_collection_kErRyi": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "vanity-core-collection",
+            "text_collection": "Core"
+          }
+        },
+        "featured_collection_ff3CKh": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "vanity-blair-floor-standing-collection",
+            "text_collection": "Blair"
+          }
+        },
+        "featured_collection_wymT4b": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "vanity-blair-wall-hung-collection",
+            "text_collection": "Blair Wall Hung"
+          }
+        },
+        "featured_collection_tM698z": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "vanity-serin-collection",
+            "text_collection": "Serin"
           }
         },
         "featured_collection_UkFkiw": {
@@ -86,52 +224,12 @@
             "text_collection": "Mornington"
           }
         },
-        "featured_collection_iLNK4C": {
-          "type": "featured_collection",
-          "settings": {
-            "collection": "vanity-elena-collection",
-            "image_collection": "shopify://shop_images/ELENA-MB-768x591.png",
-            "text_collection": "Elena"
-          }
-        },
         "featured_collection_QGz7Mb": {
           "type": "featured_collection",
           "settings": {
             "collection": "vanity-brighton-collection",
             "image_collection": "shopify://shop_images/2_169beb78-21ba-4542-870b-decb1ca419c5.webp",
             "text_collection": "Brighton"
-          }
-        },
-        "featured_collection_GxcxGh": {
-          "type": "featured_collection",
-          "settings": {
-            "collection": "vanity-plateau-collection",
-            "image_collection": "shopify://shop_images/IMG_0010-1500D-1-1024x700.webp",
-            "text_collection": "Blair"
-          }
-        },
-        "featured_collection_DFrKVV": {
-          "type": "featured_collection",
-          "settings": {
-            "collection": "vanity-tobi-collection",
-            "image_collection": "shopify://shop_images/IMG_0198-1536x1026.webp",
-            "text_collection": "Tobi"
-          }
-        },
-        "featured_collection_Yt8rm8": {
-          "type": "featured_collection",
-          "settings": {
-            "collection": "vanity-royce-collection",
-            "image_collection": "shopify://shop_images/IMG_0281-1536x1024.png",
-            "text_collection": "Royce"
-          }
-        },
-        "featured_collection_g6f9az": {
-          "type": "featured_collection",
-          "settings": {
-            "collection": "vanity-bristol-collection",
-            "image_collection": "shopify://shop_images/cwh68-1200wm-mi-1100-1024x784.webp",
-            "text_collection": "Bristol"
           }
         },
         "featured_collection_949D7R": {
@@ -159,15 +257,29 @@
         }
       },
       "block_order": [
+        "featured_collection_BLL8cc",
+        "featured_collection_WxAqBh",
+        "featured_collection_cKTKLf",
+        "featured_collection_iJUCmH",
+        "featured_collection_M4w6rt",
+        "featured_collection_g9yANW",
         "featured_collection_3diYyi",
+        "featured_collection_NzAzRe",
+        "featured_collection_4gefMh",
+        "featured_collection_D3pihk",
+        "featured_collection_h9HFad",
+        "featured_collection_fJ3CR8",
+        "featured_collection_RXxNjy",
+        "featured_collection_exU9CW",
+        "featured_collection_yrCFKg",
+        "featured_collection_qtRKyg",
+        "featured_collection_kErRyi",
+        "featured_collection_ff3CKh",
+        "featured_collection_wymT4b",
+        "featured_collection_tM698z",
         "featured_collection_UkFkiw",
         "featured_collection_wzNUVG",
-        "featured_collection_iLNK4C",
         "featured_collection_QGz7Mb",
-        "featured_collection_GxcxGh",
-        "featured_collection_DFrKVV",
-        "featured_collection_Yt8rm8",
-        "featured_collection_g6f9az",
         "featured_collection_949D7R",
         "featured_collection_NLGfEP",
         "featured_collection_pfzB3d"
