@@ -193,7 +193,9 @@
         "featured_collection_7Rm7He"
       ],
       "custom_css": [
-        "h2.headline__title {font-size: 20px; font-weight: 100;}"
+        "h2.headline__title {font-size: 20px; font-weight: 100;}",
+        ".card__picture {display: block; aspect-ratio: 1; overflow: hidden;}",
+        ".card__img {width: 100%; height: 100%; object-fit: cover;}"
       ],
       "name": "t:sections.collection-list.presets.name",
       "settings": {
