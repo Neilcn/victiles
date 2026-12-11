@@ -65,49 +65,76 @@
         "featured_collection_3diYyi": {
           "type": "featured_collection",
           "settings": {
-            "collection": "vanity-hudson-collection",
-            "image_collection": "shopify://shop_images/sk68-1500a6-mi-800_81396ef4-069f-4f48-97b1-4cb70dda35c1.webp",
-            "text_collection": "Hudson"
+            "collection": "vanity-kingsley-collection",
+            "image_collection": "shopify://shop_images/sk69-900a9-1.jpg",
+            "text_collection": "Kingsley"
           }
         },
         "featured_collection_DFrKVV": {
           "type": "featured_collection",
           "settings": {
-            "collection": "vanity-tobi-collection",
-            "image_collection": "shopify://shop_images/IMG_0198-1536x1026.webp",
-            "text_collection": "Tobi"
+            "collection": "vanity-noma-collection",
+            "image_collection": "shopify://shop_images/SK70-4-scaled.jpg",
+            "text_collection": "Noma"
           }
         },
         "featured_collection_pfzB3d": {
           "type": "featured_collection",
           "settings": {
-            "collection": "vanity-glen-collection",
-            "image_collection": "shopify://shop_images/G1200-2048x2048.webp",
-            "text_collection": "Glen"
+            "collection": "vanity-duplex-floor-standing-collection",
+            "image_collection": "shopify://shop_images/098be443-8b55-48d7-a3d2-03b05ea93d04.webp",
+            "text_collection": "Duplex (Floor Standing)"
           }
         },
         "featured_collection_GyYKCp": {
           "type": "featured_collection",
           "settings": {
-            "collection": "vanity-duplex-collection",
-            "image_collection": "shopify://shop_images/WH56SK56-900WM.webp",
-            "text_collection": "Duplex"
+            "collection": "vanity-hudson-collection",
+            "text_collection": "Hudson"
           }
         },
         "featured_collection_q4YNwt": {
           "type": "featured_collection",
           "settings": {
-            "collection": "vanity-sammy-collection",
-            "image_collection": "shopify://shop_images/IMG_0455-1024x683.jpg",
-            "text_collection": "Sammy"
+            "collection": "vanity-quinn-collection",
+            "text_collection": "Quinn"
           }
         },
         "featured_collection_FgwYia": {
           "type": "featured_collection",
           "settings": {
-            "collection": "vanity-quinn-collection",
-            "image_collection": "shopify://shop_images/IMG_0028-1024x683.jpg",
-            "text_collection": "Quinn"
+            "collection": "vanity-tobi-collection",
+            "text_collection": "Tobi"
+          }
+        },
+        "featured_collection_zDXRja": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "vanity-sammy-collection",
+            "text_collection": "Sammy"
+          }
+        },
+        "featured_collection_UfteKA": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "vanity-core-collection",
+            "image_collection": "shopify://shop_images/ChatGPT-Image-Aug-24-2026-02_46_56-PM-3.png",
+            "text_collection": "Core"
+          }
+        },
+        "featured_collection_94fp4M": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "vanity-blair-floor-standing-collection",
+            "image_collection": "shopify://shop_images/Blair-Freestanding-Vanity-Natural-Timber-450mm-square.jpg",
+            "text_collection": "Blair"
+          }
+        },
+        "featured_collection_hmaBpH": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "vanity-glen-collection",
+            "text_collection": "Glen"
           }
         }
       },
@@ -117,7 +144,11 @@
         "featured_collection_pfzB3d",
         "featured_collection_GyYKCp",
         "featured_collection_q4YNwt",
-        "featured_collection_FgwYia"
+        "featured_collection_FgwYia",
+        "featured_collection_zDXRja",
+        "featured_collection_UfteKA",
+        "featured_collection_94fp4M",
+        "featured_collection_hmaBpH"
       ],
       "custom_css": [
         "h2.headline__title {font-size: 20px; font-weight: 100;}"
