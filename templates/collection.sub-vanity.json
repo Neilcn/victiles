@@ -146,6 +146,7 @@
           "type": "featured_collection",
           "settings": {
             "collection": "vanity-quinn-collection",
+            "image_collection": "shopify://shop_images/avia-nav-quinn.jpg",
             "text_collection": "Quinn"
           }
         },
@@ -161,7 +162,7 @@
           "type": "featured_collection",
           "settings": {
             "collection": "vanity-tobi-collection",
-            "image_collection": "shopify://shop_images/IMG_0198-1536x1026.webp",
+            "image_collection": "shopify://shop_images/avia-nav-tobi.jpg",
             "text_collection": "Tobi"
           }
         },
@@ -169,7 +170,7 @@
           "type": "featured_collection",
           "settings": {
             "collection": "vanity-royce-collection",
-            "image_collection": "shopify://shop_images/IMG_0281-1536x1024.png",
+            "image_collection": "shopify://shop_images/avia-nav-royce.jpg",
             "text_collection": "Royce"
           }
         },
@@ -177,6 +178,7 @@
           "type": "featured_collection",
           "settings": {
             "collection": "vanity-sammy-collection",
+            "image_collection": "shopify://shop_images/avia-nav-sammy.jpg",
             "text_collection": "Sammy"
           }
         },
