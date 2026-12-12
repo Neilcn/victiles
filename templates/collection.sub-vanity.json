@@ -229,14 +229,6 @@
             "text_collection": "Milan"
           }
         },
-        "featured_collection_wzNUVG": {
-          "type": "featured_collection",
-          "settings": {
-            "collection": "vanity-mornington-collection",
-            "image_collection": "shopify://shop_images/MOR1200O-2048x2048.webp",
-            "text_collection": "Mornington"
-          }
-        },
         "featured_collection_QGz7Mb": {
           "type": "featured_collection",
           "settings": {
@@ -245,12 +237,20 @@
             "text_collection": "Brighton"
           }
         },
-        "featured_collection_949D7R": {
+        "featured_collection_wzNUVG": {
           "type": "featured_collection",
           "settings": {
-            "collection": "vanity-erica-collection",
-            "image_collection": "shopify://shop_images/1500-1.webp",
-            "text_collection": "Erica"
+            "collection": "vanity-mornington-collection",
+            "image_collection": "shopify://shop_images/MOR1200O-2048x2048.webp",
+            "text_collection": "Mornington"
+          }
+        },
+        "featured_collection_pfzB3d": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "vanity-glen-collection",
+            "image_collection": "shopify://shop_images/G1200-2048x2048.webp",
+            "text_collection": "Glen"
           }
         },
         "featured_collection_NLGfEP": {
@@ -260,12 +260,12 @@
             "text_collection": "Elwood"
           }
         },
-        "featured_collection_pfzB3d": {
+        "featured_collection_949D7R": {
           "type": "featured_collection",
           "settings": {
-            "collection": "vanity-glen-collection",
-            "image_collection": "shopify://shop_images/G1200-2048x2048.webp",
-            "text_collection": "Glen"
+            "collection": "vanity-erica-collection",
+            "image_collection": "shopify://shop_images/1500-1.webp",
+            "text_collection": "Erica"
           }
         }
       },
@@ -291,11 +291,11 @@
         "featured_collection_wymT4b",
         "featured_collection_tM698z",
         "featured_collection_UkFkiw",
-        "featured_collection_wzNUVG",
         "featured_collection_QGz7Mb",
-        "featured_collection_949D7R",
+        "featured_collection_wzNUVG",
+        "featured_collection_pfzB3d",
         "featured_collection_NLGfEP",
-        "featured_collection_pfzB3d"
+        "featured_collection_949D7R"
       ],
       "custom_css": [
         "h2.headline__title {font-size: 20px; font-weight: 100;}",
