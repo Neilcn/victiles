@@ -66,6 +66,7 @@
           "type": "featured_collection",
           "settings": {
             "collection": "vanity-kingsley-collection",
+            "image_collection": "shopify://shop_images/avia-nav-kingsley.jpg",
             "text_collection": "Kingsley"
           }
         },
@@ -73,6 +74,7 @@
           "type": "featured_collection",
           "settings": {
             "collection": "vanity-noma-collection",
+            "image_collection": "shopify://shop_images/avia-nav-noma.jpg",
             "text_collection": "Noma"
           }
         },
@@ -80,6 +82,7 @@
           "type": "featured_collection",
           "settings": {
             "collection": "vanity-windsor-collection",
+            "image_collection": "shopify://shop_images/avia-nav-windsor.jpg",
             "text_collection": "Windsor"
           }
         },
@@ -95,6 +98,7 @@
           "type": "featured_collection",
           "settings": {
             "collection": "vanity-duplex-wall-hung-collection",
+            "image_collection": "shopify://shop_images/avia-nav-duplex-wall-hung.jpg",
             "text_collection": "Duplex (Wall Hung)"
           }
         },
@@ -102,6 +106,7 @@
           "type": "featured_collection",
           "settings": {
             "collection": "vanity-duplex-floor-standing-collection",
+            "image_collection": "shopify://shop_images/avia-nav-duplex-floor-standing.jpg",
             "text_collection": "Duplex (Floor Standing)"
           }
         },
@@ -133,6 +138,7 @@
           "type": "featured_collection",
           "settings": {
             "collection": "vanity-mina-collection",
+            "image_collection": "shopify://shop_images/avia-nav-mina.jpg",
             "text_collection": "Mina"
           }
         },
@@ -147,6 +153,7 @@
           "type": "featured_collection",
           "settings": {
             "collection": "vanity-luna-collection",
+            "image_collection": "shopify://shop_images/avia-nav-luna.jpg",
             "text_collection": "Luna"
           }
         },
@@ -177,6 +184,7 @@
           "type": "featured_collection",
           "settings": {
             "collection": "vanity-willow-collection",
+            "image_collection": "shopify://shop_images/avia-nav-willow.png",
             "text_collection": "Willow"
           }
         },
@@ -184,6 +192,7 @@
           "type": "featured_collection",
           "settings": {
             "collection": "vanity-core-collection",
+            "image_collection": "shopify://shop_images/avia-nav-core.jpg",
             "text_collection": "Core"
           }
         },
@@ -191,6 +200,7 @@
           "type": "featured_collection",
           "settings": {
             "collection": "vanity-blair-floor-standing-collection",
+            "image_collection": "shopify://shop_images/avia-nav-blair.jpg",
             "text_collection": "Blair"
           }
         },
@@ -198,6 +208,7 @@
           "type": "featured_collection",
           "settings": {
             "collection": "vanity-blair-wall-hung-collection",
+            "image_collection": "shopify://shop_images/avia-nav-blair-wall-hung.png",
             "text_collection": "Blair Wall Hung"
           }
         },
@@ -285,7 +296,9 @@
         "featured_collection_pfzB3d"
       ],
       "custom_css": [
-        "h2.headline__title {font-size: 20px; font-weight: 100;}"
+        "h2.headline__title {font-size: 20px; font-weight: 100;}",
+        ".card__picture {display: block; aspect-ratio: 1; overflow: hidden;}",
+        ".card__img {width: 100%; height: 100%; object-fit: cover;}"
       ],
       "name": "t:sections.collection-list.presets.name",
       "settings": {
