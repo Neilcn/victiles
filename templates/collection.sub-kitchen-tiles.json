@@ -185,6 +185,7 @@
       "blocks": {
         "collection_description_jk8wYL": {
           "type": "collection_description",
+          "disabled": true,
           "settings": {
             "margin_top": 36,
             "margin_bottom": 36
