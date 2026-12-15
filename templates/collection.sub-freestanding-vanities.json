@@ -82,7 +82,7 @@
           "type": "featured_collection",
           "settings": {
             "collection": "vanity-duplex-floor-standing-collection",
-            "image_collection": "shopify://shop_images/098be443-8b55-48d7-a3d2-03b05ea93d04.webp",
+            "image_collection": "shopify://shop_images/avia-nav-duplex-floor-standing.jpg",
             "text_collection": "Duplex (Floor Standing)"
           }
         },
@@ -106,6 +106,7 @@
           "type": "featured_collection",
           "settings": {
             "collection": "vanity-tobi-collection",
+            "image_collection": "shopify://shop_images/avia-nav-tobi.jpg",
             "text_collection": "Tobi"
           }
         },
