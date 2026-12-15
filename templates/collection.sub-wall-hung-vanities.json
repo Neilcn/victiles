@@ -158,20 +158,20 @@
             "text_collection": "Milan"
           }
         },
-        "featured_collection_wNGbnW": {
-          "type": "featured_collection",
-          "settings": {
-            "collection": "vanity-mornington-collection",
-            "image_collection": "shopify://shop_images/MOR1200O-2048x2048.webp",
-            "text_collection": "Mornington"
-          }
-        },
         "featured_collection_9gWbpy": {
           "type": "featured_collection",
           "settings": {
             "collection": "vanity-brighton-collection",
             "image_collection": "shopify://shop_images/2_169beb78-21ba-4542-870b-decb1ca419c5.webp",
             "text_collection": "Brighton"
+          }
+        },
+        "featured_collection_wNGbnW": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "vanity-mornington-collection",
+            "image_collection": "shopify://shop_images/MOR1200O-2048x2048.webp",
+            "text_collection": "Mornington"
           }
         },
         "featured_collection_7Rm7He": {
@@ -195,8 +195,8 @@
         "featured_collection_3NkjCR",
         "featured_collection_BeMAW6",
         "featured_collection_EHdXjt",
-        "featured_collection_wNGbnW",
         "featured_collection_9gWbpy",
+        "featured_collection_wNGbnW",
         "featured_collection_7Rm7He"
       ],
       "custom_css": [
