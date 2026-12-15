@@ -90,6 +90,7 @@
           "type": "featured_collection",
           "settings": {
             "collection": "vanity-plateau-collection",
+            "image_collection": "shopify://shop_images/IMG_0010-1500D-1-1024x700.webp",
             "text_collection": "Plateau"
           }
         },
