@@ -162,6 +162,7 @@
           "type": "featured_collection",
           "settings": {
             "collection": "vanity-mornington-collection",
+            "image_collection": "shopify://shop_images/MOR1200O-2048x2048.webp",
             "text_collection": "Mornington"
           }
         },
