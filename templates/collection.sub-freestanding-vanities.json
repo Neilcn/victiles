@@ -90,6 +90,7 @@
           "type": "featured_collection",
           "settings": {
             "collection": "vanity-hudson-collection",
+            "image_collection": "shopify://shop_images/sk68-1500a6-mi-800_81396ef4-069f-4f48-97b1-4cb70dda35c1.webp",
             "text_collection": "Hudson"
           }
         },
@@ -97,6 +98,7 @@
           "type": "featured_collection",
           "settings": {
             "collection": "vanity-quinn-collection",
+            "image_collection": "shopify://shop_images/avia-nav-quinn.jpg",
             "text_collection": "Quinn"
           }
         },
@@ -118,7 +120,7 @@
           "type": "featured_collection",
           "settings": {
             "collection": "vanity-core-collection",
-            "image_collection": "shopify://shop_images/ChatGPT-Image-Aug-24-2026-02_46_56-PM-3.png",
+            "image_collection": "shopify://shop_images/avia-nav-core.jpg",
             "text_collection": "Core"
           }
         },
@@ -126,7 +128,7 @@
           "type": "featured_collection",
           "settings": {
             "collection": "vanity-blair-floor-standing-collection",
-            "image_collection": "shopify://shop_images/Blair-Freestanding-Vanity-Natural-Timber-450mm-square.jpg",
+            "image_collection": "shopify://shop_images/avia-nav-blair.jpg",
             "text_collection": "Blair"
           }
         },
@@ -134,6 +136,7 @@
           "type": "featured_collection",
           "settings": {
             "collection": "vanity-glen-collection",
+            "image_collection": "shopify://shop_images/G1200-2048x2048.webp",
             "text_collection": "Glen"
           }
         }
