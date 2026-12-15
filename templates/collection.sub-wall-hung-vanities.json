@@ -122,6 +122,7 @@
           "type": "featured_collection",
           "settings": {
             "collection": "vanity-royce-collection",
+            "image_collection": "shopify://shop_images/avia-nav-royce.jpg",
             "text_collection": "Royce"
           }
         },
