@@ -170,6 +170,7 @@
           "type": "featured_collection",
           "settings": {
             "collection": "vanity-brighton-collection",
+            "image_collection": "shopify://shop_images/2_169beb78-21ba-4542-870b-decb1ca419c5.webp",
             "text_collection": "Brighton"
           }
         },
