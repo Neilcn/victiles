@@ -138,7 +138,7 @@
           "type": "featured_collection",
           "settings": {
             "collection": "vanity-blair-wall-hung-collection",
-            "image_collection": "shopify://shop_images/WeChat-Image_20240715161433.png",
+            "image_collection": "shopify://shop_images/avia-nav-blair-wall-hung.png",
             "text_collection": "Blair Wall Hung"
           }
         },
@@ -154,6 +154,7 @@
           "type": "featured_collection",
           "settings": {
             "collection": "vanity-milan-collection",
+            "image_collection": "shopify://shop_images/Milan150.webp",
             "text_collection": "Milan"
           }
         },
