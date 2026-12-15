@@ -114,6 +114,7 @@
           "type": "featured_collection",
           "settings": {
             "collection": "vanity-sammy-collection",
+            "image_collection": "shopify://shop_images/avia-nav-sammy.jpg",
             "text_collection": "Sammy"
           }
         },
