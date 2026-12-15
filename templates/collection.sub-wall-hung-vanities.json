@@ -106,7 +106,7 @@
           "type": "featured_collection",
           "settings": {
             "collection": "vanity-mina-collection",
-            "image_collection": "shopify://shop_images/Mina-900-square.png",
+            "image_collection": "shopify://shop_images/avia-nav-mina.jpg",
             "text_collection": "Mina"
           }
         },
