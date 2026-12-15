@@ -66,7 +66,7 @@
           "type": "featured_collection",
           "settings": {
             "collection": "vanity-windsor-collection",
-            "image_collection": "shopify://shop_images/CWH69-900-scaled.jpg",
+            "image_collection": "shopify://shop_images/avia-nav-windsor.jpg",
             "text_collection": "Windsor"
           }
         },
@@ -96,6 +96,7 @@
           "type": "featured_collection",
           "settings": {
             "collection": "vanity-elena-collection",
+            "image_collection": "shopify://shop_images/ELENA-MB-768x591.png",
             "text_collection": "Elena"
           }
         },
@@ -142,7 +143,7 @@
           "type": "featured_collection",
           "settings": {
             "collection": "vanity-serin-collection",
-            "image_collection": "shopify://shop_images/SERIN-410.png",
+            "image_collection": "shopify://shop_images/WeChat-Image_20240715161712.png",
             "text_collection": "Serin"
           }
         },
