@@ -1,0 +1,944 @@
+(() => {
+  const box = document.getElementById('vt-filters');
+  if (!box || box.dataset.bound) return;
+  const host = box.closest('collection-section');
+  const aside = host.querySelector('aside.wt-filter');
+  const grid = host.querySelector('#product-grid');
+  if (!grid) return;
+  const body = aside?.querySelector('.wt-filter__body');
+  const sort = host.querySelector('#SortBy');
+  const sortTrigger=host.querySelector('[custom-select-trigger]');
+  const d = box.dataset;
+  const url = new URL(location.href);
+  const pageSize = 12;
+  const fields = ['room','size','color','finish','look','material'];
+  const optionNames = d.groups.split('|');
+  const controls = box.querySelector('.vt-options');
+  const info = box.querySelector('.vt-info');
+  const [low, high] = controls.querySelectorAll('input');
+  const state = new URLSearchParams(location.hash.startsWith('#vt=') ? location.hash.slice(4) : '');
+  const original = [...grid.childNodes];
+  const counts = [...host.querySelectorAll('.counter__value')].map(el => [el,el.textContent]);
+  const pagination = host.querySelector('.wt-pagination-wrapper');
+  const nav = document.createElement('nav');
+  const groups = [];
+  const nativeCards = new Map([...grid.querySelectorAll('[data-vt-native]')].map(el=>[el.dataset.vtNative,el]));
+  const cache = new Map();
+  const cacheKey = 'vt.catalog.2';
+  let context = [d.context,d.total,d.sort].join(':');
+  let indexRequests=0, cardRequests=0;
+  const started = () => performance.now();
+  function valid(rows,total=+d.total) {
+    return Array.isArray(rows) && rows.length===total &&
+      rows.every(r=>r && typeof r.handle==='string' && r.handle.length && (r.price===null || Number.isInteger(r.price)) &&
+        Array.isArray(r.attrs) && r.attrs.length===fields.length && r.attrs.every(l=>Array.isArray(l)&&l.every(x=>typeof x==='string'))) &&
+      new Set(rows.map(r=>r.handle)).size===rows.length && fields.every((_,i)=>rows.some(r=>r.attrs[i].length));
+  }
+  function recent() {
+    if(!d.context) return null;
+    try {
+      const v=JSON.parse(sessionStorage.getItem(cacheKey));
+      if(!v) return null;
+      const age=Date.now()-v.time;
+      if (v.context!==context || !(age>=0 && age<120000) || !valid(v.rows)) return null;
+      return samePage(v.rows) ? v.rows : null;
+    } catch { return null; }
+  }
+  // A reorder or replacement can change the visible page without changing the total.
+  function samePage(rows) {
+    const offset=(Math.max(1,Math.trunc(+url.searchParams.get('page'))||1)-1)*24;
+    const handles=[...nativeCards.keys()];
+    return handles.length>0 && handles.length===Math.min(24,rows.length-offset) &&
+      handles.every((h,i)=>rows[offset+i]?.handle===h);
+  }
+  function remember(rows) {
+    if(!d.context) return;
+    try {sessionStorage.setItem(cacheKey,JSON.stringify({context,time:Date.now(),rows}));} catch {}
+  }
+  let records, generation = 0, timer, current, loading, pendingEdit=false;
+  const make = (tag, cls, text) => {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  };
+  function invalidPrice() {
+    return !low.validity.valid || !high.validity.valid ||
+      !!(low.value && high.value && +low.value>+high.value);
+  }
+  // Keep the server order intact for native-page verification and recovery.
+  const priceModes=new Map([['price-ascending','Price/m², low to high'],['price-descending','Price/m², high to low']]);
+  let mode=d.sort;
+  function byUnitPrice(rows,order) {
+    const sign=order==='price-ascending'?1:-1;
+    return rows.sort((a,b)=>{
+      // Unpriced and non-m² products stay last in both directions.
+      if((a.price===null)!==(b.price===null)) return a.price===null?1:-1;
+      const delta=(a.price-b.price)*sign;
+      return delta || (a.handle<b.handle?-1:a.handle>b.handle?1:0);
+    });
+  }
+  if (sort) sort.addEventListener('input', () => {
+    if(!sort.value || sort.value===mode) return;
+    const target=new URL(location.href);
+    target.searchParams.set('sort_by',sort.value);
+    target.searchParams.delete('page');
+    if(pendingEdit) address(1,invalidPrice());
+    const params=new URLSearchParams(location.hash.startsWith('#vt=')?location.hash.slice(4):'');
+    if(priceModes.has(sort.value) || priceModes.has(mode)) params.delete('p');
+    target.hash=params.size?'vt='+params.toString():location.hash.startsWith('#vt=')?'':location.hash;
+    if(!priceModes.has(sort.value)) {location.assign(target);return;}
+    // A price change never needs a different server index.
+    mode=sort.value;
+    state.delete('p');
+    history.replaceState(history.state,'',target);
+    if(repair) repair.page=1;
+    if(records) update(1);
+    else {sortMessage('Sorting by price per m²…');if(!loading) start();}
+  });
+  if (!body || !grid || !+d.total || optionNames.length !== fields.length) return;
+  box.dataset.bound = 'true';
+  const sortMenu=host.querySelector('custom-select.collection__sort');
+  if(sortMenu) {
+    for(const option of sortMenu.querySelectorAll('[custom-select-list] [value]')) {
+      const label=priceModes.get(option.getAttribute('value'));
+      if(label) option.textContent=label;
+    }
+    if(priceModes.has(mode)) {
+      const current=sortMenu.querySelector('[custom-select-current]');
+      if(current) current.textContent=priceModes.get(mode);
+      sortMenu.setAttribute('selected-label',priceModes.get(mode));
+    }
+  }
+  host.classList.add('vt-custom');
+  body.prepend(box);
+  box.hidden = false;
+  aside.id = 'wt-filter-drawer';
+  const drawerMode = matchMedia('(max-width:1199px)');
+  // Match the native theme CSS, which uses the sidebar from 1200px.
+  if (window.customElements) window.customElements.whenDefined('collection-section').then(()=>{
+    if(host.isConnected && host.breakpoint===1200) {
+      host.breakpoint=1199;
+      host.handleResize?.();
+    }
+  });
+  // Use the theme's own drawer dimensions, header and open/close behaviour.
+  const priceSection=controls.querySelector('details');
+  const priceTitle=priceSection.querySelector('summary');
+  const unitTitle=priceTitle.textContent;
+  priceTitle.after(make('div','vt-price-unit',unitTitle));
+  function heading(i,count) {
+    return 'By '+optionNames[i]+(count?' ('+count+')':'');
+  }
+  priceTitle.textContent='Filter By Price';
+  priceSection.open=false;
+  let priceSlider, priceCeiling;
+  function syncPrice() {
+    if(priceSlider) priceSlider.set([low.value || 0, high.value || priceCeiling],false);
+  }
+  // noUiSlider stacks one thumb over the other. Resolve ambiguous hits before
+  // the library starts its mouse/touch drag, leaving its keyboard support intact.
+  function bindOverlappingThumbs(track,api) {
+    if(!window.PointerEvent) return;
+    const thumbs=[...track.querySelectorAll('.noUi-handle')];
+    if(thumbs.length!==2) return;
+    let drag=null;
+    const block=e=>{if(drag) e.stopImmediatePropagation();};
+    for(const type of ['mousedown','touchstart']) track.addEventListener(type,block,true);
+    track.addEventListener('pointerdown',e=>{
+      if(drag || !e.isPrimary || e.button!==0 || !e.target.closest('.noUi-handle')) return;
+      const rects=thumbs.map(t=>t.getBoundingClientRect());
+      if(!rects.every(r=>e.clientX>=r.left && e.clientX<=r.right)) return;
+      const width=track.getBoundingClientRect().width;
+      if(!width) return;
+      const centers=rects.map(r=>(r.left+r.right)/2);
+      const mid=(centers[0]+centers[1])/2;
+      const rtl=track.classList.contains('noUi-rtl');
+      const dir=rtl?-1:1;
+      const radius=e.pointerType==='touch'?6:1;
+      const tied=Math.abs(centers[0]-centers[1])<1 || Math.abs(e.clientX-mid)<radius;
+      const handle=tied?null:Number((e.clientX-mid)*dir>0);
+      track.setPointerCapture(e.pointerId);
+      drag={id:e.pointerId,x:e.clientX,width,dir,handle,from:api.get(true).map(Number),moved:false};
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    },true);
+    function move(e) {
+      if(!drag || drag.id!==e.pointerId) return;
+      const dx=(e.clientX-drag.x)*drag.dir;
+      if(!drag.moved && Math.abs(dx)<1) return;
+      if(drag.handle===null) drag.handle=Number(dx>0);
+      const k=drag.handle;
+      if(!drag.moved) {
+        clearTimeout(timer);
+        thumbs[k].focus({preventScroll:true});
+        thumbs[k].classList.add('vt-dragging');
+      }
+      drag.moved=true;
+      api.setHandle(k,drag.from[k]+dx*priceCeiling/drag.width,false);
+    }
+    function finish(e) {
+      if(!drag || drag.id!==e.pointerId) return;
+      if(e.type==='pointerup') move(e);
+      const {handle,moved}=drag;
+      drag=null;
+      if(!moved) return;
+      thumbs[handle].classList.remove('vt-dragging');
+      if(e.type!=='pointerup') {syncPrice();if(pendingEdit) schedule();return;}
+      commitThumb(handle,api.get(true));
+    }
+    track.addEventListener('pointermove',move,true);
+    for(const type of ['pointerup','pointercancel','lostpointercapture']) track.addEventListener(type,finish,true);
+  }
+  function commitThumb(handle,raw) {
+    const v=Math.round(raw[handle]*100)/100;
+    if(handle) high.value=v===priceCeiling?'':String(v);
+    else low.value=v===0?'':String(v);
+    schedule(140);
+  }
+  async function initSlider() {
+    const node=controls.querySelector('.vt-slider');
+    if(!node || !d.slider) return;
+    priceCeiling=Math.ceil(records.reduce((m,r)=>Math.max(m,r.price||0),0)/100);
+    if(!priceCeiling) return;
+    try {
+      if(priceSlider) {
+        priceSlider.updateOptions({range:{min:0,max:priceCeiling}},false);
+        syncPrice();
+        return;
+      }
+      const {default:slider}=await import(d.slider);
+      priceSlider=slider.create(node,{
+        range:{min:0,max:priceCeiling},start:[0,priceCeiling],connect:true,step:0.01,
+        handleAttributes:[{ 'aria-label':'Minimum price per m²' },{ 'aria-label':'Maximum price per m²' }]
+      });
+      priceSlider.on('change',(_,handle,raw)=>commitThumb(handle,raw));
+      bindOverlappingThumbs(node,priceSlider);
+      syncPrice();
+      node.hidden=false;
+    } catch { node.hidden=true; }
+  }
+  aside.dataset.toggleTabindex += ', #vt-filters :is(button,input,summary), .vt-clear';
+  const trigger = host.querySelector('.collection__filter-trigger');
+  if(trigger) {
+    trigger.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===' ') {e.preventDefault();e.stopPropagation();if(!e.repeat)trigger.click();}
+    });
+    // The original drawer leaves inert focus targets and fixed offsets on resize.
+    let openedHere=false;
+    const syncDrawer=()=>{
+      const open=aside.classList.contains('wt-filter--drawer-open');
+      const wasInert=aside.inert;
+      aside.inert=drawerMode.matches && !open;
+      if(drawerMode.matches && open && wasInert) aside.querySelector('.wt-filter__close')?.focus({preventScroll:true});
+      if(openedHere && !drawerMode.matches && !host.isOpen?.()) {
+        const top=-parseInt(document.body.style.top,10);
+        if(Number.isFinite(top) && document.body.style.left==='0px') {
+          document.body.style.top=document.body.style.left='';
+          window.scrollTo(0,top);
+        }
+        resetDraft();
+      }
+      openedHere=drawerMode.matches && open;
+      trigger.setAttribute('aria-expanded',String(drawerMode.matches && open));
+    };
+    new MutationObserver(syncDrawer).observe(aside,{attributes:true,attributeFilter:['class']});
+    drawerMode.addEventListener('change',syncDrawer);
+    syncDrawer();
+  }
+  const clear = box.querySelector('[data-clear]');
+  const selections=make('div','vt-selections');
+  selections.hidden=true;
+  controls.before(selections);
+  function showSelections(skipPrice) {
+    const buttons=[];
+    const chip=(text,remove)=>{
+      const b=make('button','vt-chip',text);
+      b.type='button';
+      b.setAttribute('aria-label',d.remove+' '+text);
+      const index=buttons.length;
+      b.onclick=()=>{
+        remove();
+        dismissRemoved();
+        const inDrawer=drawerMode.matches && host.isOpen?.();
+        // A chip must not bypass the same validation as the Apply button.
+        if(inDrawer && apply && invalidPrice()) {
+          showSelections(true);
+          schedule();
+        } else update(1);
+        const remaining=selections.querySelectorAll('.vt-chip');
+        const fallback=inDrawer?aside.querySelector('.wt-filter__close'):(drawerMode.matches?trigger:sortTrigger);
+        (remaining[Math.min(index,remaining.length-1)] || fallback)?.focus({preventScroll:true});
+      };
+      buttons.push(b);
+    };
+    for(const g of groups) for(const value of g.selected) {
+      chip(heading(fields.indexOf(g.field),0)+': '+value,()=>{
+        g.selected.delete(value);
+        g.options.get(value).input.checked=false;
+      });
+    }
+    const min=low.value,max=high.value;
+    if(!skipPrice && (min || max)) {
+      const price=min && max ? '$'+min+'–$'+max : min ? '≥ $'+min : '≤ $'+max;
+      chip(price+'/m²',()=>{low.value=high.value='';});
+    }
+    selections.replaceChildren(...buttons);
+    selections.hidden=!buttons.length;
+  }
+  const footer = aside.querySelector('facet-remove');
+  const reset = make('button','vt-clear',clear.textContent);
+  reset.hidden=true;
+  footer?.replaceWith(reset);
+  function showReset() {
+    reset.hidden=!(low.value || high.value || groups.some(g=>g.selected.size) || !low.validity.valid || !high.validity.valid);
+  }
+  nav.className = 'vt-pages';
+  nav.hidden = true;
+  grid.after(nav);
+  nav.style.display='none';
+  const say = msg => { info.textContent = msg; };
+  // The closed mobile drawer is inert. Keep errors and recovery in the page too.
+  const removedGroups=new Set();
+  const warning=make('div','vt-notice');
+  warning.setAttribute('role','status');
+  warning.hidden=true;
+  grid.before(warning);
+  function showRemoved() {
+    warning.hidden=removedGroups.size===0;
+    warning.textContent=warning.hidden?'': 'Some filter options are no longer available ('+
+      [...removedGroups].join(', ')+'). Showing results without those options.';
+  }
+  function dismissRemoved() {
+    if(removedGroups.size) {removedGroups.clear();showRemoved();}
+  }
+  const sortStatus=make('div','vt-sort-status');
+  sortStatus.hidden=true;
+  sortStatus.setAttribute('role','status');
+  grid.before(sortStatus);
+  function sortMessage(text) {
+    sortStatus.hidden=!text;
+    sortStatus.textContent=text;
+  }
+  const status=make('div','vt-index-status');
+  status.setAttribute('role','status');
+  status.hidden=true;
+  grid.before(status);
+  function pageMessage(message,retry) {
+    status.hidden=!message;
+    status.replaceChildren();
+    if(message) status.append(make('span','',message));
+    if(retry) status.append(retry);
+  }
+  let backoff=false;
+  function parallelism(index=false) {
+    const link=window.navigator?.connection;
+    if(backoff || link?.saveData || ['slow-2g','2g','3g'].includes(link?.effectiveType)) return 4;
+    // An explicit fast link can read 23 batches in three waves. Card fetches stay at six.
+    return index && link?.effectiveType==='4g' && link.downlink>=5 && link.rtt<=150 ? 8 : 6;
+  }
+  const textOf = async (u, signal, retry=true, fresh=false) => {
+    if(signal.aborted) throw Error("Cancelled");
+    if (url.searchParams.has('preview_theme_id')) u.searchParams.set('preview_theme_id',url.searchParams.get('preview_theme_id'));
+    const ctl = new AbortController();
+    const cancel = () => ctl.abort();
+    const timeout = setTimeout(cancel,18000);
+    signal.addEventListener('abort',cancel,{once:true});
+    let status;
+    try {
+      const res = await fetch(u,{signal:ctl.signal,credentials:'same-origin',cache:fresh?'no-store':'default'});
+      status=res.status;
+      if (!res.ok) throw Object.assign(Error('Response '+status),{status});
+      return await res.text();
+    } catch(error) {
+      if(!signal.aborted && (status===429 || status>=500 || !status || status===200)) backoff=true;
+      // Only retry a transient read, never a cancelled filter or a 4xx response.
+      if(!retry || signal.aborted || ctl.signal.aborted ||
+         !([500,502,503,504].includes(status) || (error.name==='TypeError' && (!status || status===200)))) throw error;
+    } finally {
+      clearTimeout(timeout);
+      signal.removeEventListener('abort',cancel);
+    }
+    await new Promise(resolve=>setTimeout(resolve,350+Math.random()*200));
+    if(signal.aborted) throw Error('Cancelled');
+    if(u.searchParams.get('view')==='vt-index') indexRequests++;
+    else if(u.searchParams.get('view')==='vt-card') cardRequests++;
+    return textOf(u,signal,false,fresh);
+  };
+  async function pool(items,fn,signal,index=false) {
+    let next = 0;
+    const output = [];
+    async function run(_,worker) {
+      while (next < items.length && worker<parallelism(index)) {
+        if(signal.aborted) throw Error('Cancelled');
+        const i = next++;
+        output[i] = await fn(items[i],signal);
+      }
+    }
+    await Promise.all(Array.from({length:Math.min(parallelism(index),items.length)},run));
+    return output;
+  }
+  // A few hundred option labels repeat across thousands of tiles.
+  const decoded=new Map();
+  function decodeLabel(x) {
+    if(!decoded.has(x)) decoded.set(x,decodeURIComponent(x.replaceAll('+',' ')).trim());
+    return decoded.get(x);
+  }
+  const labels=list=>[...new Set(list.filter(Boolean).map(decodeLabel).filter(Boolean))];
+  // Native cards supply choices only. Never count or filter against this subset.
+  function firstChoices() {
+    const seed=[];
+    for(const el of nativeCards.values()) {
+      const parts=el.dataset.vtOptions?.split('|');
+      if(parts?.length!==fields.length) continue;
+      try { seed.push({attrs:parts.map(part=>labels(part.split(',')))}); } catch {}
+    }
+    return seed.some(row=>row.attrs.some(a=>a.length)) ? seed : [];
+  }
+  class CatalogueChanged extends Error {}
+  async function chunk(page, signal, total, fresh) {
+    const u = new URL(d.path,location.origin);
+    u.searchParams.set('view','vt-index');
+    u.searchParams.set('sort_by',d.sort);
+    u.searchParams.set('page',page);
+    indexRequests++;
+    let raw;
+    try { raw=await textOf(u,signal,true,fresh); }
+    catch (error) { throw new Error('Index read failed',{cause:error}); }
+    const json = raw.match(/<script[^>]+id="vt-data"[^>]*>([\s\S]*?)<\/script>/);
+    if (!json) throw Error('Missing index');
+    const [at,pages,count,items] = JSON.parse(json[1]);
+    if(!Number.isSafeInteger(count) || count<0 || !Array.isArray(items)) throw Error('Invalid page');
+    if(count!==total) throw new CatalogueChanged();
+    if (at !== page || pages !== Math.ceil(count/250) || items.length !== Math.min(250,count-250*(page-1))) throw Error('Incomplete page');
+    return items.map(([handle,price,...attrs]) => ({
+      handle,price,attrs:attrs.map(labels)
+    }));
+  }
+  async function card(row,signal) {
+    if(nativeCards.has(row.handle)) return nativeCards.get(row.handle);
+    if (!cache.has(row.handle)) {
+      cardRequests++;
+      const u = new URL(d.root.replace(/\/$/,'')+'/products/'+encodeURIComponent(row.handle),location.origin);
+      u.searchParams.set('view','vt-card');
+      let raw;
+      try { raw=await textOf(u,signal,true,freshCards); }
+      catch(error) {
+        if(error.status===404 || error.status===410) return null;
+        throw error;
+      }
+      const template = document.createElement('template');
+      template.innerHTML = raw;
+      const el = template.content.querySelector('[data-vt-card]');
+      // A removed product can redirect to another page with an HTTP 200.
+      if(el?.dataset.vtCard!==row.handle || !el.querySelector('a.card')) return null;
+      if (cache.size >= 96) cache.delete(cache.keys().next().value);
+      cache.set(row.handle,el);
+    }
+    return cache.get(row.handle).cloneNode(true);
+  }
+  function group(field,i) {
+    const detail = make('details');
+    const title = make('summary','',heading(i,0));
+    const list = make('div','vt-list');
+    const selected = new Set(state.getAll(field));
+    detail.open = false;
+    detail.append(title);
+    const options = new Map();
+    let find;
+    if (field==='size' || field==='color') {
+      find = make('input');
+      find.type='search';
+      find.placeholder = d.find+' '+optionNames[i].toLowerCase();
+      find.setAttribute('aria-label',find.placeholder);
+      find.oninput = () => {
+        const norm = s => s.toLowerCase().replace(/[×*]/g,'x').replace(/\s+/g,'');
+        options.forEach((o,k) => o.label.hidden = !norm(k).includes(norm(find.value)));
+      };
+      detail.append(find);
+    }
+    function addOption(v) {
+      const label = make('label','vt-option');
+      const input = make('input');
+      const number = make('span');
+      number.setAttribute('aria-hidden','true');
+      input.type='checkbox';
+      input.value=v;
+      input.checked=selected.has(v);
+      input.onchange = () => {
+        if (input.checked) selected.add(v); else selected.delete(v);
+        schedule();
+      };
+      label.append(input,document.createTextNode(v),number);
+      list.append(label);
+      options.set(v,{label,input,number});
+    }
+    detail.append(list);
+    controls.append(detail);
+    const populate = (rows,complete) => {
+      const values=new Map();
+      for(const row of rows) for(const v of row.attrs[i]) values.set(v,(values.get(v)||0)+1);
+      if(complete) {
+        for(const v of selected) if(!values.has(v)) {
+          selected.delete(v);
+          removedGroups.add(optionNames[i]);
+        }
+        for(const [v,o] of options) if(!values.has(v)){o.label.remove();options.delete(v);}
+      }
+      const ranked=[...values].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+      // Keep an open list still under the user's finger during the final merge.
+      for(const [v] of ranked) {
+        if(!options.has(v)) addOption(v);
+        if(complete && !detail.open) list.append(options.get(v).label);
+      }
+      if(find?.value) find.oninput();
+    };
+    return {field,options,selected,title,populate,find,detail};
+  }
+  function filtered(skipPrice=false) {
+    const min=skipPrice || low.value === '' ? null : Math.round(+low.value*100);
+    const max=skipPrice || high.value === '' ? null : Math.round(+high.value*100);
+    const tallies=groups.map(() => new Map());
+    const matches=[];
+    for (const row of records) {
+      if ((min!==null || max!==null) && (row.price===null || (min!==null && row.price<min) || (max!==null && row.price>max))) continue;
+      let miss=-1;
+      for (let i=0;i<groups.length;i++) {
+        const chosen=groups[i].selected;
+        if (chosen.size && !row.attrs[i].some(x=>chosen.has(x))) {
+          if (miss!==-1) {miss=-2;break;}
+          miss=i;
+        }
+      }
+      if (miss===-2) continue;
+      if (miss===-1) matches.push(row);
+      row.attrs.forEach((values,i) => {
+        if (miss===-1 || i===miss) for (const v of values) tallies[i].set(v,(tallies[i].get(v)||0)+1);
+      });
+    }
+    groups.forEach(({options,title,selected},i) => {
+      title.textContent = heading(i,selected.size);
+      options.forEach(({input,number},v) => {
+        const n=tallies[i].get(v)||0;
+        const disabled=!input.checked && !n;
+        if(input.disabled!==disabled) input.disabled=disabled;
+        if(number.textContent===String(n)) return;
+        number.textContent=String(n);
+        input.setAttribute('aria-label',v+', '+n+' '+(n===1?d.single:d.products));
+      });
+    });
+    return matches;
+  }
+  function address(page,skipPrice=false) {
+    const p=new URLSearchParams();
+    for (const group of groups) for (const v of group.selected) p.append(group.field,v);
+    if(!skipPrice && low.value) p.set('min',low.value);
+    if(!skipPrice && high.value) p.set('max',high.value);
+    if(page>1) p.set('p',page);
+    const u=new URL(location.href);
+    if (p.size) u.hash='vt='+p.toString();
+    else if(u.hash.startsWith('#vt=')) u.hash='';
+    history.replaceState(history.state,'',u);
+  }
+  function pages(page,total) {
+    nav.replaceChildren();
+    nav.style.display=total>1?'flex':'none';
+    nav.hidden=total<=1;
+    const add=(n,label) => {
+      const b=make('button','',label);
+      b.type='button';
+      if(label==='‹' || label==='›') b.setAttribute('aria-label',label==='‹'?d.prev:d.next);
+      b.disabled=n<1||n>total;
+      if (n===page) b.setAttribute('aria-current','page');
+      b.onclick=()=>update(n,true);
+      nav.append(b);
+    };
+    add(page-1,'‹');
+    const first=Math.max(1,Math.min(page-2,total-4));
+    for(let i=first;i<=Math.min(total,first+4);i++) add(i,i);
+    add(page+1,'›');
+  }
+  // Do not disconnect native quick-add elements: a second connection duplicates
+  // their listeners. Grid order handles native products whose box and m² ranks differ.
+  const originals=new Set(original);
+  let inserted=[];
+  function displayResults(nodes) {
+    for(const node of inserted) node.remove();
+    inserted=[];
+    const visible=new Set(nodes || []);
+    const byPrice=!!nodes && priceModes.has(mode);
+    grid.classList.toggle('vt-price-grid',byPrice);
+    for(const el of nativeCards.values()) {
+      el.classList.toggle('vt-suppressed',!!nodes && !visible.has(el));
+      el.style.removeProperty('order');
+    }
+    if(!nodes) return;
+    let before=null;
+    for(let i=nodes.length-1;i>=0;i--) {
+      const node=nodes[i];
+      if(byPrice) node.style.order=String(i+1);
+      if(!originals.has(node)) {
+        grid.insertBefore(node,before);
+        inserted.push(node);
+      }
+      before=node;
+    }
+  }
+  function notice(msg) {
+    const el=make('p','vt-notice',msg);
+    grid.prepend(el);
+    inserted.push(el);
+  }
+  function restore() {
+    displayResults(null);
+    pagination?.classList.remove('vt-suppressed');
+    counts.forEach(([el,v])=>el.textContent=v);
+    pages(1,0);
+    grid.removeAttribute('aria-busy');
+  }
+  const apply=aside.querySelector('.wt-cart__cta');
+  const applyText=apply?.textContent.trim();
+  let dirty=false;
+  function schedule(delay=240) {
+    if(records) dismissRemoved();
+    pendingEdit=true;
+    showReset();
+    clearTimeout(timer);
+    if(!records) {
+      dirty=!!(drawerMode.matches && host.isOpen?.() && apply);
+      clear.hidden=false;
+      return;
+    }
+    if(drawerMode.matches && host.isOpen?.() && apply) {
+      dirty=true;
+      const invalid=invalidPrice();
+      apply.disabled=!!invalid;
+      const n=invalid?0:filtered().length;
+      apply.textContent=applyText;
+      if(!invalid) timer=setTimeout(()=>update(1),500);
+      say(invalid ? d.invalid : n ? n+' '+(n===1?d.single:d.products) : d.empty);
+      return;
+    }
+    timer=setTimeout(()=>update(1),delay);
+  }
+  function resetDraft() {
+    // A search only narrows the drawer, never the applied product list.
+    for(const g of groups) if(g.find?.value) {
+      g.find.value='';
+      g.options.forEach(o=>o.label.hidden=false);
+    }
+    if(drawerMode.matches) {
+      priceSection.open=false;
+      groups.forEach(g=>g.detail.open=false);
+    }
+    if (!dirty || (!records && recovering)) return;
+    // The native theme updates while open. Flush a pending valid edit on close.
+    if(records && !apply.disabled) {update(1);return;}
+    dirty=false;
+    pendingEdit=false;
+    const p=new URLSearchParams(location.hash.startsWith('#vt=')?location.hash.slice(4):'');
+    groups.forEach(g=>{
+      g.selected.clear();
+      const selected=new Set(p.getAll(g.field));
+      g.options.forEach(({input},k)=>{ input.checked=selected.has(k); if(input.checked)g.selected.add(k); });
+    });
+    low.value=p.get('min')||'';
+    high.value=p.get('max')||'';
+    syncPrice();
+    showReset();
+    if(!records) return;
+    showSelections(false);
+    filtered();
+    say('');
+    apply.disabled=false;
+    apply.textContent=applyText;
+  }
+  if(apply) {
+    apply.removeAttribute('aria-label');
+    apply.addEventListener('click',()=>{if(dirty)update(1);},true);
+    new MutationObserver(()=>{if(!host.isOpen?.()) resetDraft();}).observe(aside,{attributes:true,attributeFilter:['class']});
+  }
+  let repair=null, freshCards=false;
+  async function update(wanted,scroll=false,rechecked=false) {
+    dirty=false;
+    if (!records) return;
+    pendingEdit=false;
+    showReset();
+    if(apply) {apply.disabled=invalidPrice();apply.textContent=applyText;}
+    clearTimeout(timer);
+    const id=++generation;
+    const t=started();
+    current?.abort();
+    const ctl=current=new AbortController();
+    // Keep all valid facets in the URL, even before a pending sort navigates.
+    const invalid=invalidPrice();
+    const active=groups.reduce((a,g)=>a+g.selected.size,0)+Number(!invalid && !!(low.value||high.value));
+    if(!invalid) syncPrice();
+    showSelections(invalid);
+    const rows=filtered(invalid);
+    const unitSort=priceModes.has(mode);
+    if(unitSort) byUnitPrice(rows,mode);
+    const total=Math.ceil(rows.length/pageSize);
+    const page=Math.max(1,Math.min(total,Math.trunc(wanted)||1));
+    trigger?.querySelector('.wt-filter__trigger__counter')?.remove();
+    clear.hidden=!active && !invalid;
+    if (!active && !unitSort) {
+      restore(); say(invalid?d.invalid:''); address(1,invalid); return;
+    }
+    if(active) trigger?.append(make('span','wt-filter__trigger__counter',active));
+    if(unitSort) sortMessage('Sorting by price per m²…');
+    address(page,invalid);
+    say(invalid ? d.invalid : rows.length ? d.loading : d.empty);
+    grid.setAttribute('aria-busy','true');
+    try {
+      const nodes=await pool(rows.slice((page-1)*pageSize,page*pageSize),card,ctl.signal);
+      if (id!==generation) return;
+      const available=nodes.filter(Boolean);
+      const missing=available.length!==nodes.length;
+      if(missing && !rechecked && !pendingEdit) {
+        // Refresh once per action, bypassing both browser and session caches.
+        // Never reuse a missing product URL in a loop.
+        repair={page,scroll};
+        ctl.abort();
+        cache.clear();
+        partial.clear();
+        if(d.context) {
+          try { sessionStorage.removeItem(cacheKey); } catch {}
+        }
+        freshCards=true;
+        refreshRequired=true;
+        loading=false;
+        records=null;
+        restore();
+        return start();
+      }
+      displayResults(nodes.length ? available : [make('p','vt-notice',d.empty)]);
+      sortMessage(unitSort && rows.at(-1)?.price===null?'Tiles without a price per m² are listed last.':'');
+      if(missing) {
+        notice('Some tiles could not be loaded. The product count includes these tiles.');
+        addRetry(page);
+      }
+      pagination?.classList.add('vt-suppressed');
+      const count=rows.length+' '+(rows.length===1 ? d.single : d.products);
+      counts.forEach(([el])=>el.textContent=count);
+      if(!dirty) say(invalid ? d.invalid : rows.length ? count : d.empty);
+      pages(page,total);
+      box.dataset.cardRequests=String(cardRequests);
+      box.dataset.resultsMs=String(Math.round(started()-t));
+      if(scroll || (!host.currentDrawerMode && grid.getBoundingClientRect().bottom<0)) {
+        grid.setAttribute('tabindex','-1');
+        grid.focus({preventScroll:true});
+        grid.scrollIntoView({block:'start'});
+      }
+    } catch(e) {
+      if(id===generation) {
+        ctl.abort();restore();say(d.error);
+        if(unitSort) sortMessage('Price per m² sorting is unavailable. Showing the original collection.');
+        notice(d.error);
+        addRetry(page);
+      }
+    } finally {
+      if(id===generation) grid.removeAttribute('aria-busy');
+    }
+  }
+  function addRetry(page) {
+    const again=make('button','vt-retry-cards',d.retry);
+    again.type='button';
+    again.onclick=()=>{again.disabled=true;update(page);};
+    inserted.at(-1).append(again);
+  }
+  function clearAll() {
+    dismissRemoved();
+    if(!groups.length)return;
+    low.value=high.value='';
+    syncPrice();
+    groups.forEach(g => {
+      g.selected.clear();
+      g.options.forEach(o=>{o.input.checked=false;o.label.hidden=false;});
+    });
+    for(const el of controls.querySelectorAll('input[type=search]')) el.value='';
+    const inDrawer=drawerMode.matches && host.isOpen?.();
+    if(!records || inDrawer) schedule(); else update(1);
+    if(inDrawer) aside.querySelector?.('.wt-filter__close')?.focus({preventScroll:true});
+    else if(!drawerMode.matches) priceTitle.focus?.({preventScroll:true});
+  }
+  clear.onclick=reset.onclick=clearAll;
+  for (const el of [low,high]) {
+    el.oninput=()=>{syncPrice();schedule(450);};
+    el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(drawerMode.matches && apply)apply.click();else update(1);}};
+  }
+  // A short, in-memory retry window for this document's guest index only.
+  const partial=new Map();
+  let partialSince=0;
+  // A count change invalidates the native cards and pagination as well as
+  // every previously read index page. Stage the Shopify section off-screen.
+  async function readSection(signal) {
+    const u=new URL(d.path,location.origin);
+    const nativePage=Math.max(1,Math.trunc(+url.searchParams.get('page'))||1);
+    u.searchParams.set('sort_by',d.sort);
+    if(nativePage>1) u.searchParams.set('page',nativePage);
+    if(grid.dataset.id) u.searchParams.set('section_id',grid.dataset.id);
+    const tpl=document.createElement('template');
+    tpl.innerHTML=await textOf(u,signal,true,true);
+    const next=tpl.content.querySelector('#vt-filters')?.dataset;
+    const page=tpl.content.querySelector('#product-grid');
+    const links=tpl.content.querySelector('.wt-pagination-wrapper');
+    const total=Number(next?.total);
+    const offset=(nativePage-1)*24;
+    if(!page || page.dataset.id!==grid.dataset.id || next?.sort!==d.sort || next?.context!==d.context ||
+       !Number.isSafeInteger(total) || total<=offset || !!links!==!!pagination) throw new CatalogueChanged();
+    const cards=[...page.querySelectorAll('[data-vt-native]')];
+    if(cards.length!==Math.min(24,total-offset) || cards.some(el=>!el.querySelector('a.card'))) throw new CatalogueChanged();
+    return {total,offset,cards,links};
+  }
+  function installSection({total,offset,cards,links},rows) {
+    if(!cards.every((el,i)=>rows[offset+i]?.handle===el.dataset.vtNative)) throw new CatalogueChanged();
+    // Never reconnect existing quick-add components or replace the open drawer.
+    grid.replaceChildren(...cards);
+    originals.clear();
+    nativeCards.clear();
+    for(const el of cards) {
+      originals.add(el);
+      nativeCards.set(el.dataset.vtNative,el);
+    }
+    if(pagination) pagination.replaceChildren(...links.childNodes);
+    const count=total+' '+(total===1?d.single:d.products);
+    for(const entry of counts) entry[0].textContent=entry[1]=count;
+    d.total=String(total);
+    context=[d.context,d.total,d.sort].join(':');
+  }
+  let recovering=false, refreshRequired=false;
+  function retryButton(reload) {
+    const btn=make('button','vt-index-retry',d.retry);
+    btn.type='button';
+    btn.onclick=()=>{
+      if(loading) return;
+      if(!reload) {start();return;}
+      // e.g. the collection now has native filters or the last page vanished.
+      if(pendingEdit) address(1,invalidPrice());
+      const target=new URL(location.href);
+      target.searchParams.delete('page');
+      if(target.href===location.href) location.reload();
+      else location.replace(target.href);
+    };
+    return btn;
+  }
+  async function start() {
+    if(loading) return;
+    const t=started();
+    loading=true;
+    say(d.loading);
+    const visibleStatus=state.size>0 || recovering || !!repair;
+    if(priceModes.has(mode)) sortMessage('Sorting by price per m²…');
+    if(visibleStatus) pageMessage(d.loading);
+    let ctl=new AbortController();
+    let reload=false;
+    try {
+      if(!groups.length) {
+        groups.push(...fields.map(group));
+        low.value=state.get('min')||'';
+        high.value=state.get('max')||'';
+      }
+      controls.hidden=state.size>0 || !!repair;
+      if(repair) {
+        clear.hidden=true;
+        selections.hidden=true;
+      }
+      reset.disabled=controls.hidden;
+      if(apply) {apply.disabled=true;apply.textContent=d.loading;}
+      if(!d.context || t-partialSince>=30000 || refreshRequired) partial.clear();
+      if(!partial.size) partialSince=t;
+      function offer(rows) {
+        groups.forEach(g=>g.populate(rows,false));
+        box.dataset.firstOptionsMs??=String(Math.round(started()-t));
+      }
+      async function readAll(total,fresh) {
+        let done=0;
+        const n=Math.ceil(total/250);
+        const loadPage = async (i,signal) => {
+          const rows=partial.get(i) || await chunk(i,signal,total,fresh);
+          if(!signal.aborted) {
+            if(d.context && !fresh && i!==1) partial.set(i,rows);
+            if(++done===1) {
+              box.dataset.firstBatchMs=String(Math.round(started()-t));
+              if(!controls.hidden && n>1 && !fresh) offer(rows);
+            }
+            say(d.loading+' '+Math.floor(done*100/n)+'%');
+          }
+          return rows;
+        };
+        const result=(await pool(Array.from({length:n},(_,i)=>i+1),loadPage,ctl.signal,true)).flat();
+        if(!valid(result,total)) throw Error('Incomplete results');
+        return result;
+      }
+      records=refreshRequired ? null : recent();
+      if(!records) {
+        if(!controls.hidden) {
+          const seed=firstChoices();
+          if(seed.length) offer(seed);
+        }
+        if(!refreshRequired) {
+          try {
+            records=await readAll(+d.total,recovering);
+            if(!samePage(records)) throw new CatalogueChanged();
+          }
+          catch(e) {
+            if(!(e instanceof CatalogueChanged)) throw e;
+            records=null;
+            ctl.abort();
+            partial.clear();
+            refreshRequired=true;
+            ctl=new AbortController();
+          }
+        }
+        if(refreshRequired) {
+          // At most one full synchronization per user action; never loop.
+          say(d.loading);
+          const snapshot=await readSection(ctl.signal);
+          const freshRows=await readAll(snapshot.total,true);
+          installSection(snapshot,freshRows);
+          records=freshRows;
+          refreshRequired=false;
+        }
+        remember(records);
+      }
+      partial.clear();
+      box.dataset.indexMs=String(Math.round(started()-t));
+      box.dataset.indexRequests=String(indexRequests);
+      groups.forEach(g=>g.populate(records,true));
+      showRemoved();
+      box.dataset.firstOptionsMs??=String(Math.round(started()-t));
+      initSlider();
+      controls.hidden=false;
+      reset.disabled=false;
+      recovering=false;
+      if(visibleStatus) pageMessage('');
+      const resume=repair;
+      repair=null;
+      if(resume) update(resume.page,resume.scroll,true);
+      else if(dirty && drawerMode.matches && host.isOpen?.()) schedule();
+      else update(state.get('p'));
+    } catch(e) {
+      ctl.abort();
+      if(refreshRequired || e.message!=='Index read failed') partial.clear();
+      reload=e instanceof CatalogueChanged;
+      recovering=true;
+      loading=false;records=null;controls.hidden=true;
+      say(d.error);clear.hidden=true;reset.disabled=true;
+      if(apply) apply.textContent=applyText;
+      info.append(retryButton(reload));
+      if(priceModes.has(mode)) sortMessage('Price per m² sorting is unavailable. Showing the original collection.');
+      pageMessage(d.error,retryButton(reload));
+    }
+  }
+  clear.hidden=true;
+  if (state.size || priceModes.has(mode) || !('IntersectionObserver' in window)) start();
+  else {
+    const observer=new IntersectionObserver(entries=>{
+      if(entries.some(x=>x.isIntersecting)){observer.disconnect(); start();}
+    },{rootMargin:'1600px 0px'});
+    if(!drawerMode.matches) observer.observe(grid);
+    drawerMode.addEventListener('change',()=>{if(!drawerMode.matches&&!loading)observer.observe(grid);});
+    trigger?.addEventListener('click',start,{once:true});
+  }
+})();
