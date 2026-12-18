@@ -59,7 +59,17 @@
   const groups = [];
   const positions=new Map();
   const cache = new Map();
-  const cacheKey = 'vt10.catalog.1';
+  const cacheKey = 'vt10.catalog.2';
+  const localSource=box.querySelector('[data-vt-local]');
+  const navigation=performance.getEntriesByType?.('navigation')?.[0]?.type;
+  const reloaded=navigation==='reload';
+  const revision=reloaded?Date.now():Math.floor(Date.now()/60000);
+  let sequence=0, cooldown=0, limited=false, recoveryTimer;
+  d.version='10.1';
+  function stamp(u,total,fresh) {
+    u.searchParams.set('vt_rev',total+'-'+revision);
+    if(fresh) u.searchParams.set('vt_retry',Date.now()+'-'+(++sequence));
+  }
   let context = [d.context,d.total,d.sort].join(':');
   let indexRequests=0, cardRequests=0;
   const started = () => performance.now();
@@ -67,15 +77,15 @@
     return Array.isArray(rows) && rows.length===total &&
       rows.every(r=>r && typeof r.handle==='string' && r.handle.length && (r.price===null || Number.isInteger(r.price)) &&
         Array.isArray(r.attrs) && r.attrs.length===fields.length && r.attrs.every(l=>Array.isArray(l)&&l.every(x=>typeof x==='string'))) &&
-      new Set(rows.map(r=>r.handle)).size===rows.length && fields.every((_,i)=>rows.some(r=>r.attrs[i].length));
+      new Set(rows.map(r=>r.handle)).size===rows.length;
   }
   function recent() {
-    if(!d.context) return null;
+    if(!d.context || reloaded) return null;
     try {
       const v=JSON.parse(sessionStorage.getItem(cacheKey));
       if(!v) return null;
       const age=Date.now()-v.time;
-      if (v.context!==context || !(age>=0 && age<120000) || !valid(v.rows)) return null;
+      if (v.context!==context || !(age>=0 && age<30000) || !valid(v.rows)) return null;
       return samePage(v.rows) ? v.rows : null;
     } catch { return null; }
   }
@@ -375,13 +385,21 @@
   function parallelism(index=false) {
     const link=window.navigator?.connection;
     if(!index)return backoff || link?.saveData || /2g|3g/.test(link?.effectiveType)?2:4;
-    if(backoff || link?.saveData || ['slow-2g','2g','3g'].includes(link?.effectiveType)) return 4;
-    // Native section reads are heavier than the small index.
-    return index && link?.effectiveType==='4g' && link.downlink>=5 && link.rtt<=150 ? 8 : 6;
+    if(backoff) return 2;
+    if(link?.saveData || ['slow-2g','2g','3g'].includes(link?.effectiveType)) return 3;
+    return 4;
+  }
+  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  async function pause(signal) {
+    const delay=cooldown-Date.now();
+    if(delay>10000) throw Object.assign(Error('Rate limited'),{status:429});
+    if(delay>0) await wait(delay);
+    if(signal.aborted) throw Error('Cancelled');
   }
   const textOf = async (u, signal, retry=true, fresh=false) => {
     if(signal.aborted) throw Error("Cancelled");
     if (url.searchParams.has('preview_theme_id')) u.searchParams.set('preview_theme_id',url.searchParams.get('preview_theme_id'));
+    if(cooldown>Date.now()) await pause(signal);
     const ctl = new AbortController();
     const cancel = () => ctl.abort();
     const timeout = setTimeout(cancel,18000);
@@ -390,18 +408,24 @@
     try {
       const res = await fetch(u,{signal:ctl.signal,credentials:'same-origin',cache:fresh?'no-store':'default'});
       status=res.status;
+      if(status===429 || status===503) {
+        const hint=res.headers?.get?.('retry-after');
+        const ms=hint && (/^\d+$/.test(hint)?Number(hint)*1000:Date.parse(hint)-Date.now());
+        if(status===429 || ms>0) cooldown=Math.max(cooldown,Date.now()+(ms>0?ms:1100));
+      }
       if (!res.ok) throw Object.assign(Error('Response '+status),{status});
       return await res.text();
     } catch(error) {
       if(!signal.aborted && (status===429 || status>=500 || !status || status===200)) backoff=true;
-      // Only retry a transient read, never a cancelled filter or a 4xx response.
+      // Index retries are handled per packet. Native reads get one bounded retry.
       if(!retry || signal.aborted || ctl.signal.aborted ||
-         !([500,502,503,504].includes(status) || (error.name==='TypeError' && (!status || status===200)))) throw error;
+         !([429,500,502,503,504].includes(status) || (error.name==='TypeError' && (!status || status===200)))) throw error;
     } finally {
       clearTimeout(timeout);
       signal.removeEventListener('abort',cancel);
     }
-    await new Promise(resolve=>setTimeout(resolve,350+Math.random()*200));
+    await wait(350+Math.random()*200);
+    stamp(u,d.total,true);
     if(signal.aborted) throw Error('Cancelled');
     if(u.searchParams.get('view')==='vt10-index') indexRequests++;
     else if(u.searchParams.has('section_id')) cardRequests++;
@@ -423,30 +447,53 @@
   // A few hundred option labels repeat across thousands of tiles.
   const decoded=new Map();
   function decodeLabel(x) {
-    if(!decoded.has(x)) decoded.set(x,decodeURIComponent(x.replaceAll('+',' ')).trim());
+    if(typeof x!=='string') return '';
+    if(!decoded.has(x)) {
+      let v;
+      try { v=decodeURIComponent(x.replaceAll('+',' ')); }
+      catch { v=x; }
+      decoded.set(x,v.trim());
+    }
     return decoded.get(x);
   }
-  const labels=list=>[...new Set(list.filter(Boolean).map(decodeLabel).filter(Boolean))];
-  // Choice labels are supplied by the index, never by a modified product card.
+  function rowOf(item) {
+    if(!Array.isArray(item) || typeof item[0]!=='string' || !item[0]) throw Error('Missing product handle');
+    const attrs=fields.map((_,i)=>{
+      const values=item[i+2];
+      return Array.isArray(values)?[...new Set(values.map(decodeLabel).filter(Boolean))]:[];
+    });
+    return {handle:item[0],price:Number.isSafeInteger(item[1]) && item[1]>=0?item[1]:null,attrs};
+  }
   class CatalogueChanged extends Error {}
-  async function chunk(page, signal, total, fresh) {
-    const u = new URL(d.path,location.origin);
+  async function chunkOnce(page,signal,total,fresh) {
+    const u=new URL(d.path,location.origin);
     u.searchParams.set('view','vt10-index');
     u.searchParams.set('sort_by',d.sort);
     u.searchParams.set('page',page);
+    stamp(u,total,fresh);
     indexRequests++;
-    let raw;
-    try { raw=await textOf(u,signal,true,fresh); }
-    catch (error) { throw new Error('Index read failed',{cause:error}); }
-    const json = raw.match(/<script[^>]+id="vt-data"[^>]*>([\s\S]*?)<\/script>/);
-    if (!json) throw Error('Missing index');
-    const [at,pages,count,items] = JSON.parse(json[1]);
+    const raw=await textOf(u,signal,false,fresh||reloaded);
+    const json=raw.match(/<script[^>]+id="vt-data"[^>]*>([\s\S]*?)<\/script>/);
+    if(!json) throw Error('Missing index');
+    const [at,pages,count,items]=JSON.parse(json[1]);
     if(!Number.isSafeInteger(count) || count<0 || !Array.isArray(items)) throw Error('Invalid page');
     if(count!==total) throw new CatalogueChanged();
-    if (at !== page || pages !== Math.ceil(count/250) || items.length !== Math.min(250,count-250*(page-1))) throw Error('Incomplete page');
-    return items.map(([handle,price,...attrs]) => ({
-      handle,price,attrs:attrs.map(labels)
-    }));
+    if(at!==page || pages!==Math.ceil(count/250) || items.length!==Math.min(250,count-250*(page-1))) throw Error('Incomplete page');
+    const rows=items.map(rowOf);
+    if(new Set(rows.map(r=>r.handle)).size!==rows.length) throw Error('Repeated handle');
+    return rows;
+  }
+  async function chunk(page,signal,total,fresh) {
+    for(let attempt=0;;attempt++) {
+      try { return await chunkOnce(page,signal,total,fresh||attempt>0); }
+      catch(error) {
+        if(signal.aborted || attempt>=2 || cooldown-Date.now()>10000 ||
+           (error.status>=400 && error.status<500 && ![408,429].includes(error.status)) ||
+           error.name==='AbortError') throw error;
+        backoff=true;
+        await wait((180+Math.random()*100)*(attempt?3:1));
+      }
+    }
   }
   // Get the original Shopify grid, with its current merchant settings. There is
   // no product alternate, replica card, or client-side monetary markup.
@@ -456,6 +503,7 @@
     u.searchParams.set('section_id',grid.dataset.id);
     u.searchParams.set('sort_by',d.sort);
     if(n>1) u.searchParams.set('page',n);
+    stamp(u,d.total,fresh);
     const tpl=document.createElement('template');
     tpl.innerHTML=await textOf(u,signal,true,fresh);
     const returned=tpl.content.querySelector('#product-grid');
@@ -494,7 +542,7 @@
       }
       if(signal.aborted) return;
       const {cards,total}=result;
-      if(total!==records.length || cards.size!==Math.min(pageSize,total-(n-1)*pageSize))return;
+      if(total!==+d.total || cards.size!==Math.min(pageSize,total-(n-1)*pageSize))return;
       const time=Date.now();
       for(const [handle,node] of cards) {
         if(!positions.has(handle)) continue;
@@ -548,6 +596,8 @@
       const values=new Map();
       for(const row of rows) for(const v of row.attrs[i]) values.set(v,(values.get(v)||0)+1);
       if(complete) {
+        if(limited) for(const v of selected) if(!values.has(v)) values.set(v,0);
+        detail.hidden=values.size===0;
         for(const v of selected) if(!values.has(v)) {
           selected.delete(v);
           removedGroups.add(optionNames[i]);
@@ -715,6 +765,7 @@
   const apply=aside.querySelector('.wt-cart__cta');
   const applyText=apply?.textContent.trim();
   let dirty=false;
+  const emptyText=()=>limited?(d.partialEmpty||'No matches in loaded products.'):d.empty;
   function schedule(delay=240) {
     if(records) dismissRemoved();
     pendingEdit=true;
@@ -732,7 +783,7 @@
       const n=invalid?0:filtered().length;
       apply.textContent=applyText;
       if(!invalid) timer=setTimeout(()=>update(1),500);
-      say(invalid ? d.invalid : n ? n+' '+(n===1?d.single:d.products) : d.empty);
+      say(invalid ? d.invalid : n ? n+' '+(n===1?d.single:d.products) : emptyText());
       return;
     }
     timer=setTimeout(()=>update(1),delay);
@@ -805,14 +856,14 @@
     if(unitSort) sortMessage('Sorting by price per m²…');
     else sortMessage(d.loading);
     address(page,invalid);
-    say(invalid ? d.invalid : rows.length ? d.loading : d.empty);
+    say(invalid ? d.invalid : rows.length ? d.loading : emptyText());
     grid.setAttribute('aria-busy','true');
     try {
       const nodes=await resultCards(rows.slice((page-1)*pageSize,page*pageSize),ctl.signal);
       if (id!==generation) return;
       const available=nodes.filter(Boolean);
       const missing=available.length!==nodes.length;
-      if(missing && !rechecked && !pendingEdit) {
+      if(missing && !rechecked && !pendingEdit && !limited) {
         // Refresh once per action, bypassing both browser and session caches.
         // Never reuse a missing product URL in a loop.
         repair={page,scroll};
@@ -832,12 +883,12 @@
       // A missing page can contain many of the requested tiles. Never
       // present a partial grid as a complete set after the bounded retry.
       if(missing)throw new CatalogueChanged();
-      displayResults(nodes.length ? available : [make('p','vt-notice',d.empty)]);
+      displayResults(nodes.length ? available : [make('p','vt-notice',emptyText())]);
       sortMessage(unitSort && rows.at(-1)?.price===null?'Tiles without a price per m² are listed last.':'');
       pagination?.classList.add('vt-suppressed');
       const count=rows.length+' '+(rows.length===1 ? d.single : d.products);
       counts.forEach(([el])=>el.textContent=count);
-      if(!dirty) say(invalid ? d.invalid : rows.length ? count : d.empty);
+      if(!dirty) say(invalid ? d.invalid : rows.length ? count : emptyText());
       pages(page,total);
       box.dataset.cardRequests=String(cardRequests);
       box.dataset.resultsMs=String(Math.round(started()-t));
@@ -849,7 +900,7 @@
     } catch(e) {
       if(id===generation) {
         cache.clear();
-        ctl.abort();restore();sortMessage('');say(d.error);
+        ctl.abort();restore();sortMessage('');say(drawerMode.matches && host.isOpen?.()?d.error:'');
         if(unitSort) sortMessage('Price per m² sorting is unavailable. Showing the original collection.');
         notice(d.error);
         addRetry(page);
@@ -887,6 +938,32 @@
   // A short, in-memory retry window for this document's guest index only.
   const partial=new Map();
   let partialSince=0;
+  // Never compress gaps into earlier Shopify pages. Only trust rows with known
+  // positions, plus server-rendered rows matching actual native product cards.
+  function subset(batches) {
+    const offset=(nativePage-1)*pageSize;
+    const native=[...nativeCards.keys()];
+    const map=new Map(), seen=new Set(), bad=new Set();
+    for(const [page,rows] of batches) {
+      rows.forEach((r,j)=>{
+        const pos=(page-1)*250+j;
+        if(seen.has(r.handle) || (nativeCards.has(r.handle) && native[pos-offset]!==r.handle) ||
+           (native[pos-offset] && native[pos-offset]!==r.handle)) bad.add(r.handle);
+        seen.add(r.handle);
+        map.set(r.handle,{...r,pos});
+      });
+    }
+    for(const handle of bad) map.delete(handle);
+    if(localSource) {
+      try {
+        for(const item of JSON.parse(localSource.textContent)) {
+          const j=native.indexOf(item?.[0]);
+          if(j>=0 && !map.has(item[0])) map.set(item[0],{...rowOf(item),pos:offset+j});
+        }
+      } catch {}
+    }
+    return [...map.values()].sort((a,b)=>a.pos-b.pos);
+  }
   // A count change invalidates the native cards and pagination as well as
   // every previously read index page. Stage the Shopify section off-screen.
   async function readSection(signal) {
@@ -957,55 +1034,86 @@
         groups.forEach(g=>g.populate(rows,false));
         box.dataset.firstOptionsMs??=String(Math.round(started()-t));
       }
+      const batches=new Map();
+      let batchTotal, failed=0, mismatches=0;
       async function readAll(total,fresh) {
-        let done=0;
+        batches.clear();
+        batchTotal=total;
+        failed=mismatches=0;
         const n=Math.ceil(total/250);
-        const loadPage = async (i,signal) => {
-          const rows=partial.get(i) || await chunk(i,signal,total,fresh);
-          if(!signal.aborted) {
-            if(d.context && !fresh && i!==1) partial.set(i,rows);
-            if(++done===1) {
-              box.dataset.firstBatchMs=String(Math.round(started()-t));
-              if(!controls.hidden && n>1 && !fresh) offer(rows);
-            }
-            say(d.loading+' '+Math.floor(done*100/n)+'%');
+        const loadPage=async (i,signal)=>{
+          if(failed>=3 || cooldown-Date.now()>10000) {failed++;return;}
+          let rows;
+          try { rows=partial.get(i) || await chunk(i,signal,total,fresh); }
+          catch(e) {
+            if(signal.aborted || (e instanceof CatalogueChanged && ++mismatches>1)) throw e;
+            failed++;
+            return;
           }
+          if(signal.aborted) return;
+          batches.set(i,rows);
+          if(batches.size===1) {
+            box.dataset.firstBatchMs=String(Math.round(started()-t));
+            if(!controls.hidden && n>1 && !fresh) offer(rows);
+          }
+          say(d.loading+' '+Math.floor(batches.size*100/n)+'%');
           return rows;
         };
         const result=(await pool(Array.from({length:n},(_,i)=>i+1),loadPage,ctl.signal,true)).flat();
-        if(!valid(result,total)) throw Error('Incomplete results');
+        if(mismatches) throw new CatalogueChanged();
+        if(failed) throw Error('Index read failed');
+        if(!valid(result,total)) throw new CatalogueChanged();
         return result;
       }
-      records=refreshRequired ? null : recent();
-      if(!records) {
-        if(!refreshRequired) {
-          try {
-            records=await readAll(+d.total,recovering);
-            if(!samePage(records)) throw new CatalogueChanged();
+      try {
+        records=refreshRequired || recovering || navigation==='navigate' ? null : recent();
+        if(!records) {
+          if(!refreshRequired) {
+            try {
+              records=await readAll(+d.total,recovering);
+              if(!samePage(records)) throw new CatalogueChanged();
+            } catch(e) {
+              if(!(e instanceof CatalogueChanged)) throw e;
+              records=null;
+              ctl.abort();
+              partial.clear();
+              refreshRequired=true;
+              ctl=new AbortController();
+            }
           }
-          catch(e) {
-            if(!(e instanceof CatalogueChanged)) throw e;
-            records=null;
-            ctl.abort();
-            partial.clear();
-            refreshRequired=true;
-            ctl=new AbortController();
+          if(refreshRequired) {
+            say(d.loading);
+            const snapshot=await readSection(ctl.signal);
+            if(mismatches===1 && snapshot.total===+d.total &&
+               [...snapshot.cards.keys()].every((h,j)=>[...nativeCards.keys()][j]===h)) {
+              refreshRequired=false;
+              throw Error('Index read failed');
+            }
+            const freshRows=await readAll(snapshot.total,true);
+            installSection(snapshot,freshRows);
+            records=freshRows;
+            refreshRequired=false;
           }
+          remember(records);
         }
-        if(refreshRequired) {
-          // At most one full synchronization per user action; never loop.
-          say(d.loading);
-          const snapshot=await readSection(ctl.signal);
-          const freshRows=await readAll(snapshot.total,true);
-          installSection(snapshot,freshRows);
-          records=freshRows;
-          refreshRequired=false;
+        limited=false;
+        partial.clear();
+      } catch(e) {
+        ctl.abort();
+        partial.clear();
+        const safe=batchTotal===+d.total && !refreshRequired;
+        // A failed re-sync must not splice two different catalogue versions.
+        records=subset(safe?batches:[]);
+        if(!records.length) throw e;
+        if(safe && d.context) {
+          for(const [i,rows] of batches) partial.set(i,rows);
         }
-        remember(records);
+        limited=true;
       }
       positions.clear();
-      records.forEach((r,i)=>positions.set(r.handle,i));
-      partial.clear();
+      records.forEach((r,i)=>positions.set(r.handle,limited?r.pos:i));
+      box.dataset.indexed=String(records.length);
+      box.dataset.indexState=limited?'partial':'ready';
       box.dataset.indexMs=String(Math.round(started()-t));
       box.dataset.indexRequests=String(indexRequests);
       groups.forEach(g=>g.populate(records,true));
@@ -1015,10 +1123,32 @@
       controls.hidden=false;
       reset.disabled=false;
       recovering=false;
-      if(visibleStatus) pageMessage('');
+      if(limited) {
+        const retry=make('button','vt-index-retry',d.retry);
+        retry.type='button';
+        const retryMissing=()=>{
+          if(retry.disabled || !limited || retry.parentNode===null) return;
+          retry.disabled=true;
+          clearTimeout(timer);
+          repair={page:new URLSearchParams(location.hash.slice(4)).get('p')||1,scroll:false};
+          recovering=true;
+          current?.abort();
+          ++generation;
+          records=null;
+          loading=false;
+          start();
+        };
+        retry.onclick=retryMissing;
+        pageMessage((d.coverage||'Filters currently cover [n] of [total] products.').replace('[n]',records.length).replace('[total]',d.total),retry);
+        if(!recoveryTimer && !refreshRequired && failed<3 && cooldown-Date.now()<10000) {
+          recoveryTimer=setTimeout(()=>{
+            if(!dirty && !pendingEdit && !invalidPrice() && !grid.hasAttribute?.('aria-busy')) retryMissing();
+          },Math.max(5000,cooldown-Date.now()));
+        }
+      } else pageMessage('');
       const resume=repair;
       repair=null;
-      if(resume) update(resume.page,resume.scroll,true);
+      if(resume && !(dirty && drawerMode.matches && host.isOpen?.())) update(resume.page,resume.scroll,true);
       else if(dirty && drawerMode.matches && host.isOpen?.()) schedule();
       else update(state.get('p'));
     } catch(e) {
@@ -1027,9 +1157,10 @@
       reload=e instanceof CatalogueChanged;
       recovering=true;
       loading=false;records=null;controls.hidden=true;
-      say(d.error);clear.hidden=true;reset.disabled=true;
+      d.indexState='unavailable';
+      say('');clear.hidden=true;reset.disabled=true;
       if(apply) apply.textContent=applyText;
-      info.append(retryButton(reload));
+
       sortMessage(priceModes.has(mode)?'Price per m² sorting is unavailable. Showing the original collection.':'');
       pageMessage(d.error,retryButton(reload));
     }
