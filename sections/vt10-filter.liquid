@@ -1,0 +1,57 @@
+{%- comment -%}
+  One independent extension on the dedicated template. No output in the
+  editor, on other collections, or if native facets become available.
+{%- endcomment -%}
+{%- if request.page_type == 'collection' and template.suffix == 'tiles-v10' and collection.handle == 'tiles' and section.settings.enabled and collection.filters == blank and current_tags == blank and collection.products_count > 0 -%}
+  {%- assign allow_filters = true -%}
+  {%- if request.design_mode or customer.b2b? -%}
+    {%- assign allow_filters = false -%}
+  {%- endif -%}
+  {%- for tag in customer.tags -%}
+    {%- assign tag_key = tag | upcase -%}
+    {%- if tag_key contains 'B2B' -%}
+      {%- assign allow_filters = false -%}
+      {%- break -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- if allow_filters -%}
+    {%- assign sort_by = collection.sort_by | default: collection.default_sort_by -%}
+      {{ 'nouislider.css' | asset_url | stylesheet_tag }}
+      {{ 'vt10-tiles.css' | asset_url | stylesheet_tag }}
+      <div id="vt-filters" hidden data-site="tiles" data-slider="{{ 'nouislider.min.mjs' | asset_url }}" data-total="{{ collection.products_count }}" data-sort="{{ sort_by | escape }}"
+        {% unless customer %}data-context="{{ theme.id }}-{{ collection.id }}-{{ localization.country.iso_code }}-{{ cart.currency.iso_code }}-{{ request.locale.iso_code }}"{% endunless %}
+        data-path="{{ collection.url | escape }}" data-root="{{ routes.root_url | escape }}"
+        data-remove="{{ 'products.facets.clear_filter' | t | escape }}"
+        data-retry="{{ 'vt_retry' | t | escape }}" data-single="{{ 'vt_single' | t | escape }}" data-invalid="{{ 'vt_invalid' | t | escape }}"
+        data-prev="{{ 'general.pagination.previous' | t | escape }}" data-next="{{ 'general.pagination.next' | t | escape }}"
+        data-groups="{{ 'vt_groups' | t | escape }}" data-products="{{ 'vt_products' | t | escape }}"
+        data-error="{{ 'vt_error' | t | escape }}" data-empty="{{ 'vt_empty' | t | escape }}"
+        data-find="{{ 'vt_find' | t | escape }}" data-loading="{{ 'vt_loading' | t | escape }}">
+        <div class="vt-heading"><strong>{{ 'products.facets.filter_button' | t }}</strong><button type="button" data-clear>{{ 'products.facets.clear_all' | t }}</button></div>
+        <div class="vt-info" role="status" aria-live="polite"></div>
+        <div class="vt-options" hidden>
+          <details>
+            <summary>{{ 'vt_price' | t }}</summary>
+            <div class="vt-slider f-price__slider" hidden></div>
+            <div class="vt-range">
+              <label>{{ 'products.facets.from' | t }}<input type="number" inputmode="decimal" min="0" step="0.01" placeholder="$0"></label>
+              <label>{{ 'products.facets.to' | t }}<input type="number" inputmode="decimal" min="0" step="0.01" placeholder="$"></label>
+            </div>
+          </details>
+        </div>
+      </div>
+      <script src="{{ 'vt10-tiles.js' | asset_url }}" defer></script>
+  {%- endif -%}
+{%- endif -%}
+{% schema %}
+{
+  "name": "Tiles filters",
+  "class": "vt10-addon",
+  "enabled_on": {"templates": ["collection"]},
+  "locales": {"en": {"vt_retry":"Try again","vt_single":"product","vt_invalid":"Enter a valid price range.","vt_groups": "Room|Size|Color|Finish|Look|Material", "vt_price": "Price ($/m\u00b2)", "vt_products": "products", "vt_error": "Filters couldn’t load. You can still browse all tiles.", "vt_empty": "No tiles match these filters.", "vt_find": "Search", "vt_loading": "Loading tiles\u2026"}},
+  "settings": [
+    {"type":"checkbox","id":"enabled","label":"Enable Tiles filters","default":true},
+    {"type":"paragraph","content":"Only for the main Tiles collection. Use Preview to try filters. Edit the grid, cards and page size in Product grid. Keep filtering enabled there."}
+  ]
+}
+{% endschema %}
