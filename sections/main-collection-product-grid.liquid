@@ -1,4 +1,47 @@
-<style>{%- case collection.handle -%} {%- when 'vanity', 'freestanding-vanities', 'wall-hung-vanities' -%} #product-grid .card__picture .card__img { aspect-ratio: 1 / 1; object-fit: contain; object-position: center; } {%- endcase -%}
+<style>
+  {%- assign vanity_series = 'vanity-kingsley-collection|vanity-noma-collection|vanity-windsor-collection|vanity-bristol-collection|vanity-duplex-wall-hung-collection|vanity-duplex-floor-standing-collection|vanity-hudson-collection|vanity-plateau-collection|vanity-elena-collection|vanity-mina-collection|vanity-quinn-collection|vanity-luna-collection|vanity-tobi-collection|vanity-royce-collection|vanity-sammy-collection|vanity-willow-collection|vanity-core-collection|vanity-blair-floor-standing-collection|vanity-blair-wall-hung-collection|vanity-serin-collection|vanity-milan-collection|vanity-brighton-collection|vanity-mornington-collection|vanity-glen-collection|vanity-elwood-collection|vanity-erica-collection' | split: '|' -%}
+  {%- if vanity_series contains collection.handle or collection.handle == 'vanity' or collection.handle == 'freestanding-vanities' or collection.handle == 'wall-hung-vanities' -%}
+    #product-grid .card__picture .card__img {
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      object-position: center;
+    }
+  {%- endif -%}
+  {%- if vanity_series contains collection.handle -%}
+    #product-grid .collection__grid__item > .card__container {
+      width: 100%;
+      height: auto;
+      align-self: stretch;
+    }
+    #product-grid .card__picture-container {
+      flex: none;
+      aspect-ratio: 1 / 1;
+    }
+    #product-grid .card__picture-container > a.card {
+      display: block;
+      height: 100%;
+    }
+    #product-grid .card__picture .card__img {
+      height: 100%;
+    }
+    #product-grid .card__picture .card__video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+    }
+    #product-grid .card__container > a.card {
+      display: flex;
+      flex-direction: column;
+      flex: 1 0 auto;
+    }
+    #product-grid .card__container > .card__quick-add-container {
+      flex-grow: 0;
+    }
+    #product-grid .card__container > a.card > .card__title {
+      flex-grow: 1;
+    }
+  {%- endif -%}
   [data-section-id="{{ section.id }}"]
   {
 
