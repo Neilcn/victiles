@@ -1,4 +1,4 @@
-<style>
+<style>{%- case collection.handle -%} {%- when 'vanity', 'freestanding-vanities', 'wall-hung-vanities' -%} #product-grid .card__picture .card__img { aspect-ratio: 1 / 1; object-fit: contain; object-position: center; } {%- endcase -%}
   [data-section-id="{{ section.id }}"]
   {
 
