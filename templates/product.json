@@ -465,6 +465,9 @@
         ".product-price-per-m2 {font-size: 30px !important; font-weight: 600 !important;}"
       ],
       "settings": {
+        "vanity_product": "kingsley-freestanding-vanity-1200mm-single-bowl-coastal-oak",
+        "vanity_intro": "<p><strong>Kingsley Collection</strong></p><ul><li>Premium plywood construction</li><li>Drawer organiser included</li><li>Premium soft-closing runners</li><li>Grooved panel design</li><li>Two-pack matt and durable timber finishes</li><li>Double bowl option for 1500mm only</li><li>Side storage space</li><li>Australian Design Number: 202616973</li></ul>",
+        "vanity_specs": "Cabinet colour: Coastal Oak\nSize: 1200mm Single Bowl\nDimensions: 1200mm wide × 460mm deep × 860mm high\nTop options: Cabinet Only, Flat Stone Bench Top, or Stone Top with Ceramic Undermount Basin",
         "full-width-enabled": false,
         "desktop-media-size": "normal",
         "desktop-layout": "carousel-horizontal",

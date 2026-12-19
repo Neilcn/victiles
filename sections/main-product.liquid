@@ -77,6 +77,25 @@
     margin: 0;
     display: inline-block;
   }
+  .wt-product__info .vanity-series-intro {
+    margin: 16px 0 0;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .wt-product__info .vanity-series-intro p { margin: 0 0 6px; }
+  .wt-product__info .vanity-series-intro ul {
+    margin: 0;
+    padding-inline-start: 1.25em;
+    list-style: disc;
+  }
+  .wt-product__info .vanity-series-intro li { margin: 0 0 3px; list-style-position: outside; }
+  @media (max-width: 600px) {
+    .wt-product__info:has(.vanity-series-intro) .product-spec-row {
+      grid-template-columns: 34% minmax(0, 1fr);
+      column-gap: 12px;
+      overflow-wrap: anywhere;
+    }
+  }
 {% endstyle %}
 <style>
   [id="shopify-section-{{ section.id }}"] {    
@@ -793,7 +812,21 @@
                 <div class="wt-product__info">
                     {%- assign product_form_id = 'product-form-' | append: section.id -%}
 
+                    {%- assign show_vanity_intro = false -%}
+                    {%- if request.page_type == 'product' and product.type == 'Vanity' and product.id == section.settings.vanity_product.id and section.settings.vanity_intro != blank and section.settings.vanity_specs != blank -%}
+                      {%- assign show_vanity_intro = true -%}
+                    {%- endif -%}
                     {%- for block in section.blocks -%}
+                        {%- if show_vanity_intro -%}
+                          {%- if block.type == 'collapsible_tab_dawn' and block.settings.heading == 'Description' -%}
+                            {%- continue -%}
+                          {%- elsif block.type == 'separator' -%}
+                            {%- assign next_block = section.blocks[forloop.index] -%}
+                            {%- if next_block.type == 'collapsible_tab_dawn' and next_block.settings.heading == 'Description' -%}
+                              {%- continue -%}
+                            {%- endif -%}
+                          {%- endif -%}
+                        {%- endif -%}
                         {%- case block.type -%}
                             {%- when '@app' -%}
                                 {% render block %}
@@ -976,6 +1009,11 @@
                             >
                                 <span>{{ 'products.product.sku' | t }}:&nbsp;</span>{{- product.selected_or_first_available_variant.sku -}}
                             </p>
+                            {%- if show_vanity_intro -%}
+                              <div class="vanity-series-intro" not-quick-add>
+                                {{ section.settings.vanity_intro }}
+                              </div>
+                            {%- endif -%}
                         {%- when 'bulletpoints' -%}
                             {% assign metafield = block.settings.metafield | strip | split: '.' %}
 
@@ -1088,6 +1126,19 @@
                                 </div>
                           {% endif %} {% endcomment %}
 
+                          {%- if show_vanity_intro -%}
+                            {%- assign vanity_rows = section.settings.vanity_specs | newline_to_br | split: '<br />' -%}
+                            {%- for row in vanity_rows -%}
+                              {%- assign label = row | split: ':' | first -%}
+                              {%- assign detail = row | remove_first: label | remove_first: ':' | strip -%}
+                              {%- if label != blank and detail != blank -%}
+                                <div class="product-spec-row">
+                                  <div>{{ label | strip | escape }}</div>
+                                  <div class="product-spec-row__value">{{ detail | escape }}</div>
+                                </div>
+                              {%- endif -%}
+                            {%- endfor -%}
+                          {%- endif -%}
                           {% for metafield_item in product.metafields.shopify %}
                             {% assign category_metafield_name = metafield_item | first %}
 
@@ -2567,6 +2618,10 @@ document.addEventListener("DOMContentLoaded", disableSampleQuantityFields);
   "tag": "section",
   "class": "product-section",
   "settings": [
+    { "type": "header", "content": "t:vanity_intro.heading" },
+    { "type": "product", "id": "vanity_product", "label": "t:vanity_intro.product" },
+    { "type": "richtext", "id": "vanity_intro", "label": "t:vanity_intro.features" },
+    { "type": "textarea", "id": "vanity_specs", "label": "t:vanity_intro.specs", "info": "t:vanity_intro.format" },
     {
       "type": "header",
       "content": "t:sections.global.media"

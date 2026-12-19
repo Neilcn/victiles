@@ -8,6 +8,13 @@
  * ------------------------------------------------------------
  */
 {
+  "vanity_intro": {
+    "heading": "Vanity series information",
+    "product": "Show only on this vanity",
+    "features": "Series introduction below SKU",
+    "specs": "Additional specification rows",
+    "format": "Enter one label and value per line, separated by a colon. Existing Shopify attributes are shown below."
+  },
   "settings_schema": {
     "favicon": {
       "name": "Favicon",
