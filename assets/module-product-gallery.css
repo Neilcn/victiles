@@ -407,7 +407,7 @@
   height: calc(var(--gap, 8px) * var(--gallery-thumb-units, 10)) !important;
 }
 @media (min-width: 900px) {
-  .product-section .wt-product__gallery--carousel-horizontal {
+  .product-section .wt-product__gallery--bathware.wt-product__gallery--carousel-horizontal {
     --gallery-thumb-units: 15;
   }
   .wt-product__gallery--carousel-horizontal {

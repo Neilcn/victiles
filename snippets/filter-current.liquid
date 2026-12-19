@@ -34,6 +34,17 @@
           {%- for value in filter.active_values -%}
             {%- liquid
               assign pill_label = value.label
+              if filter.param_name == 'filter.v.t.custom.collection_new' and collection.id != blank and collection.id == section.settings.series_priority_collection.id and section.settings.series_priority != blank
+                assign series_order = section.settings.series_priority | split: '|'
+                assign key = value.label | strip | downcase
+                for entry in series_order
+                  assign aliases = entry | downcase | split: ':'
+                  if aliases contains key
+                    assign pill_label = entry | split: ':' | first | strip
+                    break
+                  endif
+                endfor
+              endif
               assign remove_link = value.url_to_remove
               if filter.param_name == 'filter.p.m.custom.brands' and collection.id != blank and collection.id == section.settings.brand_group_collection.id and section.settings.brand_group_label != blank
                 if group_sources contains value.label

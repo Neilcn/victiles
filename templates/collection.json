@@ -86,6 +86,8 @@
         "enable_sorting": true,
         "enable_filtering": true,
         "filter_position": "always",
+        "series_priority_collection": "short-basin-mixers",
+        "series_priority": "Blaze|Lucid Pin Lever:Lucid Pin|Rushy|VOG|Ivano|Cascade|Caddence|Progressive Mixer",
         "brand_group_collection": "short-basin-mixers",
         "brand_group_label": "TSI",
         "brand_group_sources": "Aquaperla|Norico",

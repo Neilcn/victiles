@@ -72,7 +72,34 @@
           </li>
         {%- endif -%}
       {%- endif -%}
+      {%- liquid
+        assign priority_ids = ''
+        if filter.param_name == 'filter.v.t.custom.collection_new' and collection.id != blank and collection.id == section.settings.series_priority_collection.id and section.settings.series_priority != blank
+          assign series_order = section.settings.series_priority | split: '|'
+          for entry in series_order
+            assign names = entry | strip | split: ':'
+            assign aliases = entry | downcase | split: ':'
+            assign display_name = names.first | strip | escape
+            for choice in filter.values
+              assign key = choice.label | strip | downcase
+              unless aliases contains key
+                continue
+              endunless
+              assign priority_ids = priority_ids | append: choice.value | append: '|'
+              if choice.count > 0 or choice.active
+                echo '<li class="list__item">'
+                render 'form-checkbox', label: display_name, count: choice.count, name: choice.param_name, value: choice.value, checked: choice.active, val: choice, tabindex: -1
+                echo '</li>'
+              endif
+            endfor
+          endfor
+        endif
+        assign priority_ids = priority_ids | split: '|'
+      -%}
       {%- for value in filter.values -%}
+        {%- if priority_ids contains value.value -%}
+          {%- continue -%}
+        {%- endif -%}
         {%- if grouped_brand and group_sources contains value.label -%}
           {%- continue -%}
         {%- endif -%}

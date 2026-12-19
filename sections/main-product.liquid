@@ -279,17 +279,38 @@
   {% assign even_or_odd_class = 'even' %}
 {% endif %}
 
-{% if section.settings['desktop-layout'] == 'carousel-vertical' %}
+{%- liquid
+  comment
+    Match the product itself, including direct links and items in menu subcollections only.
+    Bathroom tiles can also be linked from the Bathwares collection.
+  endcomment
+  assign bathware_pdp = false
+  assign item_type = product.type | strip | downcase
+  unless item_type == 'tile' or item_type == 'tiles' or item_type == 'timber flooring'
+    assign bathware_handles = section.settings.bathware_menu_handles | split: ' '
+    for membership in product.collections
+      if bathware_handles contains membership.handle
+        assign bathware_pdp = true
+        break
+      endif
+    endfor
+  endunless
+  assign product_layout = section.settings['desktop-layout']
+  if bathware_pdp == false and product_layout == 'carousel-horizontal'
+    assign product_layout = 'collage'
+  endif
+-%}
+{% if product_layout == 'carousel-vertical' %}
     {% assign desktop_layout = 'carousel-vertical' %}
     {% assign thumbnails_direction = 'vertical' %}
-{% elsif section.settings['desktop-layout'] == 'carousel-horizontal' %}
+{% elsif product_layout == 'carousel-horizontal' %}
     {% assign desktop_layout = 'carousel-horizontal' %}
     {% assign thumbnails_direction = 'horizontal' %}
-{% elsif section.settings['desktop-layout'] == 'collage' %}
+{% elsif product_layout == 'collage' %}
     {% assign desktop_layout = 'collage' %}
-{% elsif section.settings['desktop-layout'] == 'masonry' %}
+{% elsif product_layout == 'masonry' %}
     {% assign desktop_layout = 'masonry' %}
-{% elsif section.settings['desktop-layout'] == 'fashion' %}
+{% elsif product_layout == 'fashion' %}
     {% assign desktop_layout = 'masonry' %}
 {% endif %}
 
@@ -301,7 +322,7 @@
 
 {% assign fashion_type = 'fashion' %}
 
-{% if section.settings['desktop-layout'] == fashion_type %}
+{% if product_layout == fashion_type %}
 <gallery-fashion
         class="gallery-fashion"
 >
@@ -310,9 +331,9 @@
     <section
             data-section-id="{{ section.id }}"
             data-product-handle="{{ product.handle }}"
-            class="wt-product__wrapper {{ wrapper_class }} wt-product__wrapper--{{ section.settings.desktop-layout }}"
-            desktop-media-size="{% if section.settings.desktop-layout != 'fashion' %}{{ section.settings.desktop-media-size }}{% else %}normal{% endif %}"
-            desktop-layout="{{ section.settings.desktop-layout }}"
+            class="wt-product__wrapper {{ wrapper_class }} wt-product__wrapper--{{ product_layout }}"
+            desktop-media-size="{% if product_layout != 'fashion' %}{{ section.settings.desktop-media-size }}{% else %}normal{% endif %}"
+            desktop-layout="{{ product_layout }}"
             mobile-image-size="{{ section.settings.mobile-image }}"
             desktop-ratio="{{ section.settings.desktop-image-ratio }}"
     >
@@ -325,7 +346,7 @@
         {% if product.media.size > 1 %}loading{% endif %}
         swiper
         wt-product__gallery
-        wt-product__gallery--{{ desktop_layout }}
+        wt-product__gallery--{{ desktop_layout }}{% if bathware_pdp %} wt-product__gallery--bathware{% endif %}
         wt-product__gallery--{{ even_or_odd_class }}
         wt-product__slider--padding
         {% if product.media.size == 1 %} wt-product__gallery--single{% endif %}
@@ -975,11 +996,11 @@
                                 <div
                                         role="button"
                                         tabindex="0"
-                                        class="wt-collapse__trigger{% if block.settings.is_open %} wt-collapse__trigger--active{% endif %}"
-                                        {% if block.settings.is_open %}
+                                        class="wt-collapse__trigger{% if bathware_pdp and block.settings.is_open %} wt-collapse__trigger--active{% endif %}"
+                                        {% if bathware_pdp and block.settings.is_open %}
                                             data-open="true"
                                         {% endif %}
-                                        aria-expanded="{% if block.settings.is_open %}true{% else %}false{% endif %}"
+                                        aria-expanded="{% if bathware_pdp and block.settings.is_open %}true{% else %}false{% endif %}"
                                         aria-controls="Description-{{ block.id }}"
                                 >
                                     <div class="wt-collapse__trigger__text">
@@ -1094,7 +1115,7 @@
 
               {%- when 'collapsible_tab_dawn' -%}
                 <div class="product__accordion accordion quick-add-hidden" {{ block.shopify_attributes }}>
-                  <details id="Details-{{ block.id }}-{{ section.id }}"{% if block.settings.heading == "Description" %} open{% endif %}>
+                  <details id="Details-{{ block.id }}-{{ section.id }}"{% if bathware_pdp and block.settings.heading == "Description" %} open{% endif %}>
                     <summary>
                       <div class="summary__title">
                         {% render 'icon-accordion', icon: block.settings.icon %}
@@ -2551,7 +2572,7 @@ document.addEventListener("DOMContentLoaded", disableSampleQuantityFields);
         </div>
     </section>
 
-    {% if section.settings['desktop-layout'] == fashion_type %}
+    {% if product_layout == fashion_type %}
 </gallery-fashion>
 {% endif %}
 
@@ -2622,6 +2643,13 @@ document.addEventListener("DOMContentLoaded", disableSampleQuantityFields);
     { "type": "product", "id": "vanity_product", "label": "t:vanity_intro.product" },
     { "type": "richtext", "id": "vanity_intro", "label": "t:vanity_intro.features" },
     { "type": "textarea", "id": "vanity_specs", "label": "t:vanity_intro.specs", "info": "t:vanity_intro.format" },
+    {
+      "type": "textarea",
+      "id": "bathware_menu_handles",
+      "label": "Bathwares menu collections",
+      "info": "Space-separated collection handles for the horizontal gallery and expanded description. Update with the Bathwares menu.",
+      "default": "bathwares bathwares-mixer-taps short-basin-mixers tall-basin-mixers wall-mixers wall-mixers-with-divertors bath-basin-wall-mixer-sets free-standing-bath-mixers three-pieces-basin-sets three-pieces-bath-sets wall-top-assemblies basin-spouts bath-spout sink-spouts sink-laundry-mixer sink-laundry-tap-sets sensor-taps twin-showers rail-showers hand-showers shower-heads shower-arms shower-screens bath-screens walk-in-panels moulded-shower-bases tiled-bases niche-boxes shower-floor-wastes linear-floor-grates above-counter-basins semi-recessed-basins insert-vanity-basins semi-insert-basins under-counter-basins wall-mounted-basins freestanding-basins basin-wastes bottle-traps back-to-wall-toilet-suites close-coupled-toilets bidets disabled-toilet junior-toilets toilet-seats toilet-spare-parts inwall-toilets concealed-cisterns push-plate-buttons smart-toilets smart-bidet-toilet-seats vanity freestanding-vanities wall-hung-vanities tall-boys led-mirror framed-mirrors led-mirror-cabinets mirror-cabinets kitchen-sinks stainless-steel-sinks granite-sinks fireclay-sinks single-bowl-sinks double-bowls-sinks laundry-troughs sink-wastes insert-baths freestanding-baths back-to-wall-baths corner-baths insert-spas freestanding-spas corner-spas bath-wastes floor-heating thermostats insulation space-heating in-wall-heating-system towel-rings towel-racks hand-towel-rails single-towel-rails double-towel-rails heated-towel-rails non-heated-towel-ladders heated-towel-ladders toilet-roll-holders toilet-brush-holders robe-hooks soap-dishes shower-shelves dda-care-accessories mixer-taps shower-systems basins-wastes all-toilets sinks-accessories bath-spas heating bathroom-accessories bathroom-mixers spouts kitchen-mixers bathroom-tap-sets commercial-tapwares showers shower-screens-panels shower-bases shower-wastes-channels basins basin-wastes-traps toilet-suites inwall-toilet-suites smart-toilet-series tornado-rimless-toilets mirrors all-mirror-cabinets sink-accessories bathtubs spas bath-accessories underfloor-heating other-heating towel-rings-rails towel-ladders toilet-holders other-bathroom-accessories"
+    },
     {
       "type": "header",
       "content": "t:sections.global.media"
