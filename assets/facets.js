@@ -250,6 +250,11 @@ class FacetFiltersForm extends HTMLElement {
 
   createSearchParams(form) {
     const formData = new FormData(form);
+    // A grouped facet still submits separate native Shopify filter parameters.
+    form.querySelectorAll('[data-facet-extra] input:checked').forEach((input) => {
+      const extra = input.closest('[data-facet-extra]').dataset.facetExtra;
+      if (extra) extra.split('|').forEach((id) => formData.append(input.name, id));
+    });
     return new URLSearchParams(formData).toString();
   }
 

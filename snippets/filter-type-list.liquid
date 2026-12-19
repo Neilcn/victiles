@@ -1,3 +1,20 @@
+{%- liquid
+  assign grouped_brand = false
+  assign selected_count = filter.active_values.size
+  if filter.param_name == 'filter.p.m.custom.brands' and collection.id != blank and collection.id == section.settings.brand_group_collection.id and section.settings.brand_group_label != blank
+    assign grouped_brand = true
+    assign group_sources = section.settings.brand_group_sources | split: '|'
+    assign group_active = false
+    for choice in filter.active_values
+      if group_sources contains choice.label
+        if group_active
+          assign selected_count = selected_count | minus: 1
+        endif
+        assign group_active = true
+      endif
+    endfor
+  endif
+-%}
 <collapsible-section
   class="f-brands filter js-filter"
   data-open="false"
@@ -19,7 +36,7 @@
     <div>
       {{- filter.label | escape }}
       <span class="facets__selected">
-        {% if filter.active_values.size > 0 %}({{ filter.active_values.size }}){% endif -%}
+        {% if selected_count > 0 %}({{ selected_count }}){% endif -%}
       </span>
     </div>
     {% render 'icons', id: 'plus' %}
@@ -29,7 +46,36 @@
 
     <ul class="list--checkbox f-list 
       {% if settings.enable_color_swatch_in_filters and filter.param_name == 'filter.v.option.color'%}wrap{% endif %}">
+      {%- if grouped_brand -%}
+        {%- liquid
+          assign group_count = 0
+          assign group_ids = ''
+          for choice in filter.values
+            if group_sources contains choice.label
+              assign group_count = group_count | plus: choice.count
+              assign group_ids = group_ids | append: choice.value | append: '|'
+            endif
+          endfor
+          assign group_ids = group_ids | split: '|'
+          assign group_label = section.settings.brand_group_label | escape
+        -%}
+        {%- if group_ids.size > 0 -%}
+          <li class="list__item" data-facet-extra="{{ group_ids | slice: 1, group_ids.size | join: '|' | escape }}">
+            {% render 'form-checkbox',
+              label: group_label,
+              count: group_count,
+              name: filter.param_name,
+              value: group_ids.first,
+              checked: group_active,
+              tabindex: -1
+            %}
+          </li>
+        {%- endif -%}
+      {%- endif -%}
       {%- for value in filter.values -%}
+        {%- if grouped_brand and group_sources contains value.label -%}
+          {%- continue -%}
+        {%- endif -%}
         <li class="list__item">
           {% render 'form-checkbox',
             label: value.label,

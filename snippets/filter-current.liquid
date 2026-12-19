@@ -29,11 +29,37 @@
     <div class="filter__body">
       <div class="f-current__list">
         {%- for filter in results.filters -%}
+          {%- assign group_rendered = false -%}
+          {%- assign group_sources = section.settings.brand_group_sources | split: '|' -%}
           {%- for value in filter.active_values -%}
+            {%- liquid
+              assign pill_label = value.label
+              assign remove_link = value.url_to_remove
+              if filter.param_name == 'filter.p.m.custom.brands' and collection.id != blank and collection.id == section.settings.brand_group_collection.id and section.settings.brand_group_label != blank
+                if group_sources contains value.label
+                  if group_rendered
+                    continue
+                  endif
+                  assign group_rendered = true
+                  assign pill_label = section.settings.brand_group_label
+                  assign remove_link = filter.url_to_remove
+                  for other in filter.active_values
+                    unless group_sources contains other.label
+                      assign joiner = '?'
+                      if remove_link contains '?'
+                        assign joiner = '&'
+                      endif
+                      assign encoded_value = other.value | url_encode
+                      assign remove_link = remove_link | append: joiner | append: other.param_name | append: '=' | append: encoded_value
+                    endunless
+                  endfor
+                endif
+              endif
+            -%}
             <facet-remove>
               <div class="f-current__list__item">
-                {{ filter.label }}: {{ value.label | escape -}}
-                <a href="{{ value.url_to_remove }}" class="f-current__list__cancel">
+                {{ filter.label }}: {{ pill_label | escape -}}
+                <a href="{{ remove_link }}" class="f-current__list__cancel">
                   {%- render 'icons', id: 'close', url: null -%}
                 </a>
               </div>

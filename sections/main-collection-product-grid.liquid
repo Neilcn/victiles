@@ -202,6 +202,20 @@
             {%- assign total_active_values = 0 -%}
             {%- for filter in collection.filters -%}
               {%- assign total_active_values = total_active_values | plus: filter.active_values.size -%}
+              {%- liquid
+                if filter.param_name == 'filter.p.m.custom.brands' and collection.id != blank and collection.id == section.settings.brand_group_collection.id and section.settings.brand_group_label != blank
+                  assign group_counted = false
+                  assign group_sources = section.settings.brand_group_sources | split: '|'
+                  for selected in filter.active_values
+                    if group_sources contains selected.label
+                      if group_counted
+                        assign total_active_values = total_active_values | minus: 1
+                      endif
+                      assign group_counted = true
+                    endif
+                  endfor
+                endif
+              -%}
               {% if filter.type == 'price_range' %}
                 {% if filter.max_value and filter.max_value.value < filter.range_max %}
                   {%- assign total_active_values = total_active_values | plus: 1 -%}
@@ -550,6 +564,22 @@
       "default": true,
       "label": "t:sections.main-collection-product-grid.settings.enable_filtering.label",
       "info": "t:sections.main-collection-product-grid.settings.enable_filtering.info"
+    },
+    {
+      "type": "collection",
+      "id": "brand_group_collection",
+      "label": "Collection for combined brand filter"
+    },
+    {
+      "type": "text",
+      "id": "brand_group_label",
+      "label": "Combined brand name"
+    },
+    {
+      "type": "text",
+      "id": "brand_group_sources",
+      "label": "Brand names to combine",
+      "info": "Separate exact names with |. The combined brand appears first."
     },
     {
       "type": "select",
