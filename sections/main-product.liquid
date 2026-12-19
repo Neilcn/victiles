@@ -1182,6 +1182,9 @@
 
                             {% assign category_metafield = metafield_item | last %}
                             {% assign category_metafield_name_normalized = category_metafield_name | replace: '_', '-' | downcase %}
+                            {%- if use_avia_layout and category_metafield_name_normalized == 'size' and vanity_specs contains 'Size:' -%}
+                              {%- continue -%}
+                            {%- endif -%}
                             {% assign spec_swatch_image = blank %}
                             {% if category_metafield_name_normalized == 'color-pattern' %}
                               {% if category_metafield.type == 'metaobject_reference' %}
