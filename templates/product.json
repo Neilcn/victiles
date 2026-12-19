@@ -467,7 +467,7 @@
       "settings": {
         "full-width-enabled": false,
         "desktop-media-size": "normal",
-        "desktop-layout": "collage",
+        "desktop-layout": "carousel-horizontal",
         "desktop-image-ratio": "original",
         "enable_video_looping": true,
         "enable-preselected-variant": true,

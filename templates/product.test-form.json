@@ -24,7 +24,7 @@
       "type": "apps",
       "blocks": {
         "ph_breadcrumbs_app_block_3wWRHp": {
-          "type": "shopify://apps/ph-breadcrumbs/blocks/app-block/457dc635-4337-4779-8f31-361dd27778c8",
+          "type": "shopify://apps/ez-add-breadcrumbs/blocks/app-block/457dc635-4337-4779-8f31-361dd27778c8",
           "settings": {
             "show_breadcrumbs": true,
             "color": "#000000",
@@ -63,7 +63,7 @@
       "type": "apps",
       "blocks": {
         "glo_related_products_upsell_app_block_product_JKMPiK": {
-          "type": "shopify://apps/tipo-related-products/blocks/app-block-product/75cf2d86-3988-45e7-8f28-ada23c99704f",
+          "type": "shopify://apps/bundle-builder-tipo/blocks/app-block-product/75cf2d86-3988-45e7-8f28-ada23c99704f",
           "settings": {
             "widget": "3",
             "gashortcode": "<div class=\"globo_widget_22751\"></div>"
@@ -425,7 +425,7 @@
       "settings": {
         "full-width-enabled": false,
         "desktop-media-size": "normal",
-        "desktop-layout": "collage",
+        "desktop-layout": "carousel-horizontal",
         "desktop-image-ratio": "original",
         "enable_video_looping": true,
         "enable-preselected-variant": true,
