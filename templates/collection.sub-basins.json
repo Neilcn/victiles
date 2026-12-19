@@ -114,6 +114,7 @@
           "type": "featured_collection",
           "settings": {
             "collection": "freestanding-basins",
+            "image_collection": "shopify://shop_images/AV3939-scaled-1.jpg",
             "text_collection": ""
           }
         }

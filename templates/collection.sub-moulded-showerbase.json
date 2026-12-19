@@ -106,6 +106,7 @@
           "type": "featured_collection",
           "settings": {
             "collection": "stonelite-profile-shower-base",
+            "image_collection": "shopify://shop_images/1200-900-3.jpg",
             "text_collection": "Profile"
           }
         }
