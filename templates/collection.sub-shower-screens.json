@@ -308,7 +308,7 @@
       "type": "custom-liquid",
       "name": "t:sections.custom-liquid.presets.name",
       "settings": {
-        "custom_liquid": "{% if collection.metafields.custom.collection_html.value != blank %}\n  {{ collection.metafields.custom.collection_html.value }}\n{% endif %}"
+        "custom_liquid": "{% if collection.handle == 'shower-screens' %}<style>[data-uri=\"louve-neo-pivot-shower-screen-900mm\"] .card__img--hover,[data-uri=\"louve-curved-slider-shower-screen-900mm\"] .card__img--hover{object-fit:contain!important}</style>{% endif %}\n{% if collection.metafields.custom.collection_html.value != blank %}\n  {{ collection.metafields.custom.collection_html.value }}\n{% endif %}"
       }
     },
     "collapsible_menu_DDrXQt": {
