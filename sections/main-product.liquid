@@ -834,8 +834,16 @@
                     {%- assign product_form_id = 'product-form-' | append: section.id -%}
 
                     {%- assign show_vanity_intro = false -%}
+                    {%- assign avia_layout = product.metafields.custom.avia_vanity_layout.value -%}
+                    {%- assign avia_owner = product.id | append: '' -%}
+                    {%- assign use_avia_layout = false -%}
+                    {%- assign vanity_specs = section.settings.vanity_specs -%}
                     {%- if request.page_type == 'product' and product.type == 'Vanity' and product.id == section.settings.vanity_product.id and section.settings.vanity_intro != blank and section.settings.vanity_specs != blank -%}
                       {%- assign show_vanity_intro = true -%}
+                    {%- elsif request.page_type == 'product' and avia_layout.owner == avia_owner and avia_layout.series != blank and avia_layout.features.size > 0 and avia_layout.specs != blank -%}
+                      {%- assign show_vanity_intro = true -%}
+                      {%- assign use_avia_layout = true -%}
+                      {%- assign vanity_specs = avia_layout.specs -%}
                     {%- endif -%}
                     {%- for block in section.blocks -%}
                         {%- if show_vanity_intro -%}
@@ -1032,7 +1040,16 @@
                             </p>
                             {%- if show_vanity_intro -%}
                               <div class="vanity-series-intro" not-quick-add>
-                                {{ section.settings.vanity_intro }}
+                                {%- if use_avia_layout -%}
+                                  <p><strong>{{ avia_layout.series | escape }}</strong></p>
+                                  <ul>
+                                    {%- for feature in avia_layout.features -%}
+                                      <li>{{ feature | escape }}</li>
+                                    {%- endfor -%}
+                                  </ul>
+                                {%- else -%}
+                                  {{ section.settings.vanity_intro }}
+                                {%- endif -%}
                               </div>
                             {%- endif -%}
                         {%- when 'bulletpoints' -%}
@@ -1148,7 +1165,7 @@
                           {% endif %} {% endcomment %}
 
                           {%- if show_vanity_intro -%}
-                            {%- assign vanity_rows = section.settings.vanity_specs | newline_to_br | split: '<br />' -%}
+                            {%- assign vanity_rows = vanity_specs | newline_to_br | split: '<br />' -%}
                             {%- for row in vanity_rows -%}
                               {%- assign label = row | split: ':' | first -%}
                               {%- assign detail = row | remove_first: label | remove_first: ':' | strip -%}
