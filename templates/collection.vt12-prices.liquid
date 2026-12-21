@@ -1,0 +1,31 @@
+{%- layout none -%}
+{%- if collection.handle == 'tiles' and template.suffix == 'vt12-prices' and current_tags == blank and collection.filters == blank -%}
+  {%- assign allow_filters = true -%}
+  {%- if request.design_mode or customer.b2b? -%}
+    {%- assign allow_filters = false -%}
+  {%- endif -%}
+  {%- for tag in customer.tags -%}
+    {%- assign tag_key = tag | upcase -%}
+    {%- if tag_key contains 'B2B' -%}
+      {%- assign allow_filters = false -%}
+      {%- break -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- if allow_filters -%}
+  {%- paginate collection.products by 250 -%}
+    <script type="application/json" id="vt12-prices">
+    [{{ paginate.current_page }},{{ paginate.pages }},{{ paginate.items }},[
+    {%- for item in collection.products -%}
+      {%- assign factor = item.metafields.custom.coefficient.value | times: 1.0 -%}
+      {%- assign unit = item.metafields.custom.unit_labels.value | downcase | remove: '/' | strip -%}
+      [{{ item.handle | json }},
+      {%- if factor > 0 and unit == 'm2' or factor > 0 and unit == 'm²' -%}
+        {{- item.price | divided_by: factor | round -}}
+      {%- else -%}null{%- endif -%}
+      ]{% unless forloop.last %},{% endunless %}
+    {%- endfor -%}
+    ]]
+    </script>
+  {%- endpaginate -%}
+  {%- endif -%}
+{%- endif -%}

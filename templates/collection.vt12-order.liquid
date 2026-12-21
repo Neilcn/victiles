@@ -1,0 +1,25 @@
+{%- layout none -%}
+{%- if collection.handle == 'tiles' and template.suffix == 'vt12-order' and current_tags == blank and collection.filters == blank -%}
+  {%- assign allow_filters = true -%}
+  {%- if request.design_mode or customer.b2b? -%}
+    {%- assign allow_filters = false -%}
+  {%- endif -%}
+  {%- for tag in customer.tags -%}
+    {%- assign tag_key = tag | upcase -%}
+    {%- if tag_key contains 'B2B' -%}
+      {%- assign allow_filters = false -%}
+      {%- break -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- if allow_filters -%}
+  {%- paginate collection.products by 250 -%}
+    <script type="application/json" id="vt12-order">
+    [{{ paginate.current_page }},{{ paginate.pages }},{{ paginate.items }},[
+    {%- for item in collection.products -%}
+      {{- item.id | append: '' | json -}}{% unless forloop.last %},{% endunless %}
+    {%- endfor -%}
+    ]]
+    </script>
+  {%- endpaginate -%}
+  {%- endif -%}
+{%- endif -%}
