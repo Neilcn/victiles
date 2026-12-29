@@ -64,7 +64,7 @@
   >
   <div class="contact-form__product-info">
     <p class="contact-form__product-title">{{ product.title }}</p>
-    <p class="contact-form__product-vendor">{{ product.vendor }}</p>
+    <p class="contact-form__product-vendor">{% render 'vt-brand', product: product %}</p>
   </div>
 </div>
 </div>

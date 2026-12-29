@@ -132,12 +132,13 @@
                 style="--animation-order: {{ forloop.index }};"
               {% endif %}
             >
+              {%- capture vt_brand -%}{%- render 'vt-brand', product: product -%}{%- endcapture -%}
               {% render 'card',
                 card_product: product,
                 img: product.featured_media,
                 img_hover: image_hover,
                 title: product.title,
-                subtitle: product.vendor,
+                subtitle: vt_brand,
                 rating: section.settings.show_product_rating,
                 reviews: product.metafields.reviews,
                 options: false,

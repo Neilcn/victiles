@@ -27,7 +27,7 @@
       </picture>
       <div class="wt-dot__body">
         {% if hide_brand != true %}
-          <div class="wt-dot__brand">{{ block.settings.featured_product.vendor }}</div>
+          <div class="wt-dot__brand">{% render 'vt-brand', product: block.settings.featured_product %}</div>
         {% endif %}
         <div class="wt-dot__title">{{ block.settings.featured_product.title }}</div>
         <div class="wt-dot__price">

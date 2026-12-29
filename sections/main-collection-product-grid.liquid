@@ -289,13 +289,14 @@
               {% else %}
                 {% assign image_hover = false %}
               {% endif %}
+              {%- capture vt_brand -%}{%- render 'vt-brand', product: product -%}{%- endcapture -%}
               {% render 'card',
                 card_product: product,
                 img: product.featured_image,
                 image_ratio: section.settings.image_ratio,
                 img_hover: image_hover,
                 alt: alt,
-                subtitle: product.vendor,
+                subtitle: vt_brand,
                 reviews: product.metafields.reviews,
                 title: product.title,
                 url: url,

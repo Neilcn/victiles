@@ -40,7 +40,7 @@
       </div>
 
       {% if section.settings.show_vendor == true %}
-        <p class="wt-products-slider__product__vendor">{{ block.settings.slider_product.vendor }}</p>
+        <p class="wt-products-slider__product__vendor">{% render 'vt-brand', product: block.settings.slider_product %}</p>
       {% endif %}
 
       <h3 class="wt-products-slider__product__title">

@@ -63,6 +63,7 @@
                 {% else %}
                   {% assign image_hover = null %}
                 {% endif %}
+              {%- capture vt_brand -%}{%- render 'vt-brand', product: recommendation -%}{%- endcapture -%}
                 {% render 'card',
                   card_product: recommendation,
                   img: recommendation.featured_media,
@@ -70,7 +71,7 @@
                   media_aspect_ratio: section.settings.image_ratio,
                   text_alignment: section.settings.text_alignment,
                   title: recommendation.title,
-                  subtitle: recommendation.vendor,
+                  subtitle: vt_brand,
                   product: recommendation,
                   rating: section.settings.show_product_rating,
                   reviews: recommendation.metafields.reviews,

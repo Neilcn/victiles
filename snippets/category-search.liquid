@@ -30,13 +30,14 @@
         style="--animation-order: {{ forloop.index }};"
       {% endif %}
     >
+              {%- capture vt_brand -%}{%- render 'vt-brand', product: product -%}{%- endcapture -%}
       {% render 'card',
         img: product.featured_image,
         image_ratio: section.settings.image_ratio,
         media_aspect_ratio: section.settings.image_ratio,
         img_hover: image_hover,
         alt: alt,
-        subtitle: product.vendor,
+        subtitle: vt_brand,
         rating: section.settings.show_product_rating,
         reviews: product.metafields.reviews,
         title: product.title,

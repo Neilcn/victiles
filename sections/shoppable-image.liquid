@@ -98,7 +98,7 @@
                   >
                 </picture>
                 <div class="wt-dot__body">
-                  <div class="wt-dot__brand">{{ block.settings.featured_product.vendor }}</div>
+                  <div class="wt-dot__brand">{% render 'vt-brand', product: block.settings.featured_product %}</div>
                   <div class="wt-dot__title">{{ block.settings.featured_product.title }}</div>
                   <div class="wt-dot__price">
                     {% render 'price', product: block.settings.featured_product, show_compare_at_price: true, price_class: '' %}

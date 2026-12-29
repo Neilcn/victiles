@@ -1,0 +1,7 @@
+{%- comment -%}
+  The brand name shown to customers. Tiles and porcelain slabs show VICTILES.
+  Bathware, flooring and everything else show the supplier's brand.
+  The Vendor field in Shopify admin is not changed. Pass raw: true for JSON.
+{%- endcomment -%}
+{%- capture vt_tile -%}{%- render 'vt-is-tile', product: product -%}{%- endcapture -%}
+{%- if vt_tile contains 'yes' -%}VICTILES{%- elsif raw -%}{{ product.vendor }}{%- else -%}{{ product.vendor | escape }}{%- endif -%}

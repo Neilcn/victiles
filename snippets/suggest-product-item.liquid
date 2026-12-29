@@ -11,7 +11,7 @@
   <div class="wt-cart__item__body suggest-item__body">
     <div class="wt-cart__item__data">
       {%- if settings.show_product_vendor -%}
-        <div class="wt-cart__item__vendor">{{ product.vendor }}</div>
+        <div class="wt-cart__item__vendor">{% render 'vt-brand', product: product %}</div>
       {% endif %}
       <h3 class="wt-cart__item__name">{{ name }}</h3>
 

@@ -921,7 +921,7 @@
                       </picture>
 
                       <div class="wt-product__upsell__product">
-                        <div class="card__subtitle">{{ product.vendor }}</div>
+                        <div class="card__subtitle">{% render 'vt-brand', product: product %}</div>
                         <div class="card__title">
                           <a href="{{ product.url }}">{{ product.title }}</a>
                         </div>
@@ -1399,7 +1399,7 @@
                                 {% endif %}
 
                                 <div class="wt-product__upsell__product">
-                                  <div class="card__subtitle">{{ product.vendor }}</div>
+                                  <div class="card__subtitle">{% render 'vt-brand', product: product %}</div>
                                   <div class="card__title">
                                     <a href="{{ product.url }}">{{ product.title }}</a>
                                   </div>
@@ -1595,7 +1595,8 @@
     {%- endif %}
     "brand": {
       "@type": "Brand",
-      "name": {{ product.vendor | json }}
+      {%- capture vt_brand -%}{%- render 'vt-brand', product: product, raw: true -%}{%- endcapture -%}
+      "name": {{ vt_brand | json }}
     },
     "offers": [
       {%- for variant in product.variants -%}

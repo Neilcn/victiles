@@ -64,7 +64,7 @@
                 <div class="predictive-search__item-content{% unless settings.show_product_vendor or settings.show_product_price %} predictive-search__item-content--centered{% endunless %}">
                   {%- if settings.show_product_vendor -%}
                     <span class="visually-hidden">{{ 'accessibility.vendor' | t }}</span>
-                    <div class="predictive-search__item-vendor caption-with-letter-spacing">{{ product.vendor }}</div>
+                    <div class="predictive-search__item-vendor caption-with-letter-spacing">{% render 'vt-brand', product: product %}</div>
                   {%- endif -%}
 
                   <h3 class="predictive-search__item-heading h5">{{ product.title }}</h3>

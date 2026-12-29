@@ -52,7 +52,7 @@
           </h2>
       {% else %}
         {% if show_vendor and item.product.vendor.size > 0 %}
-          <span class="card__subtitle">{{ item.product.vendor | escape }}</span>
+          <span class="card__subtitle">{% render 'vt-brand', product: item.product %}</span>
         {% endif %}
         <h2 class="wt-cart__item__name cart-item__name">
           <a href="{{ item.product.url }}" tabindex="-1" class="wt-cart__item__link">{{ item.product.title | escape }}</a>
