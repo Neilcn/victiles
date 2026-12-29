@@ -20,8 +20,13 @@
         "margin-bottom": 8
       }
     },
+    "vt_breadcrumbs": {
+      "type": "product-breadcrumbs",
+      "settings": {}
+    },
     "175125954834cec904": {
       "type": "apps",
+      "disabled": true,
       "blocks": {
         "ph_breadcrumbs_app_block_3wWRHp": {
           "type": "shopify://apps/ez-add-breadcrumbs/blocks/app-block/457dc635-4337-4779-8f31-361dd27778c8",
@@ -956,6 +961,7 @@
   },
   "order": [
     "breadcrumbs",
+    "vt_breadcrumbs",
     "175125954834cec904",
     "17497278860a20bda0",
     "main",

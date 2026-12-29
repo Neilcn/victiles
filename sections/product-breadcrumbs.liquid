@@ -1,0 +1,122 @@
+{%- comment -%}
+  VICTILES product breadcrumbs: Home / department / category (max 3 levels, every level is a real link).
+  Each line below: department collection | product types | categories, most specific first.
+  The first category the product belongs to is the default; if the shopper came from another
+  collection of this product, that collection is shown instead (with their filters kept).
+{%- endcomment -%}
+{%- liquid
+  assign handles = product.collections | map: 'handle'
+  capture table
+    echo 'tools-and-adhesives||tile-adhesives,timber-floor-adhesives,grouts,silicone,waterproofing,primers,sealers,tile-trims,timber-carpet-trims,spacers,tools-adhesives-spacers-tools-adhesives-tile-levelling-systems-tools-adhesives,blades-drills,electric-tile-cutters,manual-tile-cutters,tiling-tools'
+    echo '~timber-flooring|Timber Flooring,Engineered Timber,Hybrid Flooring|hybrid-flooring,laminate-flooring,engineer-oak-flooring,australian-timber,luxury-vinyl-flooring,strand-woven-bamboo-floor,scotias,underlay,flooring-cleaning-products,timber-floors-feature-accessories'
+    echo '~kitchen-appliance|Kitchen Appliances|kitchen-appliance-cooktop-kitchen-appliance,kitchen-appliance-kitchen-appliance-oven,kitchen-appliance-kitchen-appliance-rangehood,kitchen-appliance-dishwasher-kitchen-appliance,kitchen-appliance-hotwater-unit-kitchen-appliance'
+    echo '~bathwares||toilets,vanity,basins,bathtubs,spas,kitchen-sinks,laundry-troughs,shower-bases,shower-screens,shower-wastes-channels,niche-boxes,mirrors,mirror-cabinets,mixer-taps,showers,bathroom-tap-sets,spouts,basin-wastes-traps,sink-wastes,heating,bathroom-accessories'
+    echo '~tiles||mosaic-tiles,porcelain-panels,paver-and-coping,natural-stones,ceramic-tiles,porcelain-tiles,subway-tiles'
+  endcapture
+  if product.type == 'Tile' or product.type == 'Porcelain Slab'
+    assign table = 'tiles||mosaic-tiles,porcelain-panels,paver-and-coping,natural-stones,ceramic-tiles,porcelain-tiles,subway-tiles'
+  endif
+
+  assign parent = ''
+  assign child = ''
+  assign rows = table | strip | split: '~'
+  for row in rows
+    assign cols = row | strip | split: '|'
+    assign types = cols[1] | split: ','
+    assign subs = cols[2] | split: ','
+    for sub in subs
+      if handles contains sub
+        assign child = sub
+        break
+      endif
+    endfor
+    if child != '' or handles contains cols[0]
+      assign parent = cols[0]
+      break
+    endif
+    if types contains product.type and product.type != blank
+      assign parent = cols[0]
+      break
+    endif
+  endfor
+  if parent == '' and product.type == 'Tile'
+    assign parent = 'tiles'
+  endif
+-%}
+<style>
+  [data-section-id="{{ section.id }}"] {
+    --section-gap-top: {{ section.settings.margin-top }}px;
+    --section-gap-bottom: {{ section.settings.margin-bottom }}px;
+  }
+</style>
+<nav class="breadcrumbs__wrapper" data-section-id="{{ section.id }}" aria-label="Breadcrumb">
+  <div class="breadcrumbs {% if section.settings.full-width-enabled %}breadcrumbs--full-width{% endif %}">
+    <ul class="breadcrumbs__list" id="vt-crumbs">
+      <li class="breadcrumbs__item"><a href="{{ routes.root_url }}" class="breadcrumbs__link">{{ 'homepage' | t }}</a></li>
+      {%- if parent != '' %}
+        <li class="breadcrumbs__item"><a href="{{ collections[parent].url }}" class="breadcrumbs__link" data-crumb="{{ parent }}">{{ collections[parent].title | escape }}</a></li>
+      {%- endif %}
+      {%- if child != '' %}
+        <li class="breadcrumbs__item"><a href="{{ collections[child].url }}" class="breadcrumbs__link" data-crumb="{{ child }}">{{ collections[child].title | escape }}</a></li>
+      {%- endif %}
+    </ul>
+  </div>
+</nav>
+<script>
+  (() => {
+    const own = { {%- for c in product.collections -%}{{ c.handle | json }}:{{ c.title | json }}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%} };
+    const list = document.getElementById('vt-crumbs');
+    let from;
+    try { from = new URL(document.referrer); } catch (e) { return; }
+    const m = from.origin === location.origin && from.pathname.match(/\/collections\/([^/]+)\/?$/);
+    const handle = m && decodeURIComponent(m[1]);
+    if (!handle || !own[handle] || /back-?up|avada|top-selling|regular-price|homepage|featured/.test(handle)) return;
+    const links = [...list.querySelectorAll('[data-crumb]')];
+    let link = links.find(a => a.dataset.crumb === handle);
+    if (!link) {
+      link = links[1];
+      if (!link) {
+        const li = list.lastElementChild.cloneNode(true);
+        list.append(li);
+        link = li.querySelector('a');
+      }
+      link.textContent = own[handle];
+      link.dataset.crumb = handle;
+    }
+    link.href = from.pathname + from.search;
+  })();
+</script>
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": {{ shop.url | append: '/' | json }} }
+      {%- assign pos = 2 -%}
+      {%- if parent != '' -%}
+        , { "@type": "ListItem", "position": {{ pos }}, "name": {{ collections[parent].title | json }}, "item": {{ collections[parent].url | prepend: shop.url | json }} }
+        {%- assign pos = pos | plus: 1 -%}
+      {%- endif -%}
+      {%- if child != '' -%}
+        , { "@type": "ListItem", "position": {{ pos }}, "name": {{ collections[child].title | json }}, "item": {{ collections[child].url | prepend: shop.url | json }} }
+        {%- assign pos = pos | plus: 1 -%}
+      {%- endif -%}
+      , { "@type": "ListItem", "position": {{ pos }}, "name": {{ product.title | json }}, "item": {{ product.url | split: '?' | first | prepend: shop.url | json }} }
+    ]
+  }
+</script>
+
+{% schema %}
+{
+  "name": "Product breadcrumbs",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "checkbox", "id": "full-width-enabled", "label": "Full width", "default": false },
+    { "type": "range", "id": "margin-top", "min": 0, "max": 100, "unit": "px", "step": 4, "default": 8, "label": "Top spacing" },
+    { "type": "range", "id": "margin-bottom", "min": 0, "max": 100, "unit": "px", "step": 4, "default": 8, "label": "Bottom spacing" }
+  ],
+  "enabled_on": { "templates": ["product"] },
+  "presets": [{ "name": "Product breadcrumbs" }]
+}
+{% endschema %}
