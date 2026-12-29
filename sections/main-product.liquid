@@ -1875,7 +1875,7 @@ document.querySelector('#custom-add-to-cart')?.addEventListener('click', functio
       items: [
         {
           id: Number(variantId),
-          quantity: quantity
+          quantity: quantity, ...(coefficient > 0 ? { properties: { 'Sold by': 'Box (' + coefficient + ' m² per box)' } } : {})
         }
       ],
       sections: getCartSectionIds().join(','),
@@ -2157,7 +2157,7 @@ document.addEventListener("DOMContentLoaded", disableSampleQuantityFields);
                                             </button>
                                         </div>
                                         {% if block.settings.show_dynamic_checkout and product.gift_card? != true %}
-                                            {{ form | payment_button }}
+                                            {% if product.metafields.custom.coefficient == blank %}{{ form | payment_button }}{% endif %}
                                         {% endif %}
                                     {%- endform -%}
                                     <div class="product-form__error-message-wrapper">
