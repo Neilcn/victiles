@@ -1,0 +1,45 @@
+/* VICTILES product page: Specifications, Download, Shipping and Delivery */
+.accordion__content .vt-specs,
+.accordion__content .vt-docs,
+.accordion__content .vt-ship { color: #1c1c1c; font-size: 15px; line-height: 1.5; padding-bottom: 8px; }
+.vt-specs__label { margin: 0; color: #6a6661; font-size: 13px; font-weight: 400; line-height: 1.4; }
+
+/* Specifications */
+.vt-specs__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin: 0; background: #e4e1dc; border: 1px solid #e4e1dc; }
+.vt-specs__cell { background: #fff; padding: 12px 16px 13px; min-width: 0; }
+.vt-specs__cell:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.vt-specs__cell dd { display: flex; align-items: center; gap: 10px; margin: 2px 0 0; font-size: 16px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.accordion__content .vt-specs__cell img { width: 28px; height: 28px; margin: 0; object-fit: cover; border: 1px solid #d9d5cf; flex: none; }
+.vt-specs__places { margin-top: 18px; }
+.accordion__content .vt-specs__places ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
+.accordion__content .vt-specs__places li { margin: 0; padding: 5px 12px; background: #f3f1ed; font-size: 14px; line-height: 1.4; list-style: none; }
+.vt-specs__places li::before, .vt-specs__places li::marker { content: none; }
+
+/* Download */
+.vt-docs { display: grid; gap: 10px; }
+.accordion__content a.vt-doc { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 12px 16px 12px 12px; border: 1px solid #e4e1dc; background: #fff; color: #1c1c1c; text-decoration: none; transition: border-color .15s, background-color .15s; }
+.accordion__content a.vt-doc:hover { border-color: #1c1c1c; background: #faf9f7; }
+.accordion__content a.vt-doc:focus-visible { outline: 2px solid #db0311; outline-offset: 2px; }
+.vt-doc__cover svg { display: block; width: 60px; height: auto; box-shadow: 0 1px 5px rgb(0 0 0 / .22); }
+.vt-doc--plain .vt-doc__cover svg { width: 30px; box-shadow: none; }
+.accordion__content a.vt-doc--plain { padding: 9px 16px 9px 12px; }
+.vt-doc__title { display: block; font-size: 16px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.vt-doc--plain .vt-doc__title { font-size: 15px; font-weight: 500; }
+.vt-doc__note { display: block; margin-top: 3px; color: #6a6661; font-size: 13.5px; line-height: 1.45; }
+.vt-doc__get { display: grid; place-items: center; width: 24px; height: 24px; color: #1c1c1c; }
+a.vt-doc:hover .vt-doc__get { color: #db0311; }
+
+/* Shipping and Delivery */
+.vt-ship__item { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 16px; padding: 18px 0; border-top: 1px solid #e4e1dc; }
+.vt-ship__item:first-child { border-top: 0; padding-top: 4px; }
+.vt-ship__item > svg { margin-top: 0; color: #db0311; }
+.accordion__content .vt-ship h3 { margin: 0 0 4px; font-size: 16px; font-weight: 600; line-height: 1.4; letter-spacing: 0; }
+.accordion__content .vt-ship p { margin: 0; font-size: 15px; line-height: 1.55; color: #45423e; }
+.accordion__content .vt-ship strong { color: #1c1c1c; font-weight: 600; }
+.accordion__content .vt-ship ul { margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.55; color: #45423e; }
+.accordion__content .vt-ship li { margin: 3px 0 0; }
+.accordion__content p.vt-ship__links { display: flex; flex-wrap: wrap; gap: 6px 24px; padding-top: 16px; border-top: 1px solid #e4e1dc; font-size: 14px; }
+
+/* Line the content up with the tab headings */
+.product__accordion .accordion__content:has(> .vt-docs, > .vt-ship, .vt-specs) { padding-left: 0; padding-right: 0; }
+.product__accordion .accordion__content.rte .vt-specs__places li { margin: 0; }

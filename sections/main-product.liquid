@@ -97,6 +97,7 @@
     }
   }
 {% endstyle %}
+{{ 'vt-product-info.css' | asset_url | stylesheet_tag }}
 <style>
   [id="shopify-section-{{ section.id }}"] {    
     {% if background_rgb != 'rgba(0, 0, 0, 0.0)' %}      
@@ -1150,6 +1151,10 @@
                       {% elsif  block.settings.heading == "Download" %}
                         {% render 'product-downloads', product: product %}
                       {% elsif  block.settings.heading == "Specifications" %}
+                        {%- capture vt_tile -%}{%- render 'vt-is-tile', product: product -%}{%- endcapture -%}
+                        {%- if vt_tile contains 'yes' -%}
+                          {% render 'vt-tile-specs', product: product %}
+                        {%- else -%}
                         <div>
                           {% comment %} {% if product.selected_or_first_available_variant.sku != blank %}
                                   <div class="product-spec-row">
@@ -1217,7 +1222,7 @@
                               {% assign specification_value_html_stripped = specification_value_html | strip %}
                               {% if specification_value_html_stripped != blank %}
                                 <div class="product-spec-row">
-                                  <div>{{ category_metafield_name | replace: '_', ' ' | capitalize }}</div>
+                                  <div>{{ category_metafield_name | replace: 'color-pattern', 'color' | replace: '_', ' ' | replace: '-', ' ' | capitalize }}</div>
                                   <div class="product-spec-row__value">
                                     {% if spec_swatch_image != blank %}
                                       <img
@@ -1236,6 +1241,10 @@
                             {% endif %}
                           {% endfor %}
                         </div>
+                        {%- endif -%}
+                      {% elsif block.settings.heading == "Shipping and Delivery" %}
+                        {% render 'vt-shipping-info', content: block.settings.content %}
+                        {{ block.settings.page.content }}
                       {% else %}
                                           {{ block.settings.content }}
                                           {{ block.settings.page.content }}

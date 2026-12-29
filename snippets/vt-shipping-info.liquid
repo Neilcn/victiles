@@ -1,0 +1,37 @@
+{%- comment -%}
+  "Shipping and Delivery" tab. The text is edited in the theme editor. Each Heading 3
+  starts a new item, and words in the heading choose its icon.
+  Text without a Heading 3 is shown as it is.
+{%- endcomment -%}
+{%- if content contains '<h3>' -%}
+  {%- assign parts = content | split: '<h3>' -%}
+  <div class="vt-ship">
+    {%- for part in parts offset: 1 -%}
+      {%- assign heading = part | split: '</h3>' | first -%}
+      {%- assign body = part | remove_first: heading | remove_first: '</h3>' -%}
+      {%- assign words = heading | strip_html | downcase -%}
+      <div class="vt-ship__item">
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+          {%- if words contains 'return' -%}<path d="M4 9h11a5 5 0 0 1 0 10H8M8 5L4 9l4 4"/>
+          {%- elsif words contains 'pickup' or words contains 'dispatch' -%}<path d="M4 10v10h16V10M3 10l2-6h14l2 6zM9 20v-6h6v6"/>
+          {%- elsif words contains 'deliver' or words contains 'shipping' -%}<path d="M2 6h12v11H2zM14 10h4l4 4v3h-8zM7 19.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 19.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/>
+          {%- elsif words contains 'colour' or words contains 'color' or words contains 'shade' -%}<path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8zM13 21l8-8M3 11l8-8"/>
+          {%- elsif words contains 'check' or words contains 'inspect' -%}<path d="M6 4h12v17H6zM9 2.500h6v3H9zM9 13l2 2 4-4"/>
+          {%- else -%}<path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8v.01"/>{%- endif -%}
+        </svg>
+        <div>
+          <h3>{{ heading }}</h3>
+          {{ body }}
+        </div>
+      </div>
+    {%- endfor -%}
+    {%- if pages['shipping-policy'].url != blank or pages['return-and-refund-policy'].url != blank -%}
+      <p class="vt-ship__links">
+        {%- if pages['shipping-policy'].url != blank -%}<a href="{{ pages['shipping-policy'].url }}">Shipping policy</a>{%- endif -%}
+        {%- if pages['return-and-refund-policy'].url != blank -%}<a href="{{ pages['return-and-refund-policy'].url }}">Return and refund policy</a>{%- endif -%}
+      </p>
+    {%- endif -%}
+  </div>
+{%- else -%}
+  {{ content }}
+{%- endif -%}

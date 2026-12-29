@@ -1,0 +1,12 @@
+{%- comment -%} Prints "yes" for tiles and porcelain slabs, nothing for other products. {%- endcomment -%}
+{%- liquid
+  assign vt_type = product.type | strip | downcase
+  if vt_type == 'tile' or vt_type == 'porcelain slab'
+    echo 'yes'
+  elsif vt_type == blank
+    assign vt_collections = product.collections | map: 'handle'
+    if vt_collections contains 'tiles'
+      echo 'yes'
+    endif
+  endif
+-%}

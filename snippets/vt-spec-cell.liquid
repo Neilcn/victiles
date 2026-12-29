@@ -1,0 +1,37 @@
+{%- liquid
+  assign values = ''
+  assign swatch = blank
+  if field.type == 'list.metaobject_reference'
+    for item in field.value
+      assign name = item.label | default: item.title | default: item.name
+      if name == blank
+        continue
+      endif
+      if key == 'tile-look'
+        assign name = name | remove: ' Look Tiles' | remove: ' Tiles'
+      endif
+      unless values == ''
+        assign values = values | append: ', '
+      endunless
+      assign name = name | remove: ' Tiles'
+      assign values = values | append: name
+      if key == 'color-pattern' and swatch == blank
+        assign swatch = item.image
+      endif
+    endfor
+  elsif field.type == 'metaobject_reference'
+    assign item = field.value
+    assign values = item.label | default: item.title | default: item.name
+  elsif field.value != blank
+    assign values = field | metafield_text
+  endif
+-%}
+{%- if values != blank -%}
+  <div class="vt-specs__cell">
+    <dt class="vt-specs__label">{{ label | escape }}</dt>
+    <dd>
+      {%- if swatch != blank -%}<img src="{{ swatch | image_url: width: 56, height: 56, crop: 'center' }}" alt="" width="28" height="28" loading="lazy">{%- endif -%}
+      <span>{{ values | escape }}</span>
+    </dd>
+  </div>
+{%- endif -%}

@@ -27,58 +27,12 @@
     "175125954834cec904": {
       "type": "apps",
       "disabled": true,
-      "blocks": {
-        "ph_breadcrumbs_app_block_3wWRHp": {
-          "type": "shopify://apps/ez-add-breadcrumbs/blocks/app-block/457dc635-4337-4779-8f31-361dd27778c8",
-          "settings": {
-            "show_breadcrumbs": true,
-            "color": "#000000",
-            "horizontal_alignment": "left",
-            "fontsize": 13,
-            "breadcrumb_font": "sans_serif_n4",
-            "marginleft": 0,
-            "margintop": 0,
-            "marginright": 0,
-            "marginbottom": 0,
-            "show_home_link": true,
-            "show_last_crumb": true,
-            "home_page": "Home",
-            "home_url": "/",
-            "before_home_html": "",
-            "all_uppercase": false,
-            "use_slider": false,
-            "article_use_tag": true,
-            "separator": "<span> › </span>",
-            "css_tablet": "/* font-family: Helvetica; */",
-            "css_mobile": "/* font-family: Helvetica; */",
-            "custom_css": "/* font-family: Helvetica; */",
-            "css_last_crumb": "/* font-weight: medium; */",
-            "css_hover": "/* text-decoration-line: underline; */",
-            "menus": "*"
-          }
-        }
-      },
-      "block_order": [
-        "ph_breadcrumbs_app_block_3wWRHp"
-      ],
       "settings": {
         "include_margins": true
       }
     },
     "17497278860a20bda0": {
       "type": "apps",
-      "blocks": {
-        "glo_related_products_upsell_app_block_product_JKMPiK": {
-          "type": "shopify://apps/bundle-builder-tipo/blocks/app-block-product/75cf2d86-3988-45e7-8f28-ada23c99704f",
-          "settings": {
-            "widget": "3",
-            "gashortcode": "<div class=\"globo_widget_22751\"></div>"
-          }
-        }
-      },
-      "block_order": [
-        "glo_related_products_upsell_app_block_product_JKMPiK"
-      ],
       "disabled": true,
       "custom_css": [
         "h2.ga-title.section-title {text-align: center !important;}"
@@ -146,11 +100,6 @@
             "margin-top": 8,
             "margin-bottom": 8
           }
-        },
-        "easify_options_easify_product_options_ieANrX": {
-          "type": "shopify://apps/easify-options/blocks/easify-product-options/d2288b18-c1ba-42f5-b3b3-26c75c8820bf",
-          "disabled": true,
-          "settings": {}
         },
         "c1ba8695-94d2-40ad-ac06-93ec3b8cf38e": {
           "type": "separator",
@@ -386,7 +335,7 @@
           "settings": {
             "heading": "Shipping and Delivery",
             "icon": "none",
-            "content": "<ul><li>At VICTILES, we offer Australia-wide delivery and in-store pickup for online orders. Tile delivery within Melbourne Metro starts from $110, while shipping rates for other products and locations are calculated at checkout. In-stock items are typically ready for pickup or dispatch within 3–5 business days.</li><li>Tiles may vary in colour, texture, or appearance due to their design, and shade variations are common in clay products; no responsibility is accepted for crazing, shade variations, or accidents due to slippery tiles, improper maintenance, or inappropriate tile selection.</li><li>Tiles must be inspected upon receipt and laid according to industry standards, as laying them signifies acceptance of their quality and appearance, with no claims accepted afterwards.</li><li>For change-of-mind returns, you can return unused items within 3 weeks of receipt. A minimum of 3 boxes from the same batch is required. A 30% restocking fee applies.</li></ul>",
+            "content": "<h3>Delivery across Australia</h3><p>Tile delivery within Melbourne Metro <strong>starts from $110</strong>. Rates for other products and locations are calculated at checkout.</p><h3>Dispatch and in-store pickup</h3><p>In-stock items are typically ready for pickup or dispatch within <strong>3–5 business days</strong>. In-store pickup is available for online orders.</p><h3>Change-of-mind returns</h3><p>You can return unused items within <strong>3 weeks of receipt</strong>. A minimum of 3 boxes from the same batch is required, and a 30% restocking fee applies.</p><h3>Check your tiles before laying</h3><p>Tiles must be inspected upon receipt and laid according to industry standards. Laying them signifies acceptance of their quality and appearance, and no claims are accepted afterwards.</p><h3>Colour and shade variation</h3><p>Tiles may vary in colour, texture, or appearance due to their design, and shade variations are common in clay products. No responsibility is accepted for crazing, shade variations, or accidents due to slippery tiles, improper maintenance, or inappropriate tile selection.</p>",
             "page": ""
           }
         },
@@ -428,7 +377,6 @@
         "price",
         "sku_BWaMGM",
         "separator_RrKQ4A",
-        "easify_options_easify_product_options_ieANrX",
         "c1ba8695-94d2-40ad-ac06-93ec3b8cf38e",
         "product_variations_VPy9FL",
         "linkedoption_app_block_RyKCxk",

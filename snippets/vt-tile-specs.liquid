@@ -1,0 +1,39 @@
+{%- comment -%}
+  Specifications of a tile: key facts in a grid, then where the tile can be used.
+  Values come from the product's category metafields. An empty one is left out.
+{%- endcomment -%}
+{%- liquid
+  assign vt_grid = 'size:Size,color-pattern:Color,finish:Finish,tile-look:Look,tile-design:Design,tile-texture:Texture,tile-material:Material' | split: ','
+  assign vt_done = ',size,color-pattern,finish,tile-look,tile-design,tile-texture,tile-material,suitable-location,suitable-space,'
+-%}
+<div class="vt-specs">
+  <dl class="vt-specs__grid">
+    {%- for pair in vt_grid -%}
+      {%- assign key = pair | split: ':' | first -%}
+      {%- assign label = pair | split: ':' | last -%}
+      {%- render 'vt-spec-cell', field: product.metafields.shopify[key], key: key, label: label -%}
+    {%- endfor -%}
+    {%- for entry in product.metafields.shopify -%}
+      {%- assign key = entry | first | replace: '_', '-' -%}
+      {%- assign needle = ',' | append: key | append: ',' -%}
+      {%- unless vt_done contains needle -%}
+        {%- assign label = key | replace: '-', ' ' | remove_first: 'tile ' | capitalize -%}
+        {%- assign field = entry | last -%}
+        {%- render 'vt-spec-cell', field: field, key: key, label: label -%}
+      {%- endunless -%}
+    {%- endfor -%}
+  </dl>
+  {%- assign places = product.metafields.shopify['suitable-location'].value -%}
+  {%- if places == blank -%}{%- assign places = product.metafields.shopify['suitable-space'].value -%}{%- endif -%}
+  {%- if places != blank -%}
+    <div class="vt-specs__places">
+      <p class="vt-specs__label" id="vt-places-{{ product.id }}">Suitable for</p>
+      <ul aria-labelledby="vt-places-{{ product.id }}">
+        {%- for place in places -%}
+          {%- assign name = place.label | default: place.title | default: place.name -%}
+          {%- if name != blank -%}<li>{{ name | remove: ' Tiles' | escape }}</li>{%- endif -%}
+        {%- endfor -%}
+      </ul>
+    </div>
+  {%- endif -%}
+</div>
