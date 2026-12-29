@@ -1,0 +1,47 @@
+{%- comment -%}
+  Files in the "Download" tab of a product page.
+  First the product's own files (custom.installation_guide), then, on every tile,
+  the store-wide warranty and installation guide. A file is never listed twice.
+  To change the store-wide files: Content > Metaobjects > Installation guide.
+{%- endcomment -%}
+{%- liquid
+  assign vt_type = product.type | strip | downcase
+  assign vt_seen = '|'
+  assign vt_first = true
+  assign vt_is_tile = false
+  if vt_type == 'tile' or vt_type == 'porcelain slab'
+    assign vt_is_tile = true
+  elsif vt_type == blank
+    assign vt_collections = product.collections | map: 'handle'
+    if vt_collections contains 'tiles'
+      assign vt_is_tile = true
+    endif
+  endif
+  assign vt_shared = ''
+  if vt_is_tile
+    assign vt_shared = 'installation-guide,victiles-tile-installation-guide' | split: ','
+  endif
+-%}
+{%- capture vt_icon -%}
+<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12"><path d="M10,5.5l-4,4-4-4M6,.5v9M.5,11.5h11" fill="none" stroke="#212121" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+{%- endcapture -%}
+{%- for item in product.metafields.custom.installation_guide.value -%}
+  {%- if item.pdf_file != blank -%}
+    {%- assign vt_key = '|' | append: item.system.handle | append: '|' -%}
+    {%- unless vt_seen contains vt_key -%}
+      <div class="pdf-download{% unless vt_first %} top-boder{% endunless %}"><a href="{{ item.pdf_file | file_url }}" target="_blank" rel="noopener">{{ vt_icon }} {{ item.file_name }}</a></div>
+      {%- assign vt_first = false -%}
+      {%- assign vt_seen = vt_seen | append: item.system.handle | append: '|' -%}
+    {%- endunless -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- for vt_handle in vt_shared -%}
+  {%- assign item = metaobjects.installation_guide[vt_handle] -%}
+  {%- if item.pdf_file != blank -%}
+    {%- assign vt_key = '|' | append: vt_handle | append: '|' -%}
+    {%- unless vt_seen contains vt_key -%}
+      <div class="pdf-download{% unless vt_first %} top-boder{% endunless %}"><a href="{{ item.pdf_file | file_url }}" target="_blank" rel="noopener">{{ vt_icon }} {{ item.file_name }}</a></div>
+      {%- assign vt_first = false -%}
+    {%- endunless -%}
+  {%- endif -%}
+{%- endfor -%}
