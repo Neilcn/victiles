@@ -1,0 +1,18 @@
+{%- comment -%}
+  Options with only one value give the customer nothing to choose.
+  Prints "all" to hide the option, "text" to show it as plain text, nothing to show it as usual.
+  The option stays in the form, so add to cart works as before. Admin data is not changed.
+{%- endcomment -%}
+{%- liquid
+  if option.values.size < 2
+    assign vt_name = option.name | strip | downcase
+    assign vt_value = option.values.first | strip | downcase
+    assign vt_title = product.title | downcase
+    assign vt_hidden = 'brand,color,colour,collection,coefficient,area,look,finish' | split: ','
+    if vt_hidden contains vt_name or vt_title contains vt_value
+      echo 'all'
+    else
+      echo 'text'
+    endif
+  endif
+-%}

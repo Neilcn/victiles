@@ -1146,13 +1146,12 @@
                     <div class="accordion__content rte" id="ProductAccordion-{{ block.id }}-{{ section.id }}">
                       
                       {% if  block.settings.heading == "Description" %}
-                        {%- capture vt_tile -%}{%- render 'vt-is-tile', product: product -%}{%- endcapture -%}
-                        {%- if vt_tile contains 'yes' -%}
+                        {%- unless product.type contains 'Flooring' or product.type contains 'Timber' -%}
                           <div data-vt-description>{{ product.description }}</div>
                           <script src="{{ 'vt-description.js' | asset_url }}" defer></script>
                         {%- else -%}
                           {{ product.description }}
-                        {%- endif -%}
+                        {%- endunless -%}
                       
                       {% elsif  block.settings.heading == "Download" %}
                         {% render 'product-downloads', product: product %}
@@ -1262,7 +1261,7 @@
                         {%- when 'custom_option' -%}
                             {% assign options = block.settings.options | newline_to_br | split: '<br />' %}
 
-                            <div class="js wt-product__option">
+                                                <div class="js wt-product__option">
                                 <drawer-select
                                         class="wt-select"
                                         data-option-id="size"
@@ -1431,7 +1430,8 @@
                                         >
                                             {%- for option in product.options_with_values -%}
                                                 {% assign swatch_option_key = 'option' | append: forloop.index %}
-                                                <div class="js wt-product__option">
+                                                {%- capture vt_hide -%}{%- render 'vt-option-hide', option: option, product: product -%}{%- endcapture -%}
+                                                <div class="js wt-product__option"{% if vt_hide contains 'all' %} style="display:none"{% elsif vt_hide contains 'text' %} data-vt-single{% endif %}>
                                                     <div class="wt-product__option__title {% if settings.animations %} scroll-trigger animate--slide-in {% endif %} {% if settings.disabled_animations_on_mobile %} disabled-on-mobile {% endif %}">
                                                         <span class="label">{{ option.name }}: </span> <strong class="value"></strong>
                                                     </div>

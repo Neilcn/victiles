@@ -20,6 +20,8 @@
         <dl>
           {%- unless item.product.has_only_default_variant -%}
             {%- for option in item.options_with_values -%}
+              {%- assign vt_all = item.product.options_with_values[forloop.index0] -%}
+              {%- if vt_all.values.size < 2 -%}{%- continue -%}{%- endif -%}
               <div class="product-option">
                 <dt>{{ option.name }}:</dt>
                 <dd>{{ option.value }}</dd>
