@@ -155,21 +155,7 @@
       </div>
     {%- endif -%}
   {%- endfor -%}
-{%- elsif item.product.metafields.custom.coefficient != blank -%}
-  <div class="product-option product-option--coverage">
-    <span class="label">Coverage:</span>
-    <span class="value">
-      {%- assign coefficient = item.product.metafields.custom.coefficient | times: 1 -%}
-      {%- assign item_coverage = coefficient | times: item.quantity -%}
-      {{ item_coverage | round: 2 }}m²
-    </span>
-  </div>
-  <div class="product-option product-option--coverage">
-    <span class="label">Unit selected: </span>
-    <span class="value">
-      Box
-    </span>
-  </div>
+{%- endif -%}{%- if item.product.metafields.custom.coefficient != blank -%}{%- assign coefficient = item.product.metafields.custom.coefficient | times: 1.0 -%}{%- assign item_coverage = coefficient | times: item.quantity | round: 2 -%}<div class="product-option product-option--coverage"><strong class="value">{{ item.quantity }} {% if item.quantity == 1 %}box{% else %}boxes{% endif %} = {{ item_coverage }} m²</strong></div><div class="product-option product-option--coverage"><span class="value">{{ coefficient }} m² per box</span></div>
 {%- endif -%}
   {%- if item.selling_plan_allocation != null and item.selling_plan_allocation.selling_plan.name != blank -%}
     <p class="product-option">{{ item.selling_plan_allocation.selling_plan.name }}</p>
