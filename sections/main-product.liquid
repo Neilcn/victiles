@@ -1146,7 +1146,13 @@
                     <div class="accordion__content rte" id="ProductAccordion-{{ block.id }}-{{ section.id }}">
                       
                       {% if  block.settings.heading == "Description" %}
-                        {{ product.description }}
+                        {%- capture vt_tile -%}{%- render 'vt-is-tile', product: product -%}{%- endcapture -%}
+                        {%- if vt_tile contains 'yes' -%}
+                          <div data-vt-description>{{ product.description }}</div>
+                          <script src="{{ 'vt-description.js' | asset_url }}" defer></script>
+                        {%- else -%}
+                          {{ product.description }}
+                        {%- endif -%}
                       
                       {% elsif  block.settings.heading == "Download" %}
                         {% render 'product-downloads', product: product %}
