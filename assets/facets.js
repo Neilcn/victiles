@@ -4,7 +4,7 @@ class FacetFiltersForm extends HTMLElement {
     this.onActiveFilterClick = this.onActiveFilterClick.bind(this);
     this.debouncedOnSubmit = debounce((event) => {
       this.onSubmitHandler(event);
-    }, 500);
+    }, 150);
 
     const facetForm = this.querySelector("form");
     facetForm.addEventListener("input", this.debouncedOnSubmit.bind(this));
