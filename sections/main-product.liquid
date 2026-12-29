@@ -868,7 +868,7 @@
                                     class="{% if settings.animations %} scroll-trigger animate--slide-in {% endif %} {% if settings.disabled_animations_on_mobile %} disabled-on-mobile {% endif %}"
                             >
                                 <div class="wt-product__brand ">
-                                    <span class="wt-product__brand__name">{{ block.settings.brand }}</span>
+                                    <span class="wt-product__brand__name">{%- if block.settings.brand == product.vendor -%}{%- render 'vt-brand', product: product -%}{%- else -%}{{ block.settings.brand }}{%- endif -%}</span>
                                 </div>
                                 <h1 class="wt-product__name">{{ product.title }}</h1>
                             </div>
