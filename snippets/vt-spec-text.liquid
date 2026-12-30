@@ -1,0 +1,8 @@
+{%- comment -%} One plain-text cell of the tile Specifications. Renders nothing when the value is empty. {%- endcomment -%}
+{%- assign text = text | strip -%}
+{%- if text != blank -%}
+  <div class="vt-specs__cell">
+    <dt class="vt-specs__label">{{ label | escape }}</dt>
+    <dd><span>{{ text | escape }}</span></dd>
+  </div>
+{%- endif -%}

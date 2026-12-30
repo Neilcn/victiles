@@ -1,18 +1,87 @@
 {%- comment -%}
   Specifications of a tile: key facts in a grid, then where the tile can be used.
-  Values come from the product's category metafields. An empty one is left out.
+  Values come from the product's category metafields and from the "tile" metafields. An empty one is left out.
 {%- endcomment -%}
 {%- liquid
-  assign vt_grid = 'size:Size,color-pattern:Color,finish:Finish,tile-look:Look,tile-design:Design,tile-texture:Texture,tile-material:Material' | split: ','
-  assign vt_done = ',size,color-pattern,finish,tile-look,tile-design,tile-texture,tile-material,suitable-location,suitable-space,'
+  assign vt_grid = 'color-pattern:Color,finish:Finish,tile-look:Look,tile-design:Design,tile-texture:Texture,tile-material:Material' | split: ','
+  assign vt_done = ',size,color-pattern,finish,tile-look,tile-design,tile-texture,tile-material,suitable-location,suitable-space,durability-features,tile-installation-method,'
+  assign spec = product.metafields.tile
+
+  assign vt_size = ''
+  assign words = product.title | replace: '×', 'x' | split: ' '
+  for word in words
+    if word contains 'x'
+      assign bare = word | remove: '(' | remove: ')' | remove: ',' | split: '/' | first
+      assign first_part = bare | split: 'x' | first | times: 1
+      assign second_part = bare | split: 'x' | last | remove: 'mm' | times: 1
+      if first_part > 0 and second_part > 0
+        assign vt_size = bare
+        unless vt_size contains 'mm'
+          assign vt_size = vt_size | append: 'mm'
+        endunless
+        break
+      endif
+    endif
+  endfor
+
+  assign slip = spec.slip_rating_p.value
+  if spec.slip_rating_r.value != blank
+    if slip != blank
+      assign slip = slip | append: ' / '
+    endif
+    assign slip = slip | append: spec.slip_rating_r.value
+  endif
+
+  assign thick = ''
+  if spec.thickness_mm.value != blank
+    assign thick = spec.thickness_mm.value | append: '~' | remove: '.0~' | remove: '~' | append: ' mm'
+  endif
+
+  assign shade = spec.shade_variation.value
+  case shade
+    when 'V1'
+      assign shade = 'V1 – Uniform'
+    when 'V2'
+      assign shade = 'V2 – Slight'
+    when 'V3'
+      assign shade = 'V3 – Moderate'
+    when 'V4'
+      assign shade = 'V4 – Substantial'
+  endcase
+
+  assign box = ''
+  if product.metafields.custom.unit_labels.value == 'm2' and product.metafields.custom.coefficient.value != blank
+    if spec.pieces_per_box.value != blank
+      assign box = spec.pieces_per_box.value | append: ' pcs · '
+    endif
+    assign box = box | append: product.metafields.custom.coefficient.value | append: ' m²'
+    if spec.box_weight_kg.value != blank
+      assign kg = spec.box_weight_kg.value | append: '~' | remove: '.0~' | remove: '~'
+      assign box = box | append: ' · ' | append: kg | append: ' kg'
+    endif
+  endif
+
+  assign area = spec.area.value | join: ','
 -%}
 <div class="vt-specs">
   <dl class="vt-specs__grid">
+    {%- if vt_size != blank -%}
+      {%- render 'vt-spec-text', label: 'Size', text: vt_size -%}
+    {%- else -%}
+      {%- render 'vt-spec-cell', field: product.metafields.shopify['size'], key: 'size', label: 'Size' -%}
+    {%- endif -%}
     {%- for pair in vt_grid -%}
       {%- assign key = pair | split: ':' | first -%}
       {%- assign label = pair | split: ':' | last -%}
       {%- render 'vt-spec-cell', field: product.metafields.shopify[key], key: key, label: label -%}
     {%- endfor -%}
+    {%- render 'vt-spec-text', label: 'Slip rating', text: slip -%}
+    {%- render 'vt-spec-text', label: 'Thickness (nominal)', text: thick -%}
+    {%- render 'vt-spec-text', label: 'Edge', text: spec.edge.value -%}
+    {%- render 'vt-spec-text', label: 'Shade variation', text: shade -%}
+    {%- render 'vt-spec-text', label: 'Collection', text: spec.collection.value -%}
+    {%- render 'vt-spec-text', label: 'Made in', text: spec.country_of_origin.value -%}
+    {%- render 'vt-spec-text', label: 'Per box', text: box -%}
     {%- for entry in product.metafields.shopify -%}
       {%- assign key = entry | first | replace: '_', '-' -%}
       {%- assign needle = ',' | append: key | append: ',' -%}
@@ -30,8 +99,11 @@
       <p class="vt-specs__label" id="vt-places-{{ product.id }}">Suitable for</p>
       <ul aria-labelledby="vt-places-{{ product.id }}">
         {%- for place in places -%}
-          {%- assign name = place.label | default: place.title | default: place.name -%}
-          {%- if name != blank -%}<li>{{ name | remove: ' Tiles' | escape }}</li>{%- endif -%}
+          {%- assign name = place.label | default: place.title | default: place.name | remove: ' Tiles' -%}
+          {%- if name == 'Outdoor' and area != blank -%}
+            {%- unless area contains 'Outdoor' -%}{%- continue -%}{%- endunless -%}
+          {%- endif -%}
+          {%- if name != blank -%}<li>{{ name | escape }}</li>{%- endif -%}
         {%- endfor -%}
       </ul>
     </div>

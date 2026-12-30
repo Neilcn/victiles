@@ -1,6 +1,7 @@
 {%- liquid
   assign values = ''
   assign swatch = blank
+  assign swatch_color = blank
   if field.type == 'list.metaobject_reference'
     for item in field.value
       assign name = item.label | default: item.title | default: item.name
@@ -15,8 +16,11 @@
       endunless
       assign name = name | remove: ' Tiles'
       assign values = values | append: name
-      if key == 'color-pattern' and swatch == blank
-        assign swatch = item.image
+      if key == 'color-pattern' and swatch == blank and swatch_color == blank
+        assign swatch_color = item.color.value | default: item.color
+        if swatch_color == blank
+          assign swatch = item.image
+        endif
       endif
     endfor
   elsif field.type == 'metaobject_reference'
@@ -30,7 +34,8 @@
   <div class="vt-specs__cell">
     <dt class="vt-specs__label">{{ label | escape }}</dt>
     <dd>
-      {%- if swatch != blank -%}<img src="{{ swatch | image_url: width: 56, height: 56, crop: 'center' }}" alt="" width="28" height="28" loading="lazy">{%- endif -%}
+      {%- if swatch_color != blank -%}<span class="vt-specs__swatch" style="background-color: {{ swatch_color | escape }}" aria-hidden="true"></span>
+      {%- elsif swatch != blank -%}<img src="{{ swatch | image_url: width: 56, height: 56, crop: 'center' }}" alt="" width="28" height="28" loading="lazy">{%- endif -%}
       <span>{{ values | escape }}</span>
     </dd>
   </div>

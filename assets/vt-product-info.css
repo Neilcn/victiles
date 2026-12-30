@@ -10,6 +10,7 @@
 .vt-specs__cell:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .vt-specs__cell dd { display: flex; align-items: center; gap: 10px; margin: 2px 0 0; font-size: 16px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
 .accordion__content .vt-specs__cell img { width: 28px; height: 28px; margin: 0; object-fit: cover; border: 1px solid #d9d5cf; flex: none; }
+.vt-specs__swatch { width: 28px; height: 28px; border: 1px solid #d9d5cf; flex: none; }
 .vt-specs__places { margin-top: 18px; }
 .accordion__content .vt-specs__places ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
 .accordion__content .vt-specs__places li { margin: 0; padding: 5px 12px; background: #f3f1ed; font-size: 14px; line-height: 1.4; list-style: none; }
