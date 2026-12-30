@@ -27,6 +27,27 @@
       --color-custom-text: {{ section.settings.color-body-text }};
     {% endif %}
   }
+  {% if section.settings.enable_swipe %}
+  /* Row layout before the slider script starts, so the page does not jump */
+  [data-section-id="{{ section.id }}"] .collection-list__container:not(.swiper-wrapper) {
+    --vt-cols: {{ section.settings.number_of_column_mobile }};
+    --vt-gap: 8px;
+    display: flex;
+    flex-wrap: nowrap;
+    overflow: hidden;
+    gap: var(--vt-gap);
+  }
+  [data-section-id="{{ section.id }}"] .collection-list__container:not(.swiper-wrapper) > li {
+    flex: 0 0 calc((100% - var(--vt-gap) * (var(--vt-cols) - 1)) / var(--vt-cols));
+    min-width: 0;
+  }
+  @media (min-width: 900px) {
+    [data-section-id="{{ section.id }}"] .collection-list__container:not(.swiper-wrapper) {
+      --vt-cols: {{ section.settings.number_of_column_desktop }};
+      --vt-gap: 16px;
+    }
+  }
+  {% endif %}
 </style>
 
 <div

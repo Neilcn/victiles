@@ -35,6 +35,24 @@
       --color-price: {{ section.settings.color-body-text }};
     {% endif %}
   }
+  /* Row layout before the slider script starts, so the page height does not jump */
+  [data-section-id="{{ section.id }}"] .video-reels__container:not(.swiper-wrapper) {
+    display: flex;
+    gap: 16px;
+    overflow: hidden;
+  }
+  [data-section-id="{{ section.id }}"] .video-reels__container:not(.swiper-wrapper) > * {
+    flex: 0 0 calc((100% - 16px) / 2);
+    min-width: 0;
+  }
+  @media (min-width: 1200px) {
+    [data-section-id="{{ section.id }}"] .video-reels__container:not(.swiper-wrapper) {
+      gap: 24px;
+    }
+    [data-section-id="{{ section.id }}"] .video-reels__container:not(.swiper-wrapper) > * {
+      flex-basis: calc((100% - 108px) / 5.5);
+    }
+  }
 </style>
 
 <video-reels
@@ -66,10 +84,24 @@
                       {% render 'play-pause-button', classname: '' %}
                     {% endif %}
                     {% if block.settings.video_hosted %}
-                      {{
-                        block.settings.video_hosted
-                        | video_tag: autoplay: false, loop: true, muted: true, controls: false, image_size: '600x'
-                      }}
+                      {%- liquid
+                        assign vt_video = block.settings.video_hosted
+                        assign vt_source = vt_video.sources | where: 'format', 'mp4' | first
+                        assign vt_source_720 = vt_source.url | replace: 'HD-1080p-7.2Mbps', 'HD-720p-4.5Mbps'
+                      -%}
+                      <video
+                        playsinline
+                        loop
+                        muted
+                        preload="none"
+                        poster="{{ vt_video.preview_image | image_url: width: 600 }}"
+                        {% if vt_video.alt != blank %}aria-label="{{ vt_video.alt | escape }}"{% endif %}
+                      >
+                        {%- if vt_source_720 != vt_source.url -%}
+                          <source src="{{ vt_source_720 }}" type="{{ vt_source.mime_type }}">
+                        {%- endif -%}
+                        <source src="{{ vt_source.url }}" type="{{ vt_source.mime_type }}">
+                      </video>
                     {% else %}
                       {% comment %} {% assign my_counter = forloop.index | modulo: 3 | plus: 1 %} {% endcomment %}
                       {{ 'product-apparel-3' | placeholder_svg_tag: '' }}

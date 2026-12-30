@@ -11,6 +11,12 @@
         --color-text: {{ section.settings.color-body-text }};
       {% endif %}
   }
+  {% unless section.settings.checkbox_close_announcement %}
+  /* Show the bar from the first paint, so the page does not jump */
+  .wt-announcement announcement-bar {
+    display: block;
+  }
+  {% endunless %}
 </style>
 
 <script src="{{ 'announcement-bar.js' | asset_url }}" defer="defer"></script>

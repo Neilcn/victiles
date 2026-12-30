@@ -26,7 +26,27 @@
     --header-bg-blur: {{ section.settings.header_bg_blur }}px;
   }
   {% endif %}
+  /* Keep the space of the desktop menu bar until the menu app has loaded */
+  @media (min-width: 1200px) {
+    body:not(.mobile-nav) .wt-drawer--nav .wt-page-nav-mega {
+      min-height: 50px;
+      background: #000;
+    }
+    body:not(.mobile-nav) .wt-page-nav-mega__list:not(.gm-menu) {
+      height: 50px;
+      visibility: hidden;
+      animation: vt-nav-fallback 0s 5s forwards;
+    }
+  }
+  @keyframes vt-nav-fallback {
+    to {
+      visibility: visible;
+    }
+  }
 </style>
+{% unless settings.always_mobile_navigation or section.settings.layout == 'option_3' or section.settings.layout == 'option_4' %}
+  <script>document.body.classList.remove('mobile-nav')</script>
+{% endunless %}
 
 <page-header
   role="banner"

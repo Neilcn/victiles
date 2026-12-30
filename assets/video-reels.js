@@ -5,7 +5,7 @@ if (!customElements.get("video-reels")) {
       constructor() {
         super();
         this.activeClass = "active";
-        this.swiper = this.querySelector(".wt-slider__container");
+        this.swiper = this.querySelector(".wt-slider__container"), this.inView = false;
       }
 
       connectedCallback() {
@@ -32,8 +32,8 @@ if (!customElements.get("video-reels")) {
         const sectionObserver = new IntersectionObserver(
           (entries, observer) => {
             entries.forEach((entry) => {
-              const video = document.querySelector(
-                ".swiper-slide-active video",
+              const video = (this.inView = entry.isIntersecting, this.findActiveSlide(this.swiper.swiper))?.querySelector(
+                "video",
               );
 
               if (video) {
@@ -82,7 +82,7 @@ if (!customElements.get("video-reels")) {
         const sound = swiper.el.dataset.sound;
         const activeSlideVideo =
           this.findActiveSlide(swiper)?.querySelector("video");
-        if (activeSlideVideo) {
+        if (activeSlideVideo && this.inView) {
           activeSlideVideo.play();
           activeSlideVideo.muted = sound !== "on";
         }
