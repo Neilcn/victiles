@@ -1,0 +1,109 @@
+{%- comment -%}
+  Specifications of a bathroom product: one line per fact, label on the left, value on the right.
+  A line without a value is left out. Related facts share a line, so nothing is said twice.
+  Values come from the "bath" metafields and the product's category metafields.
+{%- endcomment -%}
+{%- liquid
+  assign b = product.metafields.bath
+  assign vt_done = ',color-pattern,hardware-material,'
+
+  assign size = ''
+  if b.width_mm.value != blank
+    assign size = b.width_mm.value | append: '~' | remove: '.0~' | remove: '~' | append: ' W'
+  endif
+  if b.depth_mm.value != blank
+    if size != blank
+      assign size = size | append: ' × '
+    endif
+    assign size = size | append: b.depth_mm.value | append: '~' | remove: '.0~' | remove: '~' | append: ' D'
+  endif
+  if b.height_mm.value != blank
+    if size != blank
+      assign size = size | append: ' × '
+    endif
+    assign size = size | append: b.height_mm.value | append: '~' | remove: '.0~' | remove: '~' | append: ' H'
+  endif
+  assign size_label = 'Size'
+  if size != blank
+    unless size contains '×'
+      if b.width_mm.value != blank
+        assign size_label = 'Width'
+      elsif b.depth_mm.value != blank
+        assign size_label = 'Depth'
+      else
+        assign size_label = 'Height'
+      endif
+      assign size = size | remove: ' W' | remove: ' D' | remove: ' H'
+    endunless
+    assign size = size | append: ' mm'
+  endif
+
+  assign wels = ''
+  if b.wels_stars.value != blank
+    assign wels = b.wels_stars.value | append: ' star'
+  endif
+  if b.water_flow_lpm.value != blank
+    if wels != blank
+      assign wels = wels | append: ', '
+    endif
+    assign wels = wels | append: b.water_flow_lpm.value | append: '~' | remove: '.0~' | remove: '~' | append: ' L/min'
+  endif
+  if b.wels_registration.value != blank
+    if wels != blank
+      assign wels = wels | append: ' (reg. ' | append: b.wels_registration.value | append: ')'
+    else
+      assign wels = 'Reg. ' | append: b.wels_registration.value
+    endif
+  endif
+
+  assign material_text = b.material.value | downcase
+  assign lead = ''
+  if b.lead_free.value == true
+    unless material_text contains 'lead'
+      assign lead = 'Yes'
+    endunless
+  endif
+
+  assign body = b.required_body_sku.value
+  if body != blank
+    if product.variants.size > 1
+      assign body = body | append: ' (included in the Complete Set)'
+    else
+      assign body = body | append: ' (sold separately)'
+    endif
+  endif
+-%}
+<dl class="vt-bath-specs">
+  {%- render 'vt-spec-text', label: 'Type', text: b.product_type.value -%}
+  {%- if b.finish.value != blank -%}
+    {%- render 'vt-spec-text', label: 'Colour', text: b.finish.value -%}
+  {%- else -%}
+    {%- render 'vt-spec-cell', field: product.metafields.shopify['color-pattern'], key: 'color-pattern', label: 'Colour' -%}
+  {%- endif -%}
+  {%- if b.material.value != blank -%}
+    {%- render 'vt-spec-text', label: 'Material', text: b.material.value -%}
+  {%- else -%}
+    {%- render 'vt-spec-cell', field: product.metafields.shopify['hardware-material'], key: 'hardware-material', label: 'Material' -%}
+  {%- endif -%}
+  {%- render 'vt-spec-text', label: size_label, text: size -%}
+  {%- render 'vt-bath-mm', label: 'Reach', number: b.reach_mm.value -%}
+  {%- render 'vt-spec-text', label: 'Wall plate', text: b.plate_size.value -%}
+  {%- render 'vt-bath-mm', label: 'Fixing centres', number: b.fixing_centres_mm.value -%}
+  {%- render 'vt-spec-text', label: 'Mounting', text: b.mounting.value -%}
+  {%- render 'vt-spec-text', label: 'In-wall body', text: body -%}
+  {%- render 'vt-spec-text', label: 'Handle', text: b.handle_type.value -%}
+  {%- for entry in product.metafields.shopify -%}
+    {%- assign key = entry | first | replace: '_', '-' -%}
+    {%- assign needle = ',' | append: key | append: ',' -%}
+    {%- unless vt_done contains needle -%}
+      {%- assign label = key | replace: '-', ' ' | capitalize -%}
+      {%- assign field = entry | last -%}
+      {%- render 'vt-spec-cell', field: field, key: key, label: label -%}
+    {%- endunless -%}
+  {%- endfor -%}
+  {%- render 'vt-spec-text', label: 'WELS', text: wels -%}
+  {%- render 'vt-spec-text', label: 'WaterMark', text: b.watermark_licence.value -%}
+  {%- render 'vt-spec-text', label: 'Water pressure', text: b.pressure_range.value -%}
+  {%- render 'vt-spec-text', label: 'Lead free', text: lead -%}
+  {%- render 'vt-spec-text', label: 'Warranty', text: b.warranty.value -%}
+</dl>

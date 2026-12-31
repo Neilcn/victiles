@@ -1,0 +1,64 @@
+{%- comment -%}
+  Key facts of a bathroom product, shown under the price. Three or four short lines.
+  Everything is read from the "bath" metafields, so the Specifications always agree with it.
+{%- endcomment -%}
+{%- liquid
+  assign b = product.metafields.bath
+  assign colour = ''
+  for entry in product.metafields.shopify['color-pattern'].value
+    assign colour = entry.label | default: entry.title | default: entry.name
+    break
+  endfor
+
+  if b.finish.value != blank
+    assign colour = b.finish.value
+  endif
+
+  assign look = b.material.value
+  if colour != blank
+    if look != blank
+      assign tone = colour | downcase
+      assign look = look | append: ', ' | append: tone | append: ' finish'
+    else
+      assign look = colour | append: ' finish'
+    endif
+  endif
+
+  assign mount = ''
+  if b.mounting.value != blank
+    assign mount = b.mounting.value | append: ' mounted' | replace: 'In wall mounted', 'Installed in the wall'
+  endif
+  assign size = ''
+  if b.reach_mm.value != blank
+    assign size = b.reach_mm.value | append: '~' | remove: '.0~' | remove: '~' | append: ' mm reach'
+  elsif b.width_mm.value != blank
+    assign size = b.width_mm.value | append: '~' | remove: '.0~' | remove: '~' | append: ' mm wide'
+  endif
+  if size != blank and mount != blank
+    assign mount = mount | downcase
+    assign size = size | append: ', ' | append: mount
+  elsif mount != blank
+    assign size = mount
+  endif
+
+  assign wels = ''
+  if b.wels_stars.value != blank
+    assign wels = 'WELS ' | append: b.wels_stars.value | append: ' star'
+    if b.water_flow_lpm.value != blank
+      assign flow = b.water_flow_lpm.value | append: '~' | remove: '.0~' | remove: '~'
+      assign wels = wels | append: ', ' | append: flow | append: ' L/min'
+    endif
+  endif
+-%}
+<ul class="vt-bath-facts" not-quick-add>
+  {%- if b.required_body_sku.value != blank -%}
+    {%- if product.variants.size > 1 -%}
+      <li><strong>Complete set includes in-wall body {{ b.required_body_sku.value | escape }}</strong></li>
+    {%- else -%}
+      <li><strong>Trim kit only. Needs in-wall body {{ b.required_body_sku.value | escape }}, sold separately.</strong></li>
+    {%- endif -%}
+  {%- endif -%}
+  {%- if look != blank -%}<li>{{ look | escape }}</li>{%- endif -%}
+  {%- if size != blank -%}<li>{{ size | escape }}</li>{%- endif -%}
+  {%- if wels != blank -%}<li>{{ wels | escape }}</li>{%- endif -%}
+</ul>

@@ -1,23 +1,70 @@
 {%- comment -%}
-  Files in the "Download" tab of a product page.
-  First the product's own files (custom.installation_guide), then, on every tile,
-  the store-wide warranty and installation guide. A file is never listed twice.
-  To change the store-wide files: Content > Metaobjects > Installation guide.
+  Files in the "Download" tab of a product page. Every file shows as a small cover.
+  First the product's own files (custom.installation_guide). Then, on every tile, the store-wide
+  warranty and installation guide. On every other product, the warranty of its supplier.
+  A file is never listed twice.
+  To add or change files: Content > Metaobjects > Installation guide.
+  The supplier's warranty is the entry with the handle "warranty-" + vendor, such as warranty-nero.
 {%- endcomment -%}
 {%- capture vt_tile -%}{%- render 'vt-is-tile', product: product -%}{%- endcapture -%}
 {%- liquid
   assign vt_shared_keys = 'installation-guide,victiles-tile-installation-guide' | split: ','
   assign vt_seen = '|'
+  assign vt_has_warranty = false
+  assign vt_tapware = false
+  if product.type == 'Mixer Taps' or product.type == 'Showers' or product.type == 'Tapware Parts'
+    assign vt_tapware = true
+  endif
+  assign vt_files = product.metafields.custom.installation_guide.value
 -%}
-<div class="vt-docs">
-  {%- for item in product.metafields.custom.installation_guide.value -%}
+<div class="vt-docs{% if vt_files.size > 4 %} vt-docs--many{% endif %}">
+  {%- for item in vt_files -%}
     {%- if item.pdf_file == blank -%}{%- continue -%}{%- endif -%}
     {%- if vt_tile contains 'yes' and vt_shared_keys contains item.system.handle -%}{%- continue -%}{%- endif -%}
     {%- assign vt_key = '|' | append: item.system.handle | append: '|' -%}
     {%- if vt_seen contains vt_key -%}{%- continue -%}{%- endif -%}
     {%- assign vt_seen = vt_seen | append: item.system.handle | append: '|' -%}
     {%- assign vt_url = item.pdf_file | file_url -%}
-    {%- render 'vt-doc-card', url: vt_url, title: item.file_name -%}
+    {%- liquid
+      assign vt_name = item.file_name | append: ''
+      assign vt_low = vt_name | downcase
+      assign vt_style = ''
+      assign vt_a = 'Product'
+      assign vt_b = 'Document'
+      if vt_low contains 'warranty'
+        assign vt_style = 'bath-warranty'
+        assign vt_has_warranty = true
+      elsif vt_low contains 'specific' or vt_low contains 'spec sheet'
+        assign vt_a = 'Specification'
+        assign vt_b = 'Sheet'
+        if vt_tapware
+          assign vt_style = 'spec'
+        endif
+      elsif vt_low contains 'install'
+        assign vt_a = 'Installation'
+        assign vt_b = 'Guide'
+        if vt_tapware
+          assign vt_style = 'install'
+        endif
+      elsif vt_low contains 'brochure'
+        assign vt_b = 'Brochure'
+      elsif vt_low contains 'catalogue'
+        assign vt_b = 'Catalogue'
+      elsif vt_low contains 'slip'
+        assign vt_a = 'Slip Test'
+        assign vt_b = 'Report'
+      elsif vt_low contains 'acoustic'
+        assign vt_a = 'Acoustic'
+        assign vt_b = 'Test Report'
+      elsif vt_low contains 'fire'
+        assign vt_a = 'Fire Test'
+        assign vt_b = 'Report'
+      elsif vt_low contains 'care'
+        assign vt_a = 'Care'
+        assign vt_b = 'Guide'
+      endif
+    -%}
+    {%- render 'vt-doc-card', url: vt_url, title: vt_name, style: vt_style, cover_a: vt_a, cover_b: vt_b -%}
   {%- endfor -%}
   {%- if vt_tile contains 'yes' -%}
     {%- assign item = metaobjects.installation_guide['installation-guide'] -%}
@@ -29,6 +76,14 @@
     {%- if item.pdf_file != blank -%}
       {%- assign vt_url = item.pdf_file | file_url -%}
       {%- render 'vt-doc-card', url: vt_url, title: 'Tile Installation Guide', note: 'What to check before, during and after laying, plus cleaning.', style: 'guide' -%}
+    {%- endif -%}
+  {%- elsif vt_has_warranty == false and product.vendor != blank -%}
+    {%- assign vt_handle = 'warranty-' | append: product.vendor | handleize -%}
+    {%- assign item = metaobjects.installation_guide[vt_handle] -%}
+    {%- if item.pdf_file != blank -%}
+      {%- assign vt_url = item.pdf_file | file_url -%}
+      {%- assign vt_title = product.vendor | append: ' Warranty' -%}
+      {%- render 'vt-doc-card', url: vt_url, title: vt_title, note: 'Warranty periods, terms and how to claim.', style: 'bath-warranty' -%}
     {%- endif -%}
   {%- endif -%}
 </div>

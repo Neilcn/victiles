@@ -846,6 +846,15 @@
                       {%- assign use_avia_layout = true -%}
                       {%- assign vanity_specs = avia_layout.specs -%}
                     {%- endif -%}
+                    {%- comment -%} Unified bathroom layout: the bath fields are filled in and the description no longer repeats the Specifications. {%- endcomment -%}
+                    {%- assign vt_bath = false -%}
+                    {%- if request.page_type == 'product' and product.metafields.bath.product_type.value != blank -%}
+                      {%- unless product.description contains 'Specifications<' or product.description contains 'Specifications:' -%}
+                        {%- assign vt_bath = true -%}
+                        {%- assign show_vanity_intro = false -%}
+                        {%- assign use_avia_layout = false -%}
+                      {%- endunless -%}
+                    {%- endif -%}
                     {%- for block in section.blocks -%}
                         {%- if show_vanity_intro -%}
                           {%- if block.type == 'collapsible_tab_dawn' and block.settings.heading == 'Description' -%}
@@ -1039,6 +1048,7 @@
                             >
                                 <span>{{ 'products.product.sku' | t }}:&nbsp;</span>{{- product.selected_or_first_available_variant.sku -}}
                             </p>
+                            {%- if vt_bath -%}{%- render 'vt-bath-facts', product: product -%}{%- endif -%}
                             {%- if show_vanity_intro -%}
                               <div class="vanity-series-intro" not-quick-add>
                                 {%- if use_avia_layout -%}
@@ -1133,7 +1143,7 @@
 
               {%- when 'collapsible_tab_dawn' -%}
                 <div class="product__accordion accordion quick-add-hidden" {{ block.shopify_attributes }}>
-                  <details id="Details-{{ block.id }}-{{ section.id }}"{% if bathware_pdp and block.settings.heading == "Description" %} open{% endif %}>
+                  <details id="Details-{{ block.id }}-{{ section.id }}"{% if bathware_pdp and block.settings.heading == "Description" %} open{% elsif vt_bath and block.settings.heading == "Specifications" %} open{% endif %}>
                     <summary>
                       <div class="summary__title">
                         {% render 'icon-accordion', icon: block.settings.icon %}
@@ -1159,6 +1169,8 @@
                         {%- capture vt_tile -%}{%- render 'vt-is-tile', product: product -%}{%- endcapture -%}
                         {%- if vt_tile contains 'yes' -%}
                           {% render 'vt-tile-specs', product: product %}
+                        {%- elsif vt_bath -%}
+                          {% render 'vt-bath-specs', product: product %}
                         {%- else -%}
                         <div>
                           {% comment %} {% if product.selected_or_first_available_variant.sku != blank %}

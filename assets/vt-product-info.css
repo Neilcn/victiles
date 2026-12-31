@@ -75,3 +75,20 @@ a.vt-doc:hover .vt-doc__get { color: #db0311; }
 /* An option with one value shows as plain text, not as a button */
 .wt-product__option[data-vt-single] .wt-product__option__body,
 .wt-product__option[data-vt-single] variant-dropdown { display: none; }
+
+/* Bathroom products: key facts under the price, and one line per fact in Specifications */
+.wt-product__info .vt-bath-facts { margin: 14px 0 4px; padding-left: 20px; list-style: disc; font-size: 15px; line-height: 1.5; }
+.wt-product__info .vt-bath-facts li { margin: 4px 0; }
+.accordion__content .vt-bath-specs { margin: 0; padding-bottom: 8px; color: #1c1c1c; }
+.accordion__content .vt-bath-specs .vt-specs__cell { display: grid; grid-template-columns: minmax(112px, 34%) minmax(0, 1fr); gap: 0 20px; align-items: baseline; padding: 10px 0; background: none; border-bottom: 1px solid #e9e6e1; }
+.accordion__content .vt-bath-specs .vt-specs__cell:first-child { padding-top: 2px; }
+.accordion__content .vt-bath-specs .vt-specs__cell:last-child { border-bottom: 0; }
+.accordion__content .vt-bath-specs dt { font-size: 14px; }
+.accordion__content .vt-bath-specs dd { margin: 0; font-size: 15px; font-weight: 500; }
+.accordion__content .vt-bath-specs .vt-specs__swatch, .accordion__content .vt-bath-specs .vt-specs__cell img { width: 18px; height: 18px; align-self: center; }
+.product__accordion .accordion__content:has(.vt-bath-specs) { padding-left: 0; padding-right: 0; }
+/* A long list of files uses smaller covers */
+.vt-docs--many { gap: 8px; }
+.vt-docs--many .vt-doc__cover svg { width: 38px; }
+.accordion__content .vt-docs--many a.vt-doc { padding: 8px 16px 8px 8px; }
+.vt-docs--many .vt-doc__title { font-size: 15px; }

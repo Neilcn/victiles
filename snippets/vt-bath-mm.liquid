@@ -1,0 +1,5 @@
+{%- comment -%} One measurement in mm. Renders nothing when the value is empty. {%- endcomment -%}
+{%- if number != blank -%}
+  {%- assign mm = number | append: '~' | remove: '.0~' | remove: '~' | append: ' mm' -%}
+  {%- render 'vt-spec-text', label: label, text: mm -%}
+{%- endif -%}
