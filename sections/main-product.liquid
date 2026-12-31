@@ -78,6 +78,7 @@
     }
   }
 {% endstyle %}
+{% render 'vt-buy-ui' %}
 {{ 'vt-product-info.css' | asset_url | stylesheet_tag }}
 <style>
   [id="shopify-section-{{ section.id }}"] {    
@@ -336,6 +337,7 @@
       "
                     desktop-ratio="{{ section.settings.desktop-image-ratio }}"
             >
+                {% render 'vt-heart', place: 'photo' %}
                 {% if product.media.size > 1 %}
                     <div id="gallery-loader" class="wt-product__gallery__loader">
                         {% render 'loader' %}
@@ -860,7 +862,7 @@
                                 <div class="wt-product__brand wt-product__brand--row">
                                     <span class="wt-product__brand__name">{%- if block.settings.brand == product.vendor -%}{%- render 'vt-brand', product: product -%}{%- else -%}{{ block.settings.brand }}{%- endif -%}</span>
                                 </div>
-                                <h1 class="wt-product__name">{{ product.title }}</h1>
+                                <div class="vt-titlerow"><h1 class="wt-product__name">{{ product.title }}</h1>{% render 'vt-heart', place: 'title' %}</div>
                             </div>
                         {%- when 'price' -%}
                             <div
@@ -1708,19 +1710,13 @@
                         {% endfor %}
     </div>
   {% else %}
-    <button
-          type="button"
-          id="add-sample"
-          class="button"
-          style="background:#000; color:#fff; padding:12px 24px; width:100%;"
-        >
-          Get A Sample
-        </button>
+        <div class="vt-sample">
+          <button type="button" id="add-sample" class="button">Get A Sample</button>
+          <button type="button" class="vt-sample__q" aria-label="About samples" aria-expanded="false" aria-controls="vt-sample-note">?</button>
+        </div>
         </div>
 
-      <div class="my-custom-area">
-        <p><b>Notes:</b> Please note that samples are not full-size tiles. Colour, shade, texture and pattern between production runs will vary from batch to batch.</p>
-      </div>
+      <div class="vt-sample__note" id="vt-sample-note" hidden>Samples are not full-size tiles. Colour, shade, texture and pattern between production runs will vary from batch to batch.</div>
 
       <!-- Mini-cart popup (fallback if no drawer cart exists) -->
       <div id="mini-cart" style="display:none; position:fixed; right:20px; top:100px; background:#fff; border:1px solid #ddd; padding:20px; width:320px; z-index:9999; box-shadow:0 4px 12px rgba(0,0,0,0.15); border-radius:8px;">
@@ -2175,7 +2171,6 @@ document.addEventListener("DOMContentLoaded", disableSampleQuantityFields);
                                             </button>
                                         </div>
                                         {% if block.settings.show_dynamic_checkout and product.gift_card? != true %}
-                                            {% if product.metafields.custom.coefficient == blank %}{{ form | payment_button }}{% endif %}
                                         {% endif %}
                                     {%- endform -%}
                                     <div class="product-form__error-message-wrapper">
