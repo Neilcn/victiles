@@ -57,6 +57,15 @@
         <h2 class="wt-cart__item__name cart-item__name">
           <a href="{{ item.product.url }}" tabindex="-1" class="wt-cart__item__link">{{ item.product.title | escape }}</a>
         </h2>
+        {%- unless item.product.has_only_default_variant -%}
+          <ul class="vt-cart-opts">
+          {%- for option in item.options_with_values -%}
+            {%- unless option.value == 'Not Applicable' or option.value == 'Default Title' or option.value == blank -%}
+              <li>{% unless option.name == 'Title' %}<span>{{ option.name | escape }}:</span> {% endunless %}{{ option.value | escape }}</li>
+            {%- endunless -%}
+          {%- endfor -%}
+          </ul>
+        {%- endunless -%}
       {% endif %}
       {%- if item.original_price != item.final_price and cart_page -%}
         <div class="cart-item__discounted-prices ">

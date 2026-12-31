@@ -221,3 +221,9 @@ body li.gm-item[data-gmmi="1"] {
 
 .search-result-top__item .card__badges,
 .wt-product__info .product__tax.caption.rte {display: none;}
+.vt-cart-opts { list-style: none; margin: 4px 0 2px; padding: 0; font-size: 13px; line-height: 1.45; color: #1f1f1d; }
+.vt-cart-opts:empty { display: none; }
+.vt-cart-opts li { margin: 0; padding: 0; font-weight: 500; }
+.vt-cart-opts li::before { content: none; }
+.vt-cart-opts span { color: #6b6b67; font-weight: 400; }
+.wt-cart__cross-sell:not(:has(.shoppable-product-card)) { display: none; }
