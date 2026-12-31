@@ -97,6 +97,13 @@
 {% endif %}
 
 {%- assign sort_by = collection.sort_by | default: collection.default_sort_by -%}
+{%- comment -%} Shopify shows no filters above 5,000 products: load them from search instead. {%- endcomment -%}
+{%- liquid
+  assign vt_browse = false
+  if collection.handle == 'bathwares' and collection.filters == blank and section.settings.enable_filtering
+    assign vt_browse = true
+  endif
+-%}
 
 {%- capture filters_json -%}
 {{ collection.filters | json }}
@@ -113,9 +120,25 @@
   <collection-section
     class="collection{% if section.settings.filter_position == "always" %} collection--with-aside{% endif %}"
     data-filter-position="{{ section.settings.filter_position }}"
+    {% if vt_browse %}data-vt-browse="{{ routes.search_url }}?view=vt-browse&amp;type=product&amp;q=tag%3ABathwares"{% endif %}
   >
+    {% if vt_browse %}
+      <style>
+        .vt-browse--busy #ProductGridContainer { opacity: .45; transition: opacity .15s; }
+        .vt-browse--wait #ProductGridContainer { opacity: 0; }
+      </style>
+      <script>
+        if (/[?&]filter\./.test(location.search)) {
+          (function (el) {
+            el.classList.add('vt-browse--wait');
+            setTimeout(function () { el.classList.remove('vt-browse--wait'); }, 6000);
+          })(document.currentScript.parentElement);
+        }
+      </script>
+    {% endif %}
     {% if section.settings.enable_filtering %}
       <script src="{{ 'facets.js' | asset_url }}" defer="defer"></script>
+      {% if vt_browse %}<script src="{{ 'vt-browse.js' | asset_url }}" defer="defer"></script>{% endif %}
 
       {% render 'facets',
         results: collection,
