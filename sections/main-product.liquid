@@ -6,8 +6,20 @@
 {% assign text_rgb = section.settings.text_color | color_to_rgb %}
 {% style %}
   .wt-product__brand--row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
-  a.vt-series-link { display: inline-flex; align-items: center; gap: 8px; flex: none; font-size: 15px; font-weight: 600; line-height: 1.2; padding: 10px 16px; background: #1f1f1d; color: #fff !important; border: 1px solid #1f1f1d; text-decoration: none !important; white-space: nowrap; transition: background .2s ease, color .2s ease; }
-  a.vt-series-link:hover, a.vt-series-link:focus-visible { background: #fff; color: #1f1f1d !important; }
+  .vt-skuline { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin: 2px 0 12px; }
+  .vt-skuline .wt-product__sku { flex: none; margin: 0; }
+  .vt-skuline:has(a)::after { content: ""; order: 1; flex: 99999 0 0px; margin-left: -12px; }
+  a.vt-series-link { order: 2; display: inline-flex; align-items: center; justify-content: space-between; gap: 14px; flex: 1 0 auto; min-width: 0; max-width: 100%; box-sizing: border-box; padding: 7px 13px 7px 14px; font-size: 14px; font-weight: 400; line-height: 21px; background: #1f1f1d; color: #fff !important; border: 1px solid #1f1f1d; border-left: 3px solid #ca151d; text-decoration: none !important; white-space: nowrap; transition: background .2s ease, border-color .2s ease; }
+  a.vt-series-link:hover, a.vt-series-link:focus-visible { background: #ca151d; border-color: #ca151d; }
+  .vt-series-link__t { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .vt-series-link__t small { font-size: 14px; opacity: .75; }
+  a.vt-series-link:hover small { opacity: 1; }
+  .vt-series-link__t b { font-weight: 700; letter-spacing: .16em; text-transform: uppercase; white-space: normal; }
+  a.vt-series-link svg { flex: none; }
+  .vt-skuline + .vt-bath-facts { margin: 12px 0 0; }
+  :is(.vt-bath-facts, .vanity-series-intro) + div:has(> hr) { display: none; }
+  :is(.vt-bath-facts, .vanity-series-intro) + div + div:has(> hr) hr { margin: 9px 0 !important; }
+  :is(.vt-bath-facts, .vanity-series-intro) ~ .wt-product__option__body:not(:has(li)) { display: none; }
   [data-vt-package] .wt-product__option__title .value { display: none; }
   .wt-product__option[data-vt-package] ul.f-button__list { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .wt-product__option[data-vt-package] .f-button__list .f-button__list__item { width: 100% !important; max-width: none; margin: 0 !important; }
@@ -846,7 +858,6 @@
                             >
                                 <div class="wt-product__brand wt-product__brand--row">
                                     <span class="wt-product__brand__name">{%- if block.settings.brand == product.vendor -%}{%- render 'vt-brand', product: product -%}{%- else -%}{{ block.settings.brand }}{%- endif -%}</span>
-                                    {%- render 'vt-series-link', product: product -%}
                                 </div>
                                 <h1 class="wt-product__name">{{ product.title }}</h1>
                             </div>
@@ -1009,6 +1020,7 @@
                                 </div>
                             </collapsible-section>
                         {%- when 'sku' -%}
+                            <div class="vt-skuline">
                             <p
                                     class="wt-product__sku"
                                     id="Sku-{{ section.id }}"
@@ -1017,6 +1029,8 @@
                             >
                                 <span>{{ 'products.product.sku' | t }}:&nbsp;</span>{{- product.selected_or_first_available_variant.sku -}}
                             </p>
+                            {%- render 'vt-series-link', product: product -%}
+                            </div>
                             {%- if vt_bath -%}{%- render 'vt-bath-facts', product: product -%}{%- endif -%}
                             {%- if show_vanity_intro -%}
                               <div class="vanity-series-intro" not-quick-add>
