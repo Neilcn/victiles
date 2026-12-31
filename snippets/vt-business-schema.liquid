@@ -1,0 +1,116 @@
+{%- comment -%}
+  Company and showroom details for Google and AI search (schema.org).
+  Shown on the home page and the Contact page.
+  Update here when an address, phone number or opening hours change.
+  specialOpeningHoursSpecification: a closed day opens and closes at 00:00.
+{%- endcomment -%}
+{%- liquid
+  assign vt_phone = '1300 569 065'
+  assign vt_facebook = settings.social_facebook_link | split: '?' | first
+  assign vt_instagram = settings.social_instagram_link | split: '?' | first
+  assign vt_org_id = shop.url | append: '/#organization'
+  assign vt_dandenong_id = shop.url | append: '/#dandenong-showroom'
+  assign vt_kilsyth_id = shop.url | append: '/#kilsyth-showroom'
+  assign vt_home_url = shop.url | append: '/'
+  assign vt_contact_url = shop.url | append: '/pages/contact'
+  assign vt_logo = 'victiles_logo_black.png' | file_url
+  assign vt_store_image = 'victiles_store.jpg' | file_url
+-%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": {{ vt_org_id | json }},
+      "name": "VICTILES",
+      "alternateName": ["VIC Tiles", "VICTiles"],
+      "url": {{ vt_home_url | json }},
+      "logo": {{ vt_logo | prepend: 'https:' | json }},
+      "description": "Melbourne tile store supplying wall and floor tiles, bathware, timber flooring, tiling tools and adhesives, with showrooms in Dandenong South and Kilsyth South.",
+      "foundingDate": "2011",
+      "email": "sales@victiles.com.au",
+      "telephone": {{ vt_phone | json }},
+      "sameAs": [{{ vt_facebook | json }}, {{ vt_instagram | json }}]
+    },
+    {
+      "@type": "HomeGoodsStore",
+      "@id": {{ vt_dandenong_id | json }},
+      "name": "VICTILES Dandenong Showroom",
+      "parentOrganization": { "@id": {{ vt_org_id | json }} },
+      "url": {{ vt_contact_url | json }},
+      "image": {{ vt_store_image | prepend: 'https:' | json }},
+      "telephone": {{ vt_phone | json }},
+      "email": "sales@victiles.com.au",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "64-66 Amberley Cres",
+        "addressLocality": "Dandenong South",
+        "addressRegion": "VIC",
+        "postalCode": "3175",
+        "addressCountry": "AU"
+      },
+      "openingHoursSpecification": [
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+          "opens": "08:30",
+          "closes": "17:00"
+        },
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Saturday", "Sunday"],
+          "opens": "09:00",
+          "closes": "16:00"
+        }
+      ],
+      "specialOpeningHoursSpecification": {
+        "@type": "OpeningHoursSpecification",
+        "validFrom": "2026-12-31",
+        "validThrough": "2027-01-01",
+        "opens": "00:00",
+        "closes": "00:00"
+      }
+    },
+    {
+      "@type": "HomeGoodsStore",
+      "@id": {{ vt_kilsyth_id | json }},
+      "name": "VICTILES Kilsyth Showroom",
+      "parentOrganization": { "@id": {{ vt_org_id | json }} },
+      "url": {{ vt_contact_url | json }},
+      "image": {{ vt_logo | prepend: 'https:' | json }},
+      "telephone": {{ vt_phone | json }},
+      "email": "sales@victiles.com.au",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "2/120 Canterbury Rd",
+        "addressLocality": "Kilsyth South",
+        "addressRegion": "VIC",
+        "postalCode": "3137",
+        "addressCountry": "AU"
+      },
+      "openingHoursSpecification": [
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+          "opens": "08:30",
+          "closes": "17:00"
+        },
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": "Saturday",
+          "opens": "09:00",
+          "closes": "16:00"
+        }
+      ],
+      "specialOpeningHoursSpecification": {
+        "@type": "OpeningHoursSpecification",
+        "validFrom": "2026-12-24",
+        "validThrough": "2027-01-03",
+        "opens": "00:00",
+        "closes": "00:00"
+      }
+    }
+  ]
+}
+</script>
