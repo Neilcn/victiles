@@ -70,6 +70,11 @@
           {% elsif img and focal %}
             {% assign card_classes = 'card__img' %}
             {% assign card_alt = img.alt | escape %}
+            {%- comment -%} Reserve the picture height before it loads, so the page does not jump {%- endcomment -%}
+            {%- assign card_style = null -%}
+            {%- if collection_list and img.width > 0 and img.height > 0 -%}
+              {%- capture card_style -%}--aspect-ratio: {{ img.width }} / {{ img.height }};{%- endcapture -%}
+            {%- endif -%}
 
             {{
               img
@@ -80,6 +85,7 @@
                 width: null,
                 widths: card_image_widths,
                 alt: card_alt,
+                style: card_style,
                 class: card_classes
             }}
           {% elsif img %}

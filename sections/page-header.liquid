@@ -32,6 +32,10 @@
       min-height: 50px;
       background: #000;
     }
+    /* The menu bar leaves the page flow while the header is sticky: keep its space */
+    .page-header-sticky:not(.mobile-nav) .page-header.sticky-enabled {
+      margin-bottom: 50px;
+    }
     body:not(.mobile-nav) .wt-page-nav-mega__list:not(.gm-menu) {
       height: 50px;
       visibility: hidden;
