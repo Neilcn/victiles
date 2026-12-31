@@ -1087,6 +1087,7 @@
           "type": "heading",
           "settings": {
             "heading": "Tiles Melbourne – Affordable Quality Tiles & Flooring",
+            "heading_is_h1": true,
             "disable_on_mobile": false,
             "size_heading": 100,
             "size_heading_mobile": 100
@@ -1106,7 +1107,6 @@
         "text_ehhyjc"
       ],
       "custom_css": [
-        "h1 {font-size: 1.6em;}",
         "@media (min-width: 1200px) {.hero__wrapper .hero__overlay {padding-left: 0; }}"
       ],
       "name": "t:sections.image-with-text.presets.name",

@@ -561,7 +561,7 @@
         "text_TDDdDy": {
           "type": "text",
           "settings": {
-            "text": "<h1>Tiles Melbourne – Affordable Quality Tiles & Flooring</h1><p>Looking for high-quality tiles in Melbourne at the best prices? VICTILES is a trusted tile store offering a wide range of wall tiles, floor tiles, bathware, timber flooring and more. Whether you're renovating or building, we supply premium tiles Melbourne homeowners and builders rely on for style, durability, and value.</p>",
+            "text": "<h2>Tiles Melbourne – Affordable Quality Tiles & Flooring</h2><p>Looking for high-quality tiles in Melbourne at the best prices? VICTILES is a trusted tile store offering a wide range of wall tiles, floor tiles, bathware, timber flooring and more. Whether you're renovating or building, we supply premium tiles Melbourne homeowners and builders rely on for style, durability, and value.</p>",
             "text_style": "body",
             "disable_on_mobile": false
           }
@@ -571,7 +571,7 @@
         "text_TDDdDy"
       ],
       "custom_css": [
-        "h1 {font-size: 1.6em;}"
+        "h2 {font-size: 1.6em;}"
       ],
       "name": "t:sections.image-with-text.presets.name",
       "settings": {

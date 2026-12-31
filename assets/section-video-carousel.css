@@ -137,7 +137,7 @@
   display: block;
 }
 .video-reels__container {
-  align-items: center;
+  align-items: flex-start;
 }
 .video-reels__text {
   text-align: var(--text-alignment, center);

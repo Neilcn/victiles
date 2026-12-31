@@ -1,3 +1,4 @@
+{%- if block.settings.featured_product != blank or request.design_mode -%}
 <div class="shoppable-product-card{% if customClass != blank %} {{ customClass }}{% endif %}">
   {% comment %}
     <div class="shoppable-video__play-button-container">
@@ -79,3 +80,5 @@
     </div>
   {%- endif -%}
 </div>
+
+{%- endif -%}

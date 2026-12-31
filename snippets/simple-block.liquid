@@ -11,13 +11,15 @@
           </h2>
         {% endif %}
       {%- when 'heading' -%}
+        {%- assign heading_tag = 'h2' -%}
+        {%- if block.settings.heading_is_h1 -%}{%- assign heading_tag = 'h1' -%}{%- endif -%}
         {% if block.settings.heading %}
-          <h2
+          <{{ heading_tag }}
             data-block-id="{{ block.id }}"
             class="{% if prefix %}{{ prefix }}{% else %}block{% endif %}__title {% if prefix %}{{ prefix }}{% else %}block{% endif %}{% if block.settings.disable_on_mobile %}__title--mobile{% endif %}"
           >
             {{ block.settings.heading | escape | newline_to_br }}
-          </h2>
+          </{{ heading_tag }}>
         {% endif %}
         {% if block.settings.subheading %}
           <div
