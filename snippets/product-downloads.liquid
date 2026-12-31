@@ -4,7 +4,7 @@
   warranty and installation guide. On every other product, the warranty of its supplier.
   A file is never listed twice.
   To add or change files: Content > Metaobjects > Installation guide.
-  The supplier's warranty is the entry with the handle "warranty-" + vendor, such as warranty-nero.
+  The supplier's warranty is the entry with the handle "warranty-" + vendor, such as warranty-nero. Its care guide has the handle "care-" + vendor, such as care-nero.
 {%- endcomment -%}
 {%- capture vt_tile -%}{%- render 'vt-is-tile', product: product -%}{%- endcapture -%}
 {%- liquid
@@ -86,4 +86,14 @@
       {%- render 'vt-doc-card', url: vt_url, title: vt_title, note: 'Warranty periods, terms and how to claim.', style: 'bath-warranty' -%}
     {%- endif -%}
   {%- endif -%}
+  {%- unless vt_tile contains 'yes' or product.vendor == blank -%}
+    {%- assign vt_handle = 'care-' | append: product.vendor | handleize -%}
+    {%- assign vt_key = '|' | append: vt_handle | append: '|' -%}
+    {%- assign item = metaobjects.installation_guide[vt_handle] -%}
+    {%- unless item.pdf_file == blank or vt_seen contains vt_key -%}
+      {%- assign vt_url = item.pdf_file | file_url -%}
+      {%- assign vt_title = product.vendor | append: ' Care Guide' -%}
+      {%- render 'vt-doc-card', url: vt_url, title: vt_title, note: 'Cleaning and maintenance.', style: 'care' -%}
+    {%- endunless -%}
+  {%- endunless -%}
 </div>
