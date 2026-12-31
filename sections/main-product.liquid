@@ -5,55 +5,23 @@
 {% assign background_rgb = section.settings.background_color | color_to_rgb %}
 {% assign text_rgb = section.settings.text_color | color_to_rgb %}
 {% style %}
-  a.view-collection {
-    display: grid;
-    column-gap: 20px;
-    grid-template-columns: auto auto auto;
-    border-bottom: 1px solid #999;
-    height: 70px;
-    align-items: center;
-    background: #f2f2f2;
-    padding: 0 10px;
-    margin-top: 10px;
-    text-decoration: none !important;
-    color: inherit;
-  }
-  a.view-collection * {
-    text-decoration: none !important;
-  }
-  .view-collection__icon {
-    display: flex;
-    padding-left:10px;
-  }
-  .view-collection__icon img {
-    width: 40px;
-  }
-  .view-collection__text {
-    display: flex;
-    flex-direction: column;
-  }
-  .view-collection__text p {
-    text-decoration: none!important;
-  }
-
-  .view-collection__text .view-collection__label {
-    font-weight: 500;
-    font-size: 22px;
-  }
-  .view-collection__arrow {
-    color: #d91c13;
-    padding-right: 10px;
-    display: flex;
-    justify-content: flex-end;
-  }
-  .view-collection__arrow .icon-arrow {
-    width: 20px;
-    transform: rotate(-45deg);
-    transition: transform 0.25s ease;
-  }
-  a.view-collection:hover .view-collection__arrow .icon-arrow {
-    transform: rotate(-45deg) scale(1.25);
-  }
+  .wt-product__brand--row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+  a.vt-series-link { display: inline-flex; align-items: center; gap: 8px; flex: none; font-size: 15px; font-weight: 600; line-height: 1.2; padding: 10px 16px; background: #1f1f1d; color: #fff !important; border: 1px solid #1f1f1d; text-decoration: none !important; white-space: nowrap; transition: background .2s ease, color .2s ease; }
+  a.vt-series-link:hover, a.vt-series-link:focus-visible { background: #fff; color: #1f1f1d !important; }
+  [data-vt-package] .wt-product__option__title .value { display: none; }
+  .wt-product__option[data-vt-package] ul.f-button__list { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .wt-product__option[data-vt-package] .f-button__list .f-button__list__item { width: 100% !important; max-width: none; margin: 0 !important; }
+  .wt-product__option[data-vt-package] .f-button__list .f-button__list__link { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; width: 100%; height: 100%; min-height: 64px; padding: 10px 14px; text-align: left; line-height: 1.3; box-sizing: border-box; }
+  .vt-pack__top { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 10px; width: 100%; font-size: 15px; font-weight: 500; }
+  .vt-pack__note { font-size: 13px; color: #666; }
+  .vt-buy { display: block; margin-top: 16px; }
+  .vt-buy .shopify-product-form { flex-direction: row; align-items: stretch; gap: 10px; }
+  .vt-buy .vt-qty { flex: 0 0 132px; display: flex; gap: 0; height: 50px; margin: 0; border: 1px solid #ccc; box-sizing: border-box; }
+  .vt-qty button { flex: 0 0 42px; height: 100%; padding: 0; border: 0; background: none; color: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
+  .vt-qty button:hover { background: #f5f5f5; }
+  .vt-buy .vt-qty .quantity__input { flex: 1 1 auto; width: 100%; min-width: 0; height: 100%; margin: 0; padding: 0; border: 0; background: none; text-align: center; font-size: 16px; appearance: textfield; -moz-appearance: textfield; }
+  .vt-qty .quantity__input::-webkit-outer-spin-button, .vt-qty .quantity__input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .vt-buy button.product-form__submit.button.button--primary { flex: 1 1 auto; height: 50px; margin: 0; }
   .product-spec-row {
     display: grid;
     grid-template-columns: 180px 1fr;
@@ -876,8 +844,9 @@
                                     data-block-id="{{ block.id }}"
                                     class="{% if settings.animations %} scroll-trigger animate--slide-in {% endif %} {% if settings.disabled_animations_on_mobile %} disabled-on-mobile {% endif %}"
                             >
-                                <div class="wt-product__brand ">
+                                <div class="wt-product__brand wt-product__brand--row">
                                     <span class="wt-product__brand__name">{%- if block.settings.brand == product.vendor -%}{%- render 'vt-brand', product: product -%}{%- else -%}{{ block.settings.brand }}{%- endif -%}</span>
+                                    {%- render 'vt-series-link', product: product -%}
                                 </div>
                                 <h1 class="wt-product__name">{{ product.title }}</h1>
                             </div>
@@ -1443,7 +1412,9 @@
                                             {%- for option in product.options_with_values -%}
                                                 {% assign swatch_option_key = 'option' | append: forloop.index %}
                                                 {%- capture vt_hide -%}{%- render 'vt-option-hide', option: option, product: product -%}{%- endcapture -%}
-                                                <div class="js wt-product__option"{% if vt_hide contains 'all' %} style="display:none"{% elsif vt_hide contains 'text' %} data-vt-single{% endif %}>
+                                                {%- assign vt_package = false -%}
+                                                {%- if option.name == 'Package' and option.values.first contains '(' -%}{%- assign vt_package = true -%}{%- endif -%}
+                                                <div class="js wt-product__option"{% if vt_package %} data-vt-package{% endif %}{% if vt_hide contains 'all' %} style="display:none"{% elsif vt_hide contains 'text' %} data-vt-single{% endif %}>
                                                     <div class="wt-product__option__title {% if settings.animations %} scroll-trigger animate--slide-in {% endif %} {% if settings.disabled_animations_on_mobile %} disabled-on-mobile {% endif %}">
                                                         <span class="label">{{ option.name }}: </span> <strong class="value"></strong>
                                                     </div>
@@ -1531,7 +1502,14 @@
                                                                                                 class="{{ options_container_class }}__list__link  {% if settings.enable_round_color_swatches %} rounded {% endif %}"
                                                                                                 for="{{ section.id }}-{{ option.position }}-{{ forloop.index0 }}"
                                                                                         >
+                                                                                            {%- if vt_package -%}
+                                                                                              {%- assign vt_parts = value | split: '(' -%}
+                                                                                              <span class="vt-pack__top"><span>{{ vt_parts[0] | strip | capitalize }}</span>
+                                                                                              {%- if product.options.size == 1 -%}<span>{{ product.variants[forloop.index0].price | money }}</span>{%- endif -%}</span>
+                                                                                              {%- if vt_parts[1] != blank -%}<span class="vt-pack__note">{{ vt_parts[1] | remove: ')' | strip | capitalize }}</span>{%- endif -%}
+                                                                                            {%- else -%}
                                                                                             {{ value }}
+                                                                                            {%- endif -%}
                                                                                         </label>
                                                                                     {%- when 'variant_picture' -%}
                                                                                         <label
@@ -1969,20 +1947,22 @@ document.addEventListener("DOMContentLoaded", disableSampleQuantityFields);
     
   </div>
 {% else %}
-  <product-form class="product-form" data-type="add-to-cart-form">
+  <product-form class="product-form vt-buy" data-type="add-to-cart-form">
     {% form 'product', product %}
       <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
 
-      <div class="product-form__input product-form__quantity">
-        <label for="Quantity-{{ product.id }}">Quantity</label>
+      <div class="product-form__input product-form__quantity vt-qty">
+        <button type="button" aria-label="Decrease quantity" onclick="var i=this.parentNode.querySelector('input');i.stepDown();i.dispatchEvent(new Event('change',{bubbles:true}))">&minus;</button>
         <input
           type="number"
+          aria-label="Quantity"
           id="Quantity-{{ product.id }}"
           name="quantity"
           value="1"
           min="1"
           class="quantity__input"
         />
+        <button type="button" aria-label="Increase quantity" onclick="var i=this.parentNode.querySelector('input');i.stepUp();i.dispatchEvent(new Event('change',{bubbles:true}))">+</button>
       </div>
 
       <button
@@ -2484,28 +2464,7 @@ document.addEventListener("DOMContentLoaded", disableSampleQuantityFields);
                             </p>
                         
                         {% when 'view_collection' %}
-
-                          {%- assign vc_raw = product.metafields.custom.collection_new | split: '"' -%}
-                          {%- assign vc_gid_raw = vc_raw[1] -%}
-                          {%- assign vc_value = product.metafields.custom.collection_new.value | first -%}
-                          {%- assign in_bathwares = product.collections | where: 'handle', 'bathwares' | first -%}
-                          {%- if vc_gid_raw != blank and in_bathwares -%}
-                            {%- assign vc_id = vc_gid_raw | url_encode -%}
-                            {%- assign vc_filter_url = '/collections/bathwares?filter.v.t.custom.collection_new=' | append: vc_id -%}
-                            <a href="{{ vc_filter_url }}" class="view-collection">
-                              <div class="view-collection__icon">
-                                <img src="{{ 'icon-bathwares.svg' | asset_url }}" alt="Bathwares icon" loading="lazy">
-                              </div>
-                              <div class="view-collection__text">
-                                <p class="view-collection__headline">Complete the look: Shop the <span class="view-collection__label">{{ vc_value.label }}</span> collection</p>
-                              </div>
-                              <div class="view-collection__arrow">
-                                {% render 'icon-arrow' %}
-                              </div>
-                            </a>
-                          {%- endif -%}
-
-
+                          {%- comment -%} The series link now sits beside the brand name (vt-series-link). {%- endcomment -%}
                           {% when 'promo' %}
                           <div data-block-id="{{ block.id }}">
                             <div class="wt-product__promo">

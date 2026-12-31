@@ -1,0 +1,15 @@
+{%- comment -%}
+  "View all Dolce" link beside the brand name of a bathroom product.
+  Opens the Bathwares collection filtered to the same series.
+{%- endcomment -%}
+{%- assign vc_raw = product.metafields.custom.collection_new | split: '"' -%}
+{%- assign vc_series = product.metafields.custom.collection_new.value | first -%}
+{%- assign vc_bath = product.collections | where: 'handle', 'bathwares' | first -%}
+{%- if vc_raw[1] != blank and vc_series.label != blank and vc_bath -%}
+  <a
+    class="vt-series-link"
+    href="/collections/bathwares?filter.v.t.custom.collection_new={{ vc_raw[1] | url_encode }}"
+    aria-label="View all {{ vc_series.label | escape }} products"
+    not-quick-add
+  >View all {{ vc_series.label | escape }}<svg width="7" height="12" viewBox="0 0 7 12" fill="none" aria-hidden="true"><path d="M1 1l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg></a>
+{%- endif -%}
