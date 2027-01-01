@@ -17,23 +17,22 @@
         "announcement_n4BRqY": {
           "type": "announcement",
           "settings": {
-            "text": "Australia-Wide Shipping | Visit Our Showrooms",
+            "text": "Melbourne Showrooms",
             "link": "shopify://pages/contact"
           }
         },
         "announcement_DKVb4L": {
           "type": "announcement",
           "settings": {
-            "text": "Christmas Sale Extra 10% Off",
-            "link": "shopify://pages/christmas-sale"
-          },
-          "disabled": true
+            "text": "TILES / BATHWARE / FLOORING",
+            "link": ""
+          }
         },
         "announcement_dzfXyR": {
           "type": "announcement",
           "settings": {
-            "text": "Get a Sample for $5",
-            "link": "shopify://pages/get-a-sample"
+            "text": "1300 569065",
+            "link": "tel:1300569065"
           }
         }
       },
