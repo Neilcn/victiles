@@ -1059,7 +1059,37 @@ html body .gm-menu .gm-level-0.gm-hidden-desktop > .gm-submenu:not(.vt-tile-menu
 
 
 
-  </body>
+  <!-- VICTiles Get Inspired editorial heading and filters -->
+{% if request.page_type == 'page' and page.handle == 'get-inspired' %}
+<style>
+#shopify-section-template--20428132810889__rich_text_9iykTL .hero__overlay{padding:24px 24px 12px!important}
+#shopify-section-template--20428132810889__rich_text_9iykTL .hero__title{font-size:clamp(32px,3.4vw,46px)!important;font-weight:500!important;line-height:1.12!important;letter-spacing:-.035em;margin:0 0 12px!important;color:#20201f}
+#shopify-section-template--20428132810889__rich_text_9iykTL .hero__text{max-width:690px;font-size:15px!important;line-height:1.55!important;color:#64615e;font-weight:400;margin:0 auto!important}
+#shopify-section-template--20428132810889__rich_text_9iykTL .hero__text p{font-size:inherit;line-height:inherit;margin:0!important}
+#shopify-section-template--20428132810889__masonry_filter_gallery_hq3W3H .masonry-filters-container{max-width:960px;margin:0 auto 26px!important;padding:18px 24px;background:#faf9f7;border:1px solid #eae7e3;border-radius:3px;box-sizing:border-box}
+#shopify-section-template--20428132810889__masonry_filter_gallery_hq3W3H .filter-group{display:grid!important;grid-template-columns:72px minmax(0,1fr);align-items:center;justify-content:start!important;gap:12px;margin:0 0 10px!important;text-align:left}
+#shopify-section-template--20428132810889__masonry_filter_gallery_hq3W3H .filter-group:last-child{margin-bottom:0!important}
+#shopify-section-template--20428132810889__masonry_filter_gallery_hq3W3H .filter-label{font-size:11px!important;font-weight:600!important;letter-spacing:.10em;text-transform:uppercase;color:#69635e;line-height:1.4;min-width:0;text-align:left}
+#shopify-section-template--20428132810889__masonry_filter_gallery_hq3W3H .filter-buttons{display:flex!important;flex-wrap:wrap;justify-content:flex-start!important;align-items:center;gap:7px!important;min-width:0}
+#shopify-section-template--20428132810889__masonry_filter_gallery_hq3W3H .filter-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;max-width:100%;min-height:34px;border:1px solid #dedad5!important;border-radius:3px!important;background:#fff!important;color:#282624!important;font-size:13px!important;font-weight:400!important;line-height:1.25;padding:7px 12px!important;white-space:normal;transition:background .16s,color .16s,border-color .16s;text-transform:capitalize}
+#shopify-section-template--20428132810889__masonry_filter_gallery_hq3W3H .filter-btn:hover{border-color:#c80e1b!important;color:#c80e1b!important;background:#fff!important}
+#shopify-section-template--20428132810889__masonry_filter_gallery_hq3W3H .filter-btn.active{border-color:#bf1320!important;background:#bf1320!important;color:#fff!important}
+#shopify-section-template--20428132810889__masonry_filter_gallery_hq3W3H .filter-btn:focus-visible{outline:2px solid #bf1320;outline-offset:2px}
+#shopify-section-template--20428132810889__masonry_filter_gallery_hq3W3H #filter-group-colour .filter-btn::before{content:'';width:10px;height:10px;flex:0 0 10px;display:block;background:var(--vt-filter-colour,#ddd);border:1px solid rgba(0,0,0,.12);box-sizing:border-box}
+#filter-group-colour [data-value="Beige"]{--vt-filter-colour:#d4c2a8} #filter-group-colour [data-value="Black"]{--vt-filter-colour:#252525} #filter-group-colour [data-value="Blue"]{--vt-filter-colour:#477a9c} #filter-group-colour [data-value="Green"]{--vt-filter-colour:#6d8266} #filter-group-colour [data-value="Grey"]{--vt-filter-colour:#9b9995} #filter-group-colour [data-value="Pink"]{--vt-filter-colour:#d8a3a5} #filter-group-colour [data-value="Red"]{--vt-filter-colour:#a74739} #filter-group-colour [data-value="White"]{--vt-filter-colour:#fff} #filter-group-colour [data-value="Yellow"]{--vt-filter-colour:#e5c164}
+@media(max-width:749px){
+#shopify-section-template--20428132810889__rich_text_9iykTL .hero__overlay{padding:18px 12px 6px!important}
+#shopify-section-template--20428132810889__rich_text_9iykTL .hero__title{font-size:32px!important;margin-bottom:9px!important}
+#shopify-section-template--20428132810889__rich_text_9iykTL .hero__text{font-size:14px!important;line-height:1.5!important;max-width:340px}
+#shopify-section-template--20428132810889__masonry_filter_gallery_hq3W3H .masonry-filters-container{padding:14px 12px;margin-bottom:18px!important}
+#shopify-section-template--20428132810889__masonry_filter_gallery_hq3W3H .filter-group{grid-template-columns:minmax(0,1fr);gap:6px;margin-bottom:13px!important}
+#shopify-section-template--20428132810889__masonry_filter_gallery_hq3W3H .filter-buttons{gap:6px!important}
+#shopify-section-template--20428132810889__masonry_filter_gallery_hq3W3H .filter-btn{font-size:12px!important;min-height:36px;padding:7px 9px!important}
+}
+</style>
+{% endif %}
+<!-- End VICTiles Get Inspired editorial heading and filters -->
+</body>
 </html>
 
 <script>
