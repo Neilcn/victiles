@@ -1,0 +1,43 @@
+{%- comment -%}
+  Small colour dots on a product card: every finish of the same product.
+  Reads the colour group that the LinkedOption app stores on the product, so new colours appear by themselves.
+  products_1 holds live products: drafts are left out and links are always current.
+  Shows nothing when there is no colour group, or when a value is not a metal or plain finish.
+  Accepts: product
+{%- endcomment -%}
+{%- liquid
+  assign vt_group = product.metafields['app--20802568193--king-linked-options'].group.value
+  assign vt_data = vt_group.value.value | default: vt_group.value
+  assign vt_live = vt_group.product_refs.value.products_1.value
+  assign vt_known = ',chrome,nickel,gold,bronze,brass,copper,black,white,graphite,metal,gunmetal,'
+  assign vt_total = 0
+  assign vt_good = 0
+-%}
+{%- capture vt_items -%}
+  {%- if vt_data.type == 'SINGLE' and vt_live.count > 1 -%}
+    {%- for q in vt_live -%}
+      {%- assign vt_val = '' -%}
+      {%- for p in vt_data.products -%}
+        {%- assign vt_pid = p.id | plus: 0 -%}
+        {%- if vt_pid == q.id -%}{%- assign vt_val = p.value -%}{%- break -%}{%- endif -%}
+      {%- endfor -%}
+      {%- assign vt_total = vt_total | plus: 1 -%}
+      {%- assign vt_last = vt_val | downcase | strip | split: ' ' | last -%}
+      {%- assign vt_probe = ',' | append: vt_last | append: ',' -%}
+      {%- if vt_last != blank and vt_known contains vt_probe -%}{%- assign vt_good = vt_good | plus: 1 -%}{%- endif -%}
+      <a
+        class="vt-dots__item{% if q.id == product.id %} is-current{% endif %}{% if vt_total > 6 %} vt-dots__item--extra{% endif %}"
+        href="{{ q.url }}"
+        title="{{ vt_val | escape }}"
+        aria-label="{{ vt_val | escape }}"
+        {% if q.id == product.id %}aria-current="true"{% endif %}
+      ><span class="card__finish-dot vt-fin--{{ vt_val | handleize }}"></span></a>
+    {%- endfor -%}
+  {%- endif -%}
+{%- endcapture -%}
+{%- if vt_total > 1 and vt_good == vt_total -%}
+  <div class="vt-dots" role="group" aria-label="Available finishes">
+    {{- vt_items -}}
+    {%- if vt_total > 6 -%}<span class="vt-dots__more" aria-hidden="true">+{{ vt_total | minus: 6 }}</span>{%- endif -%}
+  </div>
+{%- endif -%}

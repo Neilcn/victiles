@@ -343,3 +343,42 @@ body li.gm-item[data-gmmi="1"] {
   .card__container > .card > .card__finish { gap: 6px; font-size: 13px; }
   .card__finish-dot { flex-basis: 14px; width: 14px; height: 14px; }
 }
+/* All finishes of the same product, bottom left of the picture */
+.card__container > .card__picture-container { position: relative; }
+.vt-dots {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  max-width: calc(100% - 8px);
+  padding: 2px 4px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.85);
+}
+.vt-dots__item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 24px;
+}
+.vt-dots .card__finish-dot { flex: 0 0 14px; width: 14px; height: 14px; }
+.vt-dots__item.is-current .card__finish-dot { outline: 1.5px solid #222321; outline-offset: 2px; }
+.vt-dots__item:hover .card__finish-dot { transform: scale(1.2); }
+.vt-dots__more { display: none; padding: 0 4px; font-size: 12px; line-height: 24px; color: #222321; }
+@media (max-width: 899px) {
+  .vt-dots__item { width: 20px; }
+  .vt-dots .card__finish-dot { flex-basis: 12px; width: 12px; height: 12px; }
+  .vt-dots__item--extra { display: none; }
+  .vt-dots__more { display: block; }
+}
+.card__finish-dot[class*="copper"] { display: block; background: linear-gradient(135deg, #dba588 0%, #b06f4d 50%, #c98b69 70%, #8d5336 100%); }
+/* Two-tone finishes */
+.card__finish-dot[class*="chrome-and-black"], .card__finish-dot[class*="black-and-chrome"] { background: linear-gradient(135deg, #d5d8da 50%, #1c1c1c 50%); }
+.card__finish-dot[class*="black-and-rose-gold"] { background: linear-gradient(135deg, #1c1c1c 50%, #c98f73 50%); }
+.card__finish-dot[class*="black-and-gold"], .card__finish-dot[class*="black-and-brushed-gold"] { background: linear-gradient(135deg, #1c1c1c 50%, #cdb873 50%); }
+.card__finish-dot[class*="black-white"], .card__finish-dot[class*="black-and-white"] { background: linear-gradient(135deg, #1c1c1c 50%, #f4f4f2 50%); }
+/* Desktop: the Add to cart button that shows on hover sits above the dots */
+.card__container .vt-dots ~ .card__quick-add-container--desktop { bottom: 40px; }

@@ -296,6 +296,7 @@
         </picture>
       </a>
 
+      {%- if card_product -%}{%- render 'vt-finish-dots', product: card_product -%}{%- endif -%}
       {%- comment -%} Products with options open their own page, so no quick add here {%- endcomment -%}
       {% if enable_quick_add_button and card_product.variants.size == 1 %}
         <div class="card__quick-add-container--desktop">
