@@ -346,7 +346,7 @@
           {% if default_title %}{{ default_title }}{% else %}{{ placeholder_title }}{% endif %}
         {% endif %}
       </p>
-      {%- if vt_finish != blank -%}<p class="card__finish">{{ vt_finish }}</p>{%- endif -%}
+      {%- if vt_finish != blank -%}<p class="card__finish"><span class="card__finish-dot vt-fam--{{ card_product.metafields.bath.colour_family.value | handleize }} vt-fin--{{ vt_finish | handleize }}" aria-hidden="true"></span><span class="card__finish-name">{{ vt_finish }}</span></p>{%- endif -%}
         
 {% if customer %}
   {% for tag in customer.tags %}

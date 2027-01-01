@@ -296,18 +296,50 @@ body li.gm-item[data-gmmi="1"] {
     font-size: 11px !important;
   }
 }
-/* Finish (colour) on its own line under the name */
+/* Finish (colour) on its own line under the name: metal swatch + finish name */
 .card__container > .card > .card__finish {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   flex: 0 0 auto;
-  height: 20px;
-  margin: 0 0 6px;
-  font-size: 13px;
-  line-height: 20px;
-  color: #6b6b6b;
+  height: 22px;
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 22px;
+  color: #222321;
+}
+.card__finish-name {
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.card__container > .card > .card__title.card__title--has-finish { margin-bottom: 0; }
+.card__finish-dot {
+  display: none;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.18);
+}
+.card__finish-dot[class*="chrome"] { display: block; background: linear-gradient(135deg, #f7f8f9 0%, #b4b9bd 38%, #eef0f1 55%, #83898e 100%); }
+.card__finish-dot[class*="nickel"] { display: block; background: linear-gradient(135deg, #e0dcd6 0%, #b3ada5 50%, #cfcac3 70%, #98928a 100%); }
+.card__finish-dot[class*="gold"] { display: block; background: linear-gradient(135deg, #efe3b4 0%, #cdb873 50%, #e2d39a 70%, #ab9650 100%); }
+.card__finish-dot[class*="bronze"] { display: block; background: linear-gradient(135deg, #c5a497 0%, #95705f 50%, #b18d7e 70%, #785547 100%); }
+.card__finish-dot[class*="brass"] { display: block; background: linear-gradient(135deg, #c2a668 0%, #8d7238 50%, #ab8f52 70%, #6d5626 100%); }
+.card__finish-dot[class*="black"] { display: block; background: linear-gradient(135deg, #4a4a4a 0%, #1c1c1c 55%, #0d0d0d 100%); }
+.card__finish-dot[class*="white"] { display: block; background: linear-gradient(135deg, #ffffff 0%, #f1f1ef 100%); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.28); }
+.card__finish-dot[class*="gun-metal"], .card__finish-dot[class*="gunmetal"] { display: block; background: linear-gradient(135deg, #8b8e91 0%, #55585b 50%, #74777a 70%, #3b3d40 100%); }
+.card__finish-dot[class*="graphite"] { display: block; background: linear-gradient(135deg, #6d6a68 0%, #3e3b3a 50%, #565251 70%, #292726 100%); }
+.card__finish-dot.vt-fin--rome-bronze { background: linear-gradient(135deg, #7b5a50 0%, #472e28 50%, #634439 70%, #301d19 100%); }
+.card__finish-dot.vt-fin--tumbled-antique-brass { background: linear-gradient(135deg, #a08c5f 0%, #6c5a34 50%, #89754a 70%, #4d3f22 100%); }
+.card__container > .card > .card__title.card__title--has-finish { margin-bottom: 4px; }
 /* Lists with a finish line: cards without one keep the same height, so prices still line up */
-#product-grid:has(.card__finish) .card__title--product:not(.card__title--has-finish) { margin-bottom: 26px; }
+#product-grid:has(.card__finish) .card__title--product:not(.card__title--has-finish) { margin-bottom: 34px; }
+/* A long finish name must never widen its column */
+.card__container > .card > .card__finish > .card__finish-name { flex: 1 1 0; width: 0; }
+@media (max-width: 899px) {
+  .card__container > .card > .card__finish { gap: 6px; font-size: 13px; }
+  .card__finish-dot { flex-basis: 14px; width: 14px; height: 14px; }
+}
