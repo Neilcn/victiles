@@ -66,6 +66,40 @@ class PriceSlider extends HTMLElement {
       priceSlider.noUiSlider.set([null, this.value]);
     });
 
+    // Prices typed by the customer: apply them once finished, not on every key.
+    const toNumber = (text) => Number(String(text).replace(/[^\d.]/g, ""));
+    const applyTyped = (changed) => {
+      let from = Math.min(toNumber(inputFrom.value) || 0, rangeMax);
+      let to = Math.min(toNumber(inputTo.value) || rangeMax, rangeMax);
+      if (from > to) {
+        if (changed === inputFrom) to = rangeMax;
+        else from = 0;
+      }
+      priceSlider.noUiSlider.set([`${currency} ${from}`, `${currency} ${to}`]);
+      inputFrom.value = `${currency} ${from}`;
+      inputTo.value = `${currency} ${to}`;
+      facetForm.dispatchEvent(new Event("input"));
+    };
+    this.addEventListener(
+      "change",
+      (event) => {
+        if (!event.isTrusted || !event.target.matches(".f-price__input")) return;
+        event.stopPropagation();
+        applyTyped(event.target);
+      },
+      true,
+    );
+    [inputFrom, inputTo].forEach((input) => {
+      input.inputMode = "decimal";
+      input.addEventListener("input", (event) => event.stopPropagation());
+      input.addEventListener("focus", () => input.select());
+      input.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter") return;
+        event.preventDefault();
+        input.blur();
+      });
+    });
+
     applyButton.addEventListener("click", () => {
       inputTo.dispatchEvent(new Event("change"));
       inputFrom.dispatchEvent(new Event("change"));
