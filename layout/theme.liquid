@@ -876,8 +876,7 @@ html body .gm-menu .gm-level-0.gm-hidden-mobile > .gm-submenu.vt-tile-menu-ready
       const btns=[];
       const direct=(label,url,klass)=>{const a=create('a','vt-tiles-direct'+(klass?' '+klass:''),label);a.href=url;return a;};
       side.append(direct('Shop All Tiles','/collections/tiles'));side.append(choices);
-      const extraLink=(label,url,image,klass)=>{const a=direct(label,url,klass);a.textContent='';const caption=create('span','vt-tiles-extra-label',label);const photo=create('img','vt-tiles-extra-photo');photo.src=image;photo.alt='';photo.width=28;photo.height=24;photo.loading='lazy';photo.decoding='async';a.append(caption,photo);return a;};
-      const extras=create('div','vt-tiles-extra');extras.append(extraLink('New Arrivals','/collections/new-arrivals','https://victiles.com.au/cdn/shop/collections/MAC0082_LIFESTYLE_dde9abe5-6adf-489c-af9b-fa1be6512fbc.jpg?v=1787806265&width=88'),extraLink('Clearance','/collections/clearance','https://victiles.com.au/cdn/shop/collections/clearance_tile.jpg?v=1782974544&width=88','vt-tiles-clearance'));side.append(extras);
+      const extras=create('div','vt-tiles-extra');extras.append(direct('New Arrivals','/collections/new-arrivals'),direct('Clearance','/collections/clearance','vt-tiles-clearance'));side.append(extras);
       let active='';
       function render(key){
         if(active===key)return;const section=cfg.categories.find(c=>c[0]===key);if(!section)return;active=key;
@@ -1010,12 +1009,8 @@ html body .gm-menu .gm-level-0.gm-hidden-desktop > .gm-submenu:not(.vt-tile-menu
 <style>
 .vt-tiles-visual .vt-tiles-side .vt-tiles-direct{font-weight:700;color:#242424}
 .vt-tiles-visual .vt-tiles-side .vt-tiles-direct:is(:hover,:focus-visible){color:#df0016}
-.vt-tiles-visual .vt-tiles-extra .vt-tiles-direct{display:flex;align-items:center;justify-content:space-between;gap:5px}
-.gm-hidden-mobile .vt-tiles-visual .vt-tiles-side .vt-tiles-extra .vt-tiles-direct{padding-block:6px!important}
-.vt-tiles-visual .vt-tiles-extra .vt-tiles-extra-label{min-width:0}
-.vt-tiles-visual .vt-tiles-extra .vt-tiles-extra-photo{display:block;width:28px;height:24px;flex:0 0 28px;object-fit:cover;border:0;border-radius:0}
-.gm-hidden-desktop .vt-tiles-visual .vt-tiles-side .vt-tiles-extra .vt-tiles-direct{justify-content:center;gap:4px}
-.gm-hidden-desktop .vt-tiles-visual .vt-tiles-extra .vt-tiles-extra-photo{width:20px;height:22px;flex-basis:20px}
+.vt-tiles-visual .vt-tiles-side .vt-tiles-extra .vt-tiles-direct{color:#c9451d}
+.vt-tiles-visual .vt-tiles-side .vt-tiles-extra .vt-tiles-direct:is(:hover,:focus-visible){color:#a93617;background:#fcf1ec}
 </style>
 
 <!-- VICTiles unified Flooring and Tools visual menus -->
