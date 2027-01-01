@@ -216,21 +216,11 @@
     "blocks": {
       "6097499278999377719": {
         "type": "shopify://apps/globo-mega-menu/blocks/app-embed/7a00835e-fe40-45a5-a615-2eb4ab697b58",
-        "disabled": false,
-        "settings": {}
-      },
-      "316487575649303945": {
-        "type": "shopify://apps/easify-options/blocks/app-embed-block/d2288b18-c1ba-42f5-b3b3-26c75c8820bf",
         "disabled": true,
         "settings": {}
       },
       "10993583111719876496": {
         "type": "shopify://apps/linkedoption-combined-listings/blocks/app-embed/564f3d71-fe5e-48d7-a0de-284b76666f1e",
-        "disabled": false,
-        "settings": {}
-      },
-      "9144908965052497053": {
-        "type": "shopify://apps/glo-related-products-upsell/blocks/app-embed/75cf2d86-3988-45e7-8f28-ada23c99704f",
         "disabled": false,
         "settings": {}
       },
@@ -242,65 +232,6 @@
           "init_timing": "immediate",
           "custom_script": "",
           "custom_style": ""
-        }
-      },
-      "12176167099607046601": {
-        "type": "shopify://apps/tableflow-spec-table/blocks/app-embed/6efadb7d-f066-40b3-8b21-e99b18759b1d",
-        "disabled": false,
-        "settings": {
-          "empty_row_text": "-",
-          "table_title_text_size": 18,
-          "table_label_text_size": 14,
-          "table_title_text_weight": 6,
-          "table_label_text_weight": 4,
-          "table_title_alignment": "left",
-          "table_label_alignment": "left",
-          "table_value_alignment": "left",
-          "table_border_sides": "row",
-          "table_border_width": 1,
-          "table_title_bottom_spacing": 5,
-          "first_table_top_spacing": 0,
-          "table_spacing": 30,
-          "table_label_width": 40,
-          "table_cell_padding_y": 5,
-          "table_cell_padding_x": 5,
-          "table_title_text_color": "#000000",
-          "table_label_text_color": "#000000",
-          "table_value_text_color": "#000000",
-          "table_border_color": "#000000",
-          "table_label_background": "linear-gradient(180deg, rgba(18, 18, 18, 0.09), rgba(18, 18, 18, 0.09) 100%)",
-          "table_value_background": "linear-gradient(180deg, rgba(18, 18, 18, 0), rgba(18, 18, 18, 0) 100%)",
-          "table_odd_row_background": "linear-gradient(180deg, rgba(18, 18, 18, 0), rgba(18, 18, 18, 0) 100%)",
-          "table_even_row_background": "linear-gradient(180deg, rgba(18, 18, 18, 0), rgba(18, 18, 18, 0) 100%)"
-        }
-      },
-      "9275575254135367948": {
-        "type": "shopify://apps/tableflow-spec-table/blocks/app-multi-column/6efadb7d-f066-40b3-8b21-e99b18759b1d",
-        "disabled": false,
-        "settings": {
-          "empty_row_text": "-",
-          "table_title_text_size": 18,
-          "table_label_text_size": 14,
-          "table_title_text_weight": 6,
-          "table_label_text_weight": 4,
-          "table_title_alignment": "left",
-          "table_label_alignment": "left",
-          "table_value_alignment": "left",
-          "table_border_sides": "row",
-          "table_border_width": 1,
-          "table_title_bottom_spacing": 5,
-          "first_table_top_spacing": 0,
-          "table_spacing": 30,
-          "table_cell_padding_y": 5,
-          "table_cell_padding_x": 5,
-          "table_title_text_color": "#000000",
-          "table_label_text_color": "#000000",
-          "table_value_text_color": "#000000",
-          "table_border_color": "#000000",
-          "table_label_background": "linear-gradient(180deg, rgba(18, 18, 18, 0.09), rgba(18, 18, 18, 0.09) 100%)",
-          "table_value_background": "linear-gradient(180deg, rgba(18, 18, 18, 0), rgba(18, 18, 18, 0) 100%)",
-          "table_odd_row_background": "linear-gradient(180deg, rgba(18, 18, 18, 0), rgba(18, 18, 18, 0) 100%)",
-          "table_even_row_background": "linear-gradient(180deg, rgba(18, 18, 18, 0), rgba(18, 18, 18, 0) 100%)"
         }
       },
       "15683396631634586217": {
@@ -347,11 +278,6 @@
           "crossOutPriceColor": "#E9330C",
           "appProxy": "/apps/wpdapp"
         }
-      },
-      "8127967367361207402": {
-        "type": "shopify://apps/option-calculator/blocks/global_product_option/8f01aabe-62b9-4cde-aee9-dfb98853943a",
-        "disabled": true,
-        "settings": {}
       }
     }
   },

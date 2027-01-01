@@ -1,0 +1,138 @@
+{%- comment -%}
+  VICTILES top menu bar (computer) and menu drawer list (phone and tablet).
+  Names, links and order: Shopify admin > Content > Menus > "Top menu bar".
+  The drop-down contents are added by the Tiles code in theme.liquid,
+  vt-bathware-menu, vt-menu-data and vt-phone-menu.
+  A link opens a drop-down when it goes to one of the four collections below.
+{%- endcomment -%}
+<style>
+.vt-top-menu,.vt-top-menu ul{list-style:none;margin:0;padding:0}
+.vt-top-menu{position:relative;background:#000;color:#313131;font:500 14px/1.4 "DM Sans",sans-serif;letter-spacing:normal;text-transform:none}
+.vt-top-menu *{box-sizing:border-box}
+.vt-top-menu>li{margin:0;padding:0}
+.vt-top-menu a{text-decoration:none}
+.vt-top-menu button{font-family:inherit;letter-spacing:normal;text-transform:none;border-radius:0;box-shadow:none}
+.vt-top-menu img{max-width:100%}
+.vt-top-menu>li>.gm-target{display:flex;align-items:center;height:50px;padding:0 20px;color:#fff;font-size:15px;line-height:20px;white-space:nowrap}
+.vt-top-menu>li.bold-menu>.gm-target{font-weight:700}
+.vt-top-menu>li.gm-active,.vt-top-menu>li:hover{background:#ca151d}
+.vt-top-menu .vt-top-arrow{display:block;flex:none;padding:0;border:0;background:none;color:#fff;cursor:pointer}
+.vt-top-menu .vt-top-arrow::after{content:"";display:block;width:7px;height:7px;margin:-4px auto 0;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.vt-top-menu .gm-submenu{display:none;overflow:hidden auto;overscroll-behavior:contain;background:#fff;border:1px solid #d1d1d1}
+.vt-top-menu>li.gm-active>.gm-submenu{display:block}
+.vt-top-menu>li>:focus-visible{outline:2px solid #fff!important;outline-offset:-4px!important}
+@media(min-width:1200px){
+.vt-top-menu{display:flex!important;justify-content:center;max-width:none!important;height:50px;padding:0 32px!important}
+.vt-top-menu>.gm-hidden-desktop{display:none}
+.vt-top-menu>li{display:flex;border-left:1px solid #0f0f0f}
+.vt-top-menu>li.gm-has-submenu>.gm-target{padding-right:5px}
+.vt-top-menu .vt-top-arrow{width:34px;height:50px;margin-right:0;padding-right:12px}
+.vt-top-menu .gm-submenu{position:absolute;top:100%;left:0;right:0;z-index:1000;width:79.38%;max-width:1389px;margin:0 auto}
+.vt-top-menu>li.gm-active>.gm-submenu{animation:vt-top-in .18s ease-out}
+}
+@media(max-width:1199.98px){
+.wt-drawer--nav .mega-menu,.wt-drawer--nav .wt-page-nav-mega,.wt-drawer--nav .wt-page-nav-mega__aside{background:#000!important;color:#fff!important}
+.wt-drawer--nav .wt-page-nav-mega{flex:none;padding:16px 0 0}
+.wt-drawer--nav .wt-page-nav-mega__aside{margin-top:0;padding:4px 20px 96px;font-size:15px}
+.vt-top-menu{display:block}
+.vt-top-menu>.gm-hidden-mobile{display:none}
+.vt-top-menu>li{display:block;border-top:1px solid #1d1d1d}
+.vt-top-menu>li>.gm-target{justify-content:space-between;cursor:pointer}
+.vt-top-menu .vt-top-arrow::after{width:9px;height:9px;margin:-5px 4px 0 0;border-width:0 1.75px 1.75px 0;transition:transform .18s}
+.vt-top-menu>li.gm-active .vt-top-arrow::after{margin-top:5px;transform:rotate(225deg)}
+.vt-top-menu .gm-submenu{width:100%;border-width:1px 0}
+}
+/* One layout for all four drop-downs on a computer */
+@media(min-width:1200px){
+html body .vt-top-menu .gm-submenu{border-color:#e3e3e3;box-shadow:0 14px 28px rgba(0,0,0,.08)}
+html body .vt-top-menu .gm-submenu .vt-tiles-visual{grid-template-columns:226px minmax(0,1fr);gap:28px;padding:26px 30px 30px;align-content:stretch;align-items:stretch}
+html body .vt-top-menu .gm-submenu .vt-tiles-side{padding-right:18px;border-right:1px solid #e3e3e3}
+html body .vt-top-menu .gm-submenu .vt-tiles-main{align-self:start}
+html body .vt-top-menu .gm-submenu .vt-tiles-choices{gap:1px}
+html body .vt-top-menu .gm-submenu .vt-tiles-side .vt-tiles-choice,html body .vt-top-menu .gm-submenu .vt-tiles-side .vt-tiles-direct{min-height:34px!important;margin:0;padding:7px 10px!important;border-left:2px solid transparent;font-size:14px!important;line-height:20px!important;transition:none}
+html body .vt-top-menu .gm-submenu .vt-tiles-side>.vt-tiles-direct{margin-bottom:4px}
+html body .vt-top-menu .gm-submenu .vt-tiles-side .vt-tiles-choice:hover,html body .vt-top-menu .gm-submenu .vt-tiles-side .vt-tiles-choice[aria-selected=true],html body .vt-top-menu .gm-submenu .vt-tiles-side>.vt-tiles-direct:hover{background:#fcebed!important;color:#d10015!important;border-left-color:#d10015!important}
+html body .vt-top-menu .gm-submenu .vt-tiles-main:not([data-vt-category=colour]):not([data-vt-category=size]) .vt-tiles-cards{gap:20px 14px}
+html body .vt-top-menu .gm-submenu .vt-tiles-main:not([data-vt-category=colour]):not([data-vt-category=size]) .vt-tiles-label{margin-top:8px;line-height:19px!important}
+html body .vt-top-menu .gm-submenu .vt-photo-product:not(.vt-photo-fill){padding:8px}
+html body .vt-top-menu .gm-submenu .vt-bath-more{margin:20px 0 0!important}
+}
+html body .vt-top-menu .vt-photo-product,html body .vt-top-menu .vt-ba-pic{background-color:#f0f0f0}
+html body .vt-top-menu .vt-ba-head,html body .vt-top-menu .vt-ba-all{transition:none}
+@media(hover:hover){html body .vt-top-menu .vt-ba-head:hover,html body .vt-top-menu .vt-ba-all:hover{background:#fcebed;color:#d10015!important}}
+@keyframes vt-top-in{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.vt-top-menu>li.gm-active>.gm-submenu{animation:none}}
+</style>
+<ul class="wt-page-nav-mega__list wt-page-nav-mega__list--center gm-menu vt-top-menu">
+{%- if customer -%}
+  <li class="gm-item gm-level-0 bold-menu"><a class="gm-target" href="/collections/trade-exclusive">Trade Exclusive</a></li>
+{%- endif -%}
+{%- for link in linklists['top-menu-bar'].links -%}
+  {%- assign h = link.url | split: '?' | first | split: '/' | last -%}
+  {%- assign key = '' -%}
+  {%- case h -%}
+    {%- when 'tiles' -%}{%- assign key = 'Tiles' -%}
+    {%- when 'bathwares' -%}{%- assign key = 'Bathwares' -%}
+    {%- when 'timber-flooring' -%}{%- assign key = 'Timber Flooring' -%}
+    {%- when 'tools-and-adhesives' -%}{%- assign key = 'Tools & Adhesives' -%}
+  {%- endcase -%}
+  {%- if key == '' -%}
+  <li class="gm-item gm-level-0{% if h == 'trade' %} bold-menu{% endif %}"><a class="gm-target" href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a></li>
+  {%- else -%}
+  <li class="gm-item gm-level-0 gm-has-submenu gm-hidden-mobile{% if key == 'Bathwares' %} bathware{% endif %}"><a class="gm-target" title="{{ key | escape }}" href="{{ link.url }}">{{ link.title | escape }}</a><button class="vt-top-arrow" type="button" aria-expanded="false" aria-label="{{ link.title | escape }} menu"></button></li>
+  <li class="gm-item gm-level-0 gm-has-submenu gm-hidden-desktop{% if key == 'Bathwares' %} bathware{% endif %}"><a class="gm-target" title="{{ key | escape }}" role="button" tabindex="0" aria-expanded="false">{{ link.title | escape }}<span class="vt-top-arrow" aria-hidden="true"></span></a></li>
+  {%- endif -%}
+{%- endfor -%}
+</ul>
+<script>
+(function(){
+  const menu=document.currentScript.previousElementSibling,wide=window.matchMedia('(min-width:1200px)');
+  const parents=Array.from(menu.querySelectorAll(':scope > .gm-has-submenu'));
+  let open=null,timer=0,touch=false,count=0;
+  /* Only the version for this screen is built; the other one is added if the window is resized */
+  function fill(){
+    parents.forEach(li=>{
+      if(li.classList.contains('gm-hidden-mobile')!==wide.matches||li.querySelector(':scope > .gm-submenu'))return;
+      const sub=document.createElement('div'),grid=document.createElement('ul');
+      sub.className='gm-submenu';sub.id='vt-top-sub-'+(++count);grid.className='gm-grid';grid.hidden=true;sub.append(grid);li.append(sub);
+      trigger(li).setAttribute('aria-controls',sub.id);
+    });
+  }
+  const trigger=li=>li.querySelector(':scope > [aria-expanded]');
+  function close(){
+    clearTimeout(timer);if(!open)return;
+    open.classList.remove('gm-active');trigger(open).setAttribute('aria-expanded','false');open=null;
+  }
+  function show(li){
+    clearTimeout(timer);if(open===li)return;close();open=li;
+    li.classList.add('gm-active');trigger(li).setAttribute('aria-expanded','true');
+    const sub=li.querySelector(':scope > .gm-submenu');
+    if(sub)sub.style.maxHeight=wide.matches?Math.max(200,window.innerHeight-li.getBoundingClientRect().bottom)+'px':'';
+  }
+  parents.forEach(li=>{
+    const phone=li.classList.contains('gm-hidden-desktop'),link=li.querySelector(':scope > a');
+    if(phone){
+      const toggle=()=>{if(open===li){close();return;}show(li);requestAnimationFrame(()=>{if(link.getBoundingClientRect().top<0)link.scrollIntoView({block:'start'});});};
+      link.addEventListener('click',e=>{e.preventDefault();toggle();});
+      link.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
+      return;
+    }
+    li.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse')return;clearTimeout(timer);if(open)show(li);else timer=setTimeout(()=>show(li),70);});
+    li.addEventListener('pointerleave',e=>{if(e.pointerType!=='mouse')return;clearTimeout(timer);timer=setTimeout(close,160);});
+    /* Touch screens: the first tap opens the menu, the second follows the link */
+    link.addEventListener('pointerdown',e=>{touch=e.pointerType==='touch';});
+    link.addEventListener('click',e=>{if(touch&&open!==li){e.preventDefault();show(li);}});
+    trigger(li).addEventListener('click',e=>{e.preventDefault();if(open===li&&e.detail===0)close();else show(li);});
+    li.addEventListener('focusout',e=>{if(open===li&&e.relatedTarget&&!li.contains(e.relatedTarget))close();});
+  });
+  menu.addEventListener('keydown',e=>{if(e.key==='Escape'&&open&&wide.matches){const t=trigger(open);close();t.focus();}});
+  document.addEventListener('pointerdown',e=>{if(open&&wide.matches&&!open.contains(e.target))close();},{passive:true});
+  /* Close when the bar scrolls out of view */
+  window.addEventListener('scroll',()=>{if(open&&wide.matches&&open.getBoundingClientRect().bottom<0)close();},{passive:true});
+  /* Menu pictures wait until the customer comes near the menu */
+  const warm=()=>menu.querySelectorAll('img[loading=lazy]').forEach(i=>{i.loading='eager';});
+  (document.querySelector('.page-header')||menu).addEventListener('pointerenter',warm,{once:true,passive:true});
+  wide.addEventListener('change',()=>{close();fill();});
+  fill();
+})();
+</script>
