@@ -21,6 +21,10 @@
   :is(.vt-bath-facts, .vanity-series-intro) + div:has(> hr) { display: none; }
   :is(.vt-bath-facts, .vanity-series-intro) + div + div:has(> hr) hr { margin: 9px 0 !important; }
   :is(.vt-bath-facts, .vanity-series-intro) ~ .wt-product__option__body:not(:has(li)) { display: none; }
+  /* Products with nothing under the SKU: no empty space before the options */
+  .vt-skuline + div:has(> hr) { display: none; }
+  .vt-skuline + div + div:has(> hr) hr { margin: 4px 0 !important; }
+  .vt-skuline ~ .wt-product__option__body:not(:has(li)) { display: none; }
   [data-vt-package] .wt-product__option__title .value { display: none; }
   .wt-product__option[data-vt-package] ul.f-button__list { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .wt-product__option[data-vt-package] .f-button__list .f-button__list__item { width: 100% !important; max-width: none; margin: 0 !important; }
