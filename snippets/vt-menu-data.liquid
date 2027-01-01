@@ -1,0 +1,80 @@
+{%- comment -%}
+  Content of the Timber Flooring and Tools & Adhesives drop-down menus.
+  Names, links and order come from Shopify admin > Content > Menus >
+  "Flooring dropdown" and "Tools dropdown".
+  Pictures are listed below by collection handle. A collection that is not
+  listed uses its own collection picture.
+{%- endcomment -%}
+<script>
+window.vtMenuData={
+{%- assign vt_sets = 'Timber Flooring|flooring-dropdown|/collections/timber-flooring,Tools & Adhesives|tools-dropdown|/collections/tools-and-adhesives' | split: ',' -%}
+{%- for set in vt_sets -%}
+  {%- assign s = set | split: '|' -%}
+  {%- assign vt_links = linklists[s[1]].links -%}
+  {{ s[0] | json }}:{% if vt_links.size > 0 %}{"all":{{ s[2] | json }},"sections":[
+  {%- for cat in vt_links -%}
+    {"name":{{ cat.title | json }},"href":{{ cat.url | json }},"cards":[
+    {%- for l in cat.links -%}
+      {%- assign h = l.url | split: '/collections/' | last | split: '?' | first -%}
+      {%- assign k = h -%}
+      {%- if l.title == 'Waterproof' -%}{%- assign k = 'waterproof' -%}{%- endif -%}
+      {%- if s[1] == 'tools-dropdown' and h == 'timber-carpet-trims' -%}{%- assign k = 'tools-timber-carpet-trims' -%}{%- endif -%}
+      {%- if s[1] == 'tools-dropdown' and h == 'flooring-cleaning-products' -%}{%- assign k = 'tools-cleaning' -%}{%- endif -%}
+      {%- case k -%}
+        {%- when 'laminate-flooring' -%}{%- assign f = 'Blackbutt-Oakleaf-min-1920x1920.jpg' -%}
+        {%- when 'hybrid-flooring' -%}{%- assign f = 'Duro-9mm-D5003-FertileOak-img.jpg' -%}
+        {%- when 'luxury-vinyl-flooring' -%}{%- assign f = '309-24_Valencia_Resiplank_Vinyl.jpg' -%}
+        {%- when 'strand-woven-bamboo-floor' -%}{%- assign f = 'Eco_Flooring_Natural_Bamboo.jpg' -%}
+        {%- when 'engineer-oak-flooring' -%}{%- assign f = 'OV220-New-Dawn-1920x1896.jpg' -%}
+        {%- when 'australian-timber' -%}{%- assign f = 'sunstarhg103hardwood_1.jpg' -%}
+        {%- when 'herringbone-flooring' -%}{%- assign f = 'Crosswood-T5-render-img.jpg' -%}
+        {%- when 'chevron-flooring' -%}{%- assign f = 'gm-chevron-flooring.jpg' -%}
+        {%- when 'waterproof' -%}{%- assign f = 'gm-photo-1768425232861-692518d7a8de.jpg' -%}
+        {%- when 'ab-grade-oak-flooring' -%}{%- assign f = 'gm-photo-1783125127015-bf513362480b.jpg' -%}
+        {%- when 'underlay' -%}{%- assign f = 'img2-EPE-FOAM-800x800-1.png' -%}
+        {%- when 'scotias' -%}{%- assign f = 'New-Scotia-Spotted-Gum.jpg' -%}
+        {%- when 'timber-carpet-trims' -%}{%- assign f = 'Oak-Multi-Angle.jpg' -%}
+        {%- when 'timber-floor-adhesives' -%}{%- assign f = 'Koala-Estrobond-75-container.png' -%}
+        {%- when 'flooring-cleaning-products' -%}{%- assign f = 'BONATIMBERCLEANERTWOHLFLITRE.jpg' -%}
+        {%- when 'tile-adhesives' -%}{%- assign f = 'rla-addflextra-tile-adhesive-20kg.jpg' -%}
+        {%- when 'grouts' -%}{%- assign f = 'MAXSILGROUTAlightGREY10K.jpg' -%}
+        {%- when 'silicone' -%}{%- assign f = 'A4.jpg' -%}
+        {%- when 'spacers' -%}{%- assign f = '20S50-ATRLEVELLING-Copy.jpg' -%}
+        {%- when 'primers' -%}{%- assign f = 'DM_20250608201420_001.jpg' -%}
+        {%- when 'waterproofing' -%}{%- assign f = 'DM_20250608201431_001.jpg' -%}
+        {%- when 'sealers' -%}{%- assign f = 'gm-sealer-white.jpg' -%}
+        {%- when 'tiling-tools' -%}{%- assign f = 'RDXT216-square-notched-maxi-grip-trowel-6-Copy-3.jpg' -%}
+        {%- when 'blades-drills' -%}{%- assign f = 'DCT65E.tag_.1.jpg' -%}
+        {%- when 'manual-tile-cutters' -%}{%- assign f = 'ART61000EVTILECUTTER.jpg' -%}
+        {%- when 'electric-tile-cutters' -%}{%- assign f = 'RDXA4006WATERSAW.jpg' -%}
+        {%- when 'tools-cleaning' -%}{%- assign f = 'BONATILESTONELAMINATESPRAYMOP.jpg' -%}
+        {%- when 'l-shape-trims' -%}{%- assign f = 'gm-trim-sprite_5508ef36-81a6-4423-b76f-bb91079f7c6d.jpg' -%}
+        {%- when 'round-edge-trims' -%}{%- assign f = 'gm-trim-sprite_5da9675e-7b41-4840-a474-ac9c2ce85972.jpg' -%}
+        {%- when 'square-edge-trims' -%}{%- assign f = 'gm-trim-sprite_6830195b-460d-4062-b8e4-60ecefaa0214.jpg' -%}
+        {%- when 'cove-trims' -%}{%- assign f = 'gm-trim-sprite_c2ae4bff-1bc0-4f5f-9341-5aa566e26b76.jpg' -%}
+        {%- when 'balcony-trims' -%}{%- assign f = 'gm-trim-sprite_434283e4-b27b-406e-a128-54188f66f501.jpg' -%}
+        {%- when 'diminishing-trims' -%}{%- assign f = 'gm-trim-sprite_239c6775-9605-457e-b573-2c585a9eaaa7.jpg' -%}
+        {%- when 'expansion-trims' -%}{%- assign f = 'gm-trim-sprite_25ee334e-b023-436f-84b9-90124d39b1a6.jpg' -%}
+        {%- when 'ramp-trims' -%}{%- assign f = 'gm-trim-sprite_b323a332-0615-4dea-9400-43f8a1f19eaf.jpg' -%}
+        {%- when 'retro-fit-trims' -%}{%- assign f = 'gm-trim-sprite_07520674-e1dc-4a43-bae2-26f7ae56db0a.jpg' -%}
+        {%- when 'stair-trims' -%}{%- assign f = 'gm-trim-sprite_632f3d4a-850d-480b-a24b-13bbb0ea5b3b.jpg' -%}
+        {%- when 'tools-timber-carpet-trims' -%}{%- assign f = 'gm-trim-sprite_2ce28b6c-0f3d-42b1-9ce0-ac1e5f58fcd0.jpg' -%}
+        {%- when 'tile-trims' -%}{%- assign f = 'gm-trim-sprite_96e57ee7-62dd-4c0d-af32-774a78e1cc6c.jpg' -%}
+        {%- else -%}{%- assign f = '' -%}
+      {%- endcase -%}
+      {%- if f != '' -%}{%- assign p = f | file_url | append: '&width=480' -%}{%- elsif collections[h].image -%}{%- assign p = collections[h].image | image_url: width: 480 -%}{%- else -%}{%- assign p = '' -%}{%- endif -%}
+      {"name":{{ l.title | json }},"href":{{ l.url | json }},"image":{{ p | json }}}{% unless forloop.last %},{% endunless %}
+    {%- endfor -%}
+    ]}{% unless forloop.last %},{% endunless %}
+  {%- endfor -%}
+  ]}{% else %}null{% endif %}{% unless forloop.last %},{% endunless %}
+{%- endfor -%}
+};
+</script>
+<style>
+@media(min-width:1200px){
+.gm-hidden-mobile .vt-photo-menu .vt-tiles-main[data-vt-many] .vt-tiles-cards{grid-template-columns:repeat(6,minmax(0,1fr))}
+.gm-hidden-mobile .vt-tiles-visual.vt-bathware-visual{grid-template-columns:232px minmax(0,1fr)}
+.gm-hidden-mobile .vt-tiles-visual.vt-bathware-visual .vt-tiles-side .vt-tiles-choice,.gm-hidden-mobile .vt-tiles-visual.vt-bathware-visual .vt-tiles-side .vt-tiles-direct{min-height:33px!important;padding-top:6px!important;padding-bottom:6px!important}
+}
+</style>

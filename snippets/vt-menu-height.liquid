@@ -1,18 +1,24 @@
 {%- comment -%}
-  Keeps each desktop drop-down menu at one height while the customer moves
-  between its tabs. The height is that of the tallest tab, measured once when the
-  menu is first pointed at, and again if the window width changes.
+  Keeps all desktop drop-down menus at one height, whichever menu or tab the
+  customer points at. The height is that of the tallest tab of all the menus,
+  measured once, and again if the window width changes.
   No pictures are loaded while measuring.
 {%- endcomment -%}
 <style>.vt-measuring .vt-tiles-image{background-image:none!important}</style>
 <script>
   (function () {
-    function fit(item) {
-      var sub = item.querySelector(':scope > .gm-submenu.vt-tile-menu-ready');
-      var box = sub && sub.querySelector(':scope > .vt-tiles-visual');
-      if (!box || box.vtFitWidth === window.innerWidth) return;
+    function items() {
+      return Array.prototype.slice.call(document.querySelectorAll('.gm-menu > li.gm-level-0.gm-hidden-mobile.gm-has-submenu'));
+    }
+    function boxOf(item) {
+      return item.querySelector(':scope > .gm-submenu.vt-tile-menu-ready > .vt-tiles-visual');
+    }
+    function measure(item) {
+      var box = boxOf(item);
+      if (!box || box.vtFitWidth === window.innerWidth) return false;
+      var sub = box.parentElement;
       var tabs = Array.prototype.slice.call(box.querySelectorAll('.vt-tiles-choice'));
-      if (tabs.length < 2) return;
+      if (!tabs.length) return false;
       box.vtFitWidth = window.innerWidth;
       var now = tabs.filter(function (t) { return t.getAttribute('aria-selected') === 'true'; })[0] || tabs[0];
       var proto = HTMLImageElement.prototype;
@@ -28,17 +34,27 @@
         tabs.forEach(function (t) { t.click(); tallest = Math.max(tallest, box.offsetHeight); });
       } finally {
         Object.defineProperty(proto, 'src', src);
-        if (tabs[tabs.length - 1] === now) tabs[0].click();
-        now.click();
+        if (tabs.length > 1) {
+          if (tabs[tabs.length - 1] === now) tabs[0].click();
+          now.click();
+        }
         box.classList.remove('vt-measuring');
         if (style === null) sub.removeAttribute('style');
         else sub.setAttribute('style', style);
       }
-      box.style.minHeight = 'max(var(--vt-tiles-cover-height, 0px), ' + tallest + 'px)';
+      box.vtTallest = tallest;
+      return true;
+    }
+    function level() {
+      var boxes = items().map(boxOf).filter(Boolean);
+      var top = boxes.reduce(function (m, b) { return Math.max(m, b.vtTallest || 0); }, 0);
+      if (top) boxes.forEach(function (b) { b.style.minHeight = 'max(var(--vt-tiles-cover-height, 0px), ' + top + 'px)'; });
+    }
+    function fitAll() {
+      if (items().filter(measure).length) level();
     }
     function check(e) {
-      var item = e.target.closest && e.target.closest('li.gm-level-0.gm-hidden-mobile');
-      if (item) fit(item);
+      if (e.target.closest && e.target.closest('li.gm-level-0.gm-hidden-mobile')) fitAll();
     }
     document.addEventListener('pointerover', check, { passive: true });
     document.addEventListener('focusin', check);
@@ -46,11 +62,11 @@
     function ahead() {
       if (!window.matchMedia('(min-width:1200px)').matches) return;
       var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 200); };
-      var items = Array.prototype.slice.call(document.querySelectorAll('.gm-menu > li.gm-level-0.gm-hidden-mobile.gm-has-submenu'));
+      var list = items();
       (function next() {
-        var item = items.shift();
-        if (!item) return;
-        idle(function () { if (!item.matches(':hover')) fit(item); next(); });
+        var item = list.shift();
+        if (!item) return level();
+        idle(function () { if (!item.matches(':hover')) measure(item); next(); });
       })();
     }
     window.addEventListener('load', function () { setTimeout(ahead, 1500); });
