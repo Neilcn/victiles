@@ -1,3 +1,19 @@
+{%- comment -%}
+  Tile categories choose their own series in the collection field "Popular collections row"
+  (custom.popular_series). Without it, the blocks of this section are shown as before.
+{%- endcomment -%}
+{%- liquid
+  assign vt_series = collection.metafields.custom.popular_series.value
+  assign vt_has_series = false
+  if vt_series != blank and vt_series.count > 0
+    assign vt_has_series = true
+    assign vt_heading = collection.title | append: '|' | replace: ' Tiles|', ' Tile' | remove: '|' | prepend: 'Popular ' | append: ' Collections'
+    if collection.title == 'Tiles'
+      assign vt_heading = 'Popular Tile Collections'
+    endif
+  endif
+-%}
+{%- if vt_has_series or section.blocks.size > 0 or section.settings.heading != blank -%}
 {{ 'swiper.css' | asset_url | stylesheet_tag }}
 
 {% assign background_rgb = section.settings.background_color | color_to_rgb %}
@@ -48,17 +64,34 @@
     }
   }
   {% endif %}
+  .vt-series-item .card__img { aspect-ratio: 1 / 1 !important; object-fit: cover; }
 </style>
 
 <div
   data-section-id="{{ section.id }}"
   class="section-content wt-slider--wrapper {% if settings.animations %} scroll-trigger animate--slide-in {% endif %} {% if settings.disabled_animations_on_mobile %} disabled-on-mobile {% endif %}"
 >
-  {% render 'headline', title: section.settings.heading %}
+  {%- if vt_has_series -%}{% render 'headline', title: vt_heading %}{%- else -%}{% render 'headline', title: section.settings.heading %}{%- endif -%}
 
   <slideshow-section class="wt-slider" data-skip-center-nav-method="true" data-slides-group>
     <div data-swiper class="wt-slider__container--collection-list collection-list">
       <ul data-swiper-container class="collection-list__container">
+        {%- if vt_has_series -%}
+          {%- for vt_c in vt_series -%}
+            <li data-swiper-slide class="collection-list__item collection-list__item--grid vt-series-item">
+              <div
+                {% if settings.animations %}
+                  data-cascade
+                  class="scroll-trigger animate--slide-in {% if settings.disabled_animations_on_mobile %} disabled-on-mobile {% endif %}"
+                  style="--animation-order: {{ forloop.index }};"
+                {% endif %}
+              >
+                {%- assign vt_img = vt_c.featured_image | default: vt_c.products.first.featured_image -%}
+                {%- render 'card', img: vt_img, focal: true, url: vt_c.url, title: vt_c.title, collection_list: true -%}
+              </div>
+            </li>
+          {%- endfor -%}
+        {%- else -%}
         {% for block in section.blocks %}
           <li
             data-swiper-slide
@@ -97,6 +130,7 @@
             </div>
           </li>
         {% endfor %}
+        {%- endif -%}
       </ul>
 
       {% if section.settings.enable_swipe %}
@@ -139,6 +173,8 @@
     </script>
   </slideshow-section>
 </div>
+
+{%- endif -%}
 
 {% schema %}
 {
