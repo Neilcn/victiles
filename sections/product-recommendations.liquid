@@ -37,6 +37,7 @@
   #vt-series-{{ section.id }} .vt-series-rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;padding:2px 0 14px;align-items:stretch}
   #vt-series-{{ section.id }} .vt-series-item{flex:0 0 calc((100% - {{ section.settings.number_of_column_desktop | minus: 1 | times: 16 }}px)/{{ section.settings.number_of_column_desktop }});min-width:0;scroll-snap-align:start}
   #vt-series-{{ section.id }} .vt-series-nav{display:flex;justify-content:flex-end;gap:8px;margin:0 0 8px}
+  #vt-series-{{ section.id }} .vt-series-nav,#vt-series-{{ section.id }} .vt-series-rail{margin-left:var(--vt-series-inset-left,0px);margin-right:var(--vt-series-inset-right,0px)}
   #vt-series-{{ section.id }} .vt-series-nav button{border:1px solid #dedbd5;background:#fff;color:inherit;padding:7px 14px;cursor:pointer;font-size:20px;line-height:1}
   #vt-series-{{ section.id }} .vt-series-nav button:disabled{opacity:.4;cursor:default}
   #vt-series-{{ section.id }} .vt-series-fallback{display:block;text-decoration:none;color:inherit;text-align:{{ section.settings.text_alignment }};font-weight:500;line-height:1.45}
@@ -71,6 +72,14 @@
   const expectedHandle = normalized(root.dataset.vtSeriesHandle || root.dataset.vtSeriesName);
   const getHandle = href => { try {const u=new URL(href,location.origin); return u.origin===location.origin && u.pathname.includes('/products/') ? u.pathname.split('/products/')[1].split('/')[0] : ''; } catch(e){return '';} };
   const collections = [...root.querySelectorAll('[data-vt-series-collections] span')].map(e=>({url:e.dataset.url,count:Number(e.dataset.count),handle:e.dataset.handle})).filter(x=>x.url&&x.count>1&&x.count<=5000&&!/avada|best[-_ ]?sell|top[-_ ]?sell|clearance|new-arrival|sample|sale(?:-|$)/i.test(x.handle)).sort((a,b)=>b.count-a.count);
+  function alignRail(){
+    const heading=root.querySelector('.headline'), parent=rail.parentElement;
+    if(!heading||!parent) return;
+    const h=heading.getBoundingClientRect(),p=parent.getBoundingClientRect(),hs=getComputedStyle(heading),ps=getComputedStyle(parent);
+    const left=Math.max(0,h.left+(parseFloat(hs.paddingLeft)||0)-p.left-(parseFloat(ps.paddingLeft)||0));
+    const right=Math.max(0,p.right-(parseFloat(ps.paddingRight)||0)-h.right+(parseFloat(hs.paddingRight)||0));
+    root.style.setProperty('--vt-series-inset-left',left+'px');root.style.setProperty('--vt-series-inset-right',right+'px');
+  }
   function syncNav(){const over = rail.scrollWidth > rail.clientWidth+4; nav.hidden = !over; root.querySelector('[data-vt-prev]').disabled = rail.scrollLeft < 2; root.querySelector('[data-vt-next]').disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth-3;}
   function appendCard(node,handle){if(!handle||seen.has(handle)||seen.size>limit)return;const wrap=document.createElement('div');wrap.className='vt-series-item';wrap.setAttribute('role','listitem');wrap.append(node);rail.append(wrap);seen.add(handle);}
   function htmlFor(url){return fetch(url,{credentials:'same-origin',headers:{'Accept':'text/html'}}).then(r=>{if(!r.ok)throw new Error('Collection unavailable');return r.text();}).then(s=>new DOMParser().parseFromString(s,'text/html'));}
@@ -104,7 +113,7 @@
     if(seen.size===1){try{await linkedFallback();}catch(e){}}
     loading.hidden=true;
     if(seen.size===1){root.hidden=true;return;}
-    syncNav();rail.addEventListener('scroll',syncNav,{passive:true});window.addEventListener('resize',syncNav,{passive:true});
+    alignRail();syncNav();rail.addEventListener('scroll',syncNav,{passive:true});window.addEventListener('resize',()=>{alignRail();syncNav();},{passive:true});
     root.querySelector('[data-vt-prev]').addEventListener('click',()=>rail.scrollBy({left:-rail.clientWidth,behavior:'smooth'}));root.querySelector('[data-vt-next]').addEventListener('click',()=>rail.scrollBy({left:rail.clientWidth,behavior:'smooth'}));
   }
   if('IntersectionObserver' in window){const io=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){io.disconnect();start();}},{rootMargin:'900px'});io.observe(root);}else start();
