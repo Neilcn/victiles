@@ -82,7 +82,7 @@
     {%- assign item = metaobjects.installation_guide[vt_handle] -%}
     {%- if item.pdf_file != blank -%}
       {%- assign vt_url = item.pdf_file | file_url -%}
-      {%- assign vt_title = product.vendor | append: ' Warranty' -%}
+      {%- assign vt_title = product.vendor | append: ' Warranty' | replace: 'TSI Warranty', 'Product Warranty' -%}
       {%- render 'vt-doc-card', url: vt_url, title: vt_title, note: 'Warranty periods, terms and how to claim.', style: 'bath-warranty' -%}
     {%- endif -%}
   {%- endif -%}
@@ -92,7 +92,7 @@
     {%- assign item = metaobjects.installation_guide[vt_handle] -%}
     {%- unless item.pdf_file == blank or vt_seen contains vt_key -%}
       {%- assign vt_url = item.pdf_file | file_url -%}
-      {%- assign vt_title = product.vendor | append: ' Care Guide' -%}
+      {%- assign vt_title = product.vendor | append: ' Care Guide' | replace: 'TSI Care Guide', 'Care Guide' -%}
       {%- render 'vt-doc-card', url: vt_url, title: vt_title, note: 'Cleaning and maintenance.', style: 'care' -%}
     {%- endunless -%}
   {%- endunless -%}

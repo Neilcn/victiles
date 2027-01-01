@@ -1,7 +1,17 @@
 {%- comment -%}
   The brand name shown to customers. Tiles and porcelain slabs show VICTILES.
+  TSI is a supplier, not a brand: its products show the brand in custom.brands (Aquaperla, Norico, Carysil),
+  or VICTILES when they have no brand.
   Bathware, flooring and everything else show the supplier's brand.
   The Vendor field in Shopify admin is not changed. Pass raw: true for JSON.
 {%- endcomment -%}
 {%- capture vt_tile -%}{%- render 'vt-is-tile', product: product -%}{%- endcapture -%}
-{%- if vt_tile contains 'yes' -%}VICTILES{%- elsif raw -%}{{ product.vendor }}{%- else -%}{{ product.vendor | escape }}{%- endif -%}
+{%- liquid
+  assign vt_name = product.vendor
+  if vt_tile contains 'yes'
+    assign vt_name = 'VICTILES'
+  elsif product.vendor == 'TSI'
+    assign vt_name = product.metafields.custom.brands.value.brand.value | default: 'VICTILES'
+  endif
+-%}
+{%- if raw -%}{{ vt_name }}{%- else -%}{{ vt_name | escape }}{%- endif -%}
