@@ -841,7 +841,7 @@ html body .gm-menu .gm-level-0.gm-hidden-mobile > .gm-submenu.vt-tile-menu-ready
 .vt-tiles-main[data-vt-category="colour"] .vt-tiles-cards,.vt-tiles-main[data-vt-category="size"] .vt-tiles-cards{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 10px}
 .vt-tiles-main[data-vt-category="colour"] .vt-tiles-card,.vt-tiles-main[data-vt-category="size"] .vt-tiles-card{display:flex;flex-direction:row;align-items:center;gap:9px;min-height:46px;padding:4px 0!important}
 .vt-tiles-main[data-vt-category="colour"] .vt-tiles-label,.vt-tiles-main[data-vt-category="size"] .vt-tiles-label{margin:0;font-size:12px;line-height:1.2;font-weight:500;overflow-wrap:normal}
-.vt-tiles-swatch{display:block;flex:0 0 34px;width:34px;height:34px;border:1px solid rgba(50,45,40,.17);border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.vt-tiles-swatch{display:block;flex:0 0 34px;width:34px;height:34px;border:1px solid rgba(50,45,40,.17);border-radius:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
 .vt-tiles-format-icon{width:40px;height:34px;flex:0 0 40px;display:flex;align-items:center;justify-content:center;color:#635d56}
 .vt-tiles-format-shape{display:block;width:var(--vt-format-w);height:var(--vt-format-h);max-width:100%;max-height:100%;border:1.5px solid #746f68;background:#f2efeb;border-radius:1px;box-sizing:border-box}
 .vt-tiles-format-shape.vt-tiles-format-mosaic{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:2px;border:0;background:none;width:27px;height:27px}.vt-tiles-format-mosaic span{border:1px solid #746f68;background:#f2efeb}
@@ -869,7 +869,7 @@ html body .gm-menu .gm-level-0.gm-hidden-mobile > .gm-submenu.vt-tile-menu-ready
       if(!previousGrid)return;
       const id='vt-tile-menu-'+(++instance), mobile=item.classList.contains('gm-hidden-desktop');
       const box=create('div','vt-tiles-visual');box.setAttribute('aria-label','Shop Tiles');
-      const side=create('div','vt-tiles-side');side.append(create('p','vt-tiles-side-title','Shop Tiles'));
+      const side=create('div','vt-tiles-side');
       const choices=create('div','vt-tiles-choices');choices.setAttribute('role','tablist');choices.setAttribute('aria-label','Shop tiles categories');if(!mobile)choices.setAttribute('aria-orientation','vertical');
       const main=create('div','vt-tiles-main');main.id=id;main.setAttribute('role','tabpanel');
       const title=create('h2','vt-tiles-title'),description=create('p','vt-tiles-description'),cards=create('div','vt-tiles-cards');main.append(title,description,cards);
