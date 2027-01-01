@@ -444,6 +444,7 @@
     <mega-menu-section class="mega-menu">
       <nav class="wt-page-nav-mega {% if section.settings.show_shadow %} wt-page-nav-mega--shadow{% endif %}">
         {%- if section.settings.menu != blank -%}
+          {% render 'vt-nav-instant' %}
           {% render 'mega-menu', menu: section.settings.menu, blocks: section.blocks %}
         {%- endif -%}
       </nav>

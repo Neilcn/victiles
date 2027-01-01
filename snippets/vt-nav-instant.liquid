@@ -1,0 +1,44 @@
+{%- comment -%}
+  Shows the top menu bar straight away, before the Globo menu app has loaded.
+  Names and links are read from the app's own menu, so they always match it.
+  The bar goes away by itself when the app's menu takes its place.
+{%- endcomment -%}
+<style>
+  .vt-nav-instant{display:none}
+  @media (min-width:1200px){
+    html.globo-menu-loading body:not(.mobile-nav) .vt-nav-instant{display:flex;justify-content:center;position:absolute;top:0;left:0;right:0;z-index:1;height:50px;padding:0 32px;background:#000;box-sizing:border-box}
+  }
+  .vt-nav-instant a{display:flex;align-items:center;box-sizing:border-box;height:50px;padding:0 20px;border-left:1px solid #0f0f0f;color:#fff;font:500 15px/20px "DM Sans",sans-serif;letter-spacing:normal;text-decoration:none;white-space:nowrap}
+  .vt-nav-instant .vt-b{font-weight:700}
+  .vt-nav-instant i{width:25px;margin:0 -8px 0 2px;text-align:center;font:400 14px/14px GloboMenuBaseIcon}
+  .vt-nav-instant i::after{content:"\f107"}
+</style>
+<div class="vt-nav-instant"></div>
+<script>
+  (function () {
+    try {
+      var tpl = document.querySelector('script[id^="globoMenu"][id$="HTML"]');
+      var box = document.currentScript.previousElementSibling;
+      if (tpl) {
+        var text = tpl.textContent, html = '', m;
+        var re = /<li[^>]*class="([^"]*\bgm-level-0\b[^"]*)"[^>]*>\s*<a[^>]*class="gm-target" title="([^"]*)"(?: href="([^"]*)")?/g;
+        while ((m = re.exec(text))) {
+          if (m[1].indexOf('gm-hidden-desktop') > -1) continue;
+          html += '<a href="' + (m[3] || '#') + '"' + (m[1].indexOf('bold-menu') > -1 ? ' class="vt-b"' : '') + '>' + m[2] + (m[1].indexOf('gm-has-submenu') > -1 ? '<i></i>' : '') + '</a>';
+        }
+        box.innerHTML = html;
+      }
+      /* Fetch the app's files early instead of one after the other */
+      var first = document.querySelector('script[src*="globo.menu.index"]');
+      if (first) {
+        ['vendor', 'common', 'main'].forEach(function (name) {
+          var l = document.createElement('link');
+          l.rel = 'preload';
+          l.as = 'script';
+          l.href = first.src.replace('globo.menu.index.js', 'globo.menu.' + name + '.min.js');
+          document.head.appendChild(l);
+        });
+      }
+    } catch (e) {}
+  })();
+</script>
