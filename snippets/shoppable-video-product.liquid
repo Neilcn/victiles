@@ -14,10 +14,10 @@
           srcset="
             {% if block.settings.featured_product.featured_image.width >= 300 %}{{ block.settings.featured_product.featured_image | image_url: width: 300 }} 300w, {% endif %}
             {% if block.settings.featured_product.featured_image.width >= 600 %}{{ block.settings.featured_product.featured_image | image_url: width: 600 }} 600w, {% endif %}
-            {% if block.settings.featured_product.featured_image.width >= 900 %}{{ block.settings.featured_product.featured_image | image_url: width: 900 }} 900w, {% endif %}
+            {% if block.settings.featured_product.featured_image.width >= 400 %}{{ block.settings.featured_product.featured_image | image_url: width: 400 }} 400w, {% endif %}
             {{ block.settings.featured_product.featured_image | image_url: width: 300 }} 300w
           "
-          sizes="(min-width: 900px) 300px, 100vw"
+          sizes="130px"
           src="{{ block.settings.featured_product.featured_image | image_url: width: 300 }}"
           alt="{{ block.settings.featured_product.featured_image.alt | escape }}"
           class="wt-dot__image"
