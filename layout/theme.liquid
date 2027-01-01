@@ -1005,6 +1005,49 @@ html body .gm-menu .gm-level-0.gm-hidden-mobile > .gm-submenu:not(.vt-tile-menu-
 html body .gm-menu .gm-level-0.gm-hidden-desktop > .gm-submenu:not(.vt-tile-menu-ready) .gm-target,html body .gm-menu .gm-level-0.gm-hidden-desktop > .gm-submenu:not(.vt-tile-menu-ready) .gm-target .gm-text{font-size:13px!important;line-height:1.35!important}
 </style>
 <!-- End VICTiles unified menu typography -->
+<!-- VICTiles unified Flooring and Tools visual menus -->
+<style>
+.vt-photo-menu .vt-tiles-image{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;display:block}
+.vt-photo-menu .vt-tiles-image.vt-photo-product{object-fit:contain;background:#f8f8f8;padding:5px}
+.vt-bathware-visual .vt-bathware-icon[src*="1764844758_0.svg"]{transform:scale(1.55);transform-origin:center}
+</style>
+<script>
+(function(){
+  const menus={'Timber Flooring':{all:'Shop All Flooring',descriptions:{'Shop by Floor Type':'Explore flooring types to suit your home and lifestyle.','Featured Products':'Discover popular flooring styles and finishes.','Flooring Accessories':'Find the essentials to complete your flooring project.'}},'Tools & Adhesives':{all:'Shop All Tools',descriptions:{'Tiling Materials':'Find essential materials for every tiling project.','Tools':'Choose the right tools for a professional finish.','Metal Trims':'Explore tile trims for clean, refined edges.'}}};
+  const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;};
+  const imageSrc=img=>img?(img.getAttribute('data-src')||img.getAttribute('src')||'').replace('{width}','480'):'';
+  function read(item){
+    const tabs=item.querySelector(':scope > .gm-submenu > .gm-grid .gm-tabs');if(!tabs)return null;
+    const links=tabs.querySelector(':scope > .gm-tab-links'),panels=tabs.querySelector(':scope > .gm-tab-contents');if(!links||!panels)return null;
+    const sections=Array.from(links.children).map(li=>{const a=li.querySelector(':scope > a');if(!a)return null;const p=Array.from(panels.children).find(x=>x.dataset.tabIndex===li.dataset.tabIndex);const panel=p?.querySelector(':scope > .gm-tab-panel')||li.querySelector(':scope > .gm-tab-panel');const cards=panel?Array.from(panel.querySelectorAll('a[href]')).map(x=>({name:x.title||x.querySelector('img')?.alt||x.textContent.trim(),href:x.getAttribute('href'),image:imageSrc(x.querySelector('img'))})).filter(x=>x.name&&x.href):[];return {name:a.title||a.textContent.trim(),href:a.getAttribute('href'),cards};}).filter(Boolean);
+    const all=item.querySelector(':scope > a')?.getAttribute('href');return sections.length&&sections.filter(s=>s.cards.length).length>=3&&sections.every(s=>s.cards.length||s.href)?{sections,all}:null;
+  }
+  let count=0;
+  function install(){
+    const roots=Array.from(document.querySelectorAll('li.gm-level-0'));
+    Object.keys(menus).forEach(name=>{
+      const source=roots.find(x=>x.classList.contains('gm-hidden-mobile')&&x.querySelector(':scope > a')?.title===name);if(!source)return;
+      const data=read(source);if(!data)return;const cfg=menus[name];
+      roots.filter(x=>x.querySelector(':scope > a')?.title===name).forEach(item=>{
+        const sub=item.querySelector(':scope > .gm-submenu'),old=sub?.querySelector(':scope > .gm-grid');if(!old||sub.querySelector(':scope > .vt-photo-menu'))return;
+        const mobile=item.classList.contains('gm-hidden-desktop'),id='vt-photo-menu-'+(++count);
+        const box=make('div','vt-tiles-visual vt-photo-menu'),side=make('div','vt-tiles-side'),choices=make('div','vt-tiles-choices'),main=make('div','vt-tiles-main'),title=make('h2','vt-tiles-title'),description=make('p','vt-tiles-description'),cards=make('div','vt-tiles-cards');
+        box.setAttribute('aria-label',name);choices.setAttribute('role','tablist');choices.setAttribute('aria-label',name+' categories');if(!mobile)choices.setAttribute('aria-orientation','vertical');main.id=id;main.setAttribute('role','tabpanel');main.append(title,description,cards);
+        const direct=(label,href)=>{const a=make('a','vt-tiles-direct',label);a.setAttribute('href',href);return a;};if(data.all)side.append(direct(cfg.all,data.all));side.append(choices);
+        const sections=data.sections.filter(s=>s.cards.length),buttons=[];let selected=-1;
+        function render(i){const cat=sections[i];if(!cat||i===selected)return;selected=i;buttons.forEach((b,j)=>{b.setAttribute('aria-selected',String(i===j));b.tabIndex=i===j?0:-1;});main.setAttribute('aria-labelledby',buttons[i].id);title.textContent=cat.name;description.textContent=cfg.descriptions[cat.name]||'';cards.replaceChildren();cat.cards.forEach(c=>{const a=make('a','vt-tiles-card');a.setAttribute('href',c.href);if(c.image){const product=name==='Tools & Adhesives'||cat.name==='Flooring Accessories',pic=make('img','vt-tiles-image'+(product?' vt-photo-product':''));pic.src=c.image;pic.alt='';pic.decoding='async';a.append(pic);}a.append(make('span','vt-tiles-label',c.name));cards.append(a);});}
+        sections.forEach((cat,i)=>{const b=make('button','vt-tiles-choice',cat.name);b.type='button';b.id=id+'-'+i;b.setAttribute('role','tab');b.setAttribute('aria-controls',id);b.setAttribute('aria-selected','false');b.tabIndex=-1;b.addEventListener('click',e=>{e.stopPropagation();render(i);});if(!mobile)b.addEventListener('pointerenter',()=>render(i));b.addEventListener('keydown',e=>{const d=e.key==='ArrowDown'||e.key==='ArrowRight'?1:e.key==='ArrowUp'||e.key==='ArrowLeft'?-1:0;if(d||e.key==='Home'||e.key==='End'){e.preventDefault();e.stopPropagation();const j=e.key==='Home'?0:e.key==='End'?buttons.length-1:(i+d+buttons.length)%buttons.length;render(j);buttons[j].focus();}});buttons.push(b);choices.append(b);});
+        data.sections.filter(s=>!s.cards.length&&s.href&&s.href!==data.all).forEach(s=>side.append(direct(s.name,s.href)));
+        box.append(side,main);sub.append(box);render(0);old.style.setProperty('display','none','important');old.setAttribute('aria-hidden','true');sub.classList.add('vt-tile-menu-ready');
+        const row=document.getElementById('template--20428132614281__multicolumn_y7NWPM');if(!mobile&&row){sub.classList.add('vt-tiles-home-cover');const fit=()=>{const top=item.getBoundingClientRect().bottom,bottom=row.getBoundingClientRect().bottom;sub.style.setProperty('--vt-tiles-cover-height',(top>0&&bottom>top?Math.max(400,Math.min(window.innerHeight-top,bottom-top+20)):400)+'px');};fit();item.addEventListener('pointerenter',fit);item.addEventListener('focusin',fit);window.addEventListener('resize',fit,{passive:true});window.addEventListener('load',fit,{once:true});}
+      });
+    });
+  }
+  let queued=false;const run=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;install();});};install();const observer=new MutationObserver(rs=>{if(rs.some(r=>Array.from(r.addedNodes).some(n=>n.nodeType===1&&(n.matches?.('.gm-menu,.gm-level-0,.gm-submenu')||n.querySelector?.('.gm-menu,.gm-level-0,.gm-submenu')))))run();});observer.observe(document.body,{childList:true,subtree:true});window.addEventListener('resize',run,{passive:true});document.addEventListener('shopify:section:load',run);
+})();
+</script>
+<!-- End VICTiles unified Flooring and Tools visual menus -->
+
 
 
   </body>
