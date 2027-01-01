@@ -169,7 +169,7 @@
       if(cat.i)head.append(icon(cat.i));
       head.append(make('span','',cat.n));
       if(cat.u&&cat.u!=='#')list.append(anchor('vt-ba-more','Shop All '+cat.n,cat.u));
-      const fill=()=>{if(list.dataset.ready)return;list.dataset.ready='1';cat.items.forEach(x=>{const a=anchor('vt-ba-card','',x.u),frame=make('span','vt-ba-pic'+(x.c?' vt-ba-full':''));if(x.p){const m=make('img');m.src=x.p;m.alt='';m.decoding='async';frame.append(m);}a.append(frame,make('span','vt-ba-label',x.n));list.append(a);});};
+      const fill=()=>{if(list.dataset.ready)return;list.dataset.ready='1';const filters=window.vtBathPhone&&window.vtBathPhone(cat.u,list.id);if(filters)list.append(filters);cat.items.forEach(x=>{const a=anchor('vt-ba-card','',x.u),frame=make('span','vt-ba-pic'+(x.c?' vt-ba-full':''));if(x.p){const m=make('img');m.src=x.p;m.alt='';m.decoding='async';frame.append(m);}a.append(frame,make('span','vt-ba-label',x.n));list.append(a);});};
       head.addEventListener('click',e=>{
         e.stopPropagation();const open=list.hidden;
         rows.forEach(r=>{r.head.setAttribute('aria-expanded','false');r.list.hidden=true;});

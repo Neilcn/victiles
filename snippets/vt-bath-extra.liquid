@@ -1,5 +1,5 @@
 {%- comment -%}
-  Bathwares menu on a computer: the "By Colour" and "By Brand" rows under the pictures.
+  Bathwares menu on a computer: the "By Colour" and "By Brand" rows under the pictures. On a phone they are two small drop-downs above the pictures.
   Every colour and brand opens the collection with that filter already ticked.
   colours: colour code -> name, filter values (similar colours are joined), swatch.
   rows: category -> colour groups [label, collection, colour codes] and brand names.
@@ -70,6 +70,21 @@
     out.append(line('By Colour',sw),line('By Brand',br));
     return [out];
   };
+  /* Phone and tablet: two small drop-downs above the pictures, one open at a time */
+  window.vtBathPhone=function(url,id){
+    const spare=el('i'),out=window.vtBathExtra(url,spare)[0];
+    if(!out||!out.classList.contains('vt-bx-rows'))return null;
+    spare.remove();
+    const box=el('div','vt-bxp'),bar=el('div','vt-bxp-bar'),parts=[];box.append(bar);
+    [['By Colour','.vt-bx-colours'],['By Brand','.vt-bx-brands']].forEach((d,i)=>{
+      const body=out.querySelector(d[1]);if(!body||!body.firstChild)return;
+      const btn=el('button','vt-bxp-btn',d[0]),panel=el('div','vt-bxp-panel');
+      btn.type='button';panel.id=id+'-filter-'+i;panel.hidden=true;btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls',panel.id);panel.append(body);
+      btn.addEventListener('click',e=>{e.stopPropagation();const open=panel.hidden;parts.forEach(p=>{p.panel.hidden=true;p.btn.setAttribute('aria-expanded','false');});if(open){panel.hidden=false;btn.setAttribute('aria-expanded','true');}});
+      parts.push({btn,panel});bar.append(btn);box.append(panel);
+    });
+    return box;
+  };
 })();
 </script>
 <style>
@@ -102,4 +117,24 @@ html body .vt-top-menu a.vt-bx-brand{min-width:44px;padding:0 7px;font-size:11.5
 html body .vt-top-menu a.vt-bx-brand.has-logo{padding:0 5px}
 html body .vt-top-menu .gm-submenu .vt-bx-brands .vt-bath-more{font-size:12.5px}
 }
+/* Phone and tablet */
+.vt-bath-acc .vt-ba-list .vt-bxp{grid-column:1/-1;min-width:0;margin-top:-8px}
+.vt-bxp-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.vt-bath-acc .vt-bxp-btn{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:42px;margin:0;padding:0 14px;border:1px solid #d6d6d6;border-radius:0;background:#fff;color:#1d1d1d;font-size:14px;font-weight:600;line-height:1.2;text-align:left;cursor:pointer}
+.vt-bxp-btn::after{content:"";flex:0 0 7px;width:7px;height:7px;margin-top:-4px;border:solid #555;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.vt-bath-acc .vt-bxp-btn[aria-expanded=true]{border-color:#d10015;background:#fcebed;color:#d10015}
+.vt-bxp-btn[aria-expanded=true]::after{margin-top:4px;border-color:#d10015;transform:rotate(225deg)}
+.vt-bxp-panel{margin-top:10px;padding:14px 10px;border:1px solid #e8e8e8;background:#fff}
+.vt-bxp-panel[hidden]{display:none}
+.vt-bxp .vt-bx-colours{display:grid;gap:14px}
+.vt-bxp .vt-bx-group{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 2px}
+.vt-bath-acc .vt-bxp .vt-bx-group+.vt-bx-group{margin:0;padding:12px 0 0;border:0;border-top:1px solid #ededed}
+.vt-bxp .vt-bx-group-name{grid-column:1/-1;max-width:none;margin:0 0 -4px 4px;font-size:12px;font-weight:700;color:#555}
+.vt-bath-acc .vt-ba-list .vt-bxp a.vt-bx-colour{flex-direction:column;align-items:center!important;gap:6px;min-height:50px;color:#333!important;font-size:11px;font-weight:500;line-height:1.2;text-align:center}
+.vt-bxp .vt-bx-dot{flex:0 0 30px;width:30px;height:30px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.vt-bxp .vt-bx-dot.is-light{box-shadow:inset 0 0 0 1px #bbb}
+.vt-bxp .vt-bx-brands{--bx:1.12;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vt-bath-acc .vt-ba-list .vt-bxp a.vt-bx-brand{align-items:center!important;justify-content:center;min-height:44px;border:1px solid #dedede;color:#222!important;font-size:13px;font-weight:600;text-align:center}
+.vt-bxp a.vt-bx-brand img{display:block;max-width:84%;object-fit:contain;filter:brightness(0);opacity:.85}
+@media(min-width:600px){.vt-bxp .vt-bx-group{grid-template-columns:repeat(10,minmax(0,1fr))}.vt-bxp .vt-bx-brands{grid-template-columns:repeat(6,minmax(0,1fr))}}
 </style>
