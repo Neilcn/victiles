@@ -137,9 +137,9 @@
 {%- if vt_count > 0 or vt_range_url != blank -%}
 <style>
   #vt-series-{{ section.id }}[hidden],#vt-series-{{ section.id }} [hidden]{display:none!important}
-  #vt-series-{{ section.id }} .vt-series-rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;padding:2px 0 14px;align-items:stretch}
+  #vt-series-{{ section.id }} .vt-series-rail{display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;padding:2px 0 14px;align-items:stretch}
   #vt-series-{{ section.id }} .vt-series-rail:empty{min-height:380px}
-  #vt-series-{{ section.id }} .vt-series-item{flex:0 0 calc((100% - {{ section.settings.number_of_column_desktop | minus: 1 | times: 16 }}px)/{{ section.settings.number_of_column_desktop }});min-width:0;scroll-snap-align:start}
+  #vt-series-{{ section.id }} .vt-series-item{flex:0 0 calc((100% - {{ section.settings.number_of_column_desktop | minus: 1 | times: 24 }}px)/{{ section.settings.number_of_column_desktop }});min-width:0;scroll-snap-align:start}
   #vt-series-{{ section.id }} .vt-series-nav{display:flex;justify-content:flex-end;gap:8px;margin:0 0 8px}
   #vt-series-{{ section.id }} .vt-series-nav,#vt-series-{{ section.id }} .vt-series-rail{margin-left:var(--vt-series-inset-left,0px);margin-right:var(--vt-series-inset-right,0px)}
   #vt-series-{{ section.id }} .vt-series-nav button{border:1px solid #dedbd5;background:#fff;color:inherit;padding:7px 14px;cursor:pointer;font-size:20px;line-height:1}
@@ -178,20 +178,21 @@
   function layout(){ alignRail(); syncNav(); }
   async function loadRange(){
     const limit = Number(root.dataset.vtLimit) || 10, used = new Set([root.dataset.vtCurrent]), models = new Set([root.dataset.vtModel]);
-    const add = scope => {
-      for (const item of [...scope.querySelectorAll('.vt-series-item')]) {
+    const add = (scope, repeatModel) => {
+      for (const item of scope ? [...scope.querySelectorAll('.vt-series-item')] : []) {
         if (rail.children.length >= limit) return;
-        if (used.has(item.dataset.handle) || models.has(item.dataset.model)) continue;
+        if (used.has(item.dataset.handle) || (!repeatModel && models.has(item.dataset.model))) continue;
         used.add(item.dataset.handle); models.add(item.dataset.model);
         rail.append(document.importNode(item, true));
       }
     };
+    let range = null;
     try {
       const r = await fetch(root.dataset.vtRange, {credentials:'same-origin'});
-      if (r.ok) add(new DOMParser().parseFromString(await r.text(), 'text/html'));
+      if (r.ok) range = new DOMParser().parseFromString(await r.text(), 'text/html');
     } catch (e) { /* the products below fill the row */ }
-    const more = root.querySelector('template[data-vt-more]');
-    if (more) add(more.content);
+    const more = root.querySelector('template[data-vt-more]')?.content;
+    add(range, false); add(more, false); add(range, true); add(more, true);
     if (!rail.children.length) { root.hidden = true; return; }
     layout();
   }

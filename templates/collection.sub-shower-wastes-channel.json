@@ -127,7 +127,7 @@
         "products_per_page": 24,
         "columns_mobile": "2",
         "columns_desktop": "4",
-        "spacing_desktop": "16",
+        "spacing_desktop": "24",
         "full-width-enabled": false,
         "spacing_mobile": "16",
         "image_ratio": "adapt",

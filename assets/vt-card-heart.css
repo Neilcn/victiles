@@ -1,0 +1,7 @@
+/* Wishlist heart on product cards. vt-card-heart.js decides which of the two applies. */
+.card__container .Vtl-WishlistIcon__Wrapper svg { transition: fill .15s ease; }
+.card__container[data-vt-heart="on-dark"] .Vtl-WishlistIcon__Wrapper svg { fill: #fff !important; }
+.card__container[data-vt-heart="on-light"] .Vtl-WishlistIcon__Wrapper svg { fill: #1f1f1d !important; }
+.card__container[data-vt-heart="on-light"] .Vtl-WishlistIcon__Wrapper svg path { filter: none; }
+/* Phones: more space between the rows of a product list. On a computer the grid setting is used (24px) */
+@media (max-width: 899px) { #product-grid.collection__grid { row-gap: 20px; } }
