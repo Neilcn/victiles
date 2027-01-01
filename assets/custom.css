@@ -296,3 +296,18 @@ body li.gm-item[data-gmmi="1"] {
     font-size: 11px !important;
   }
 }
+/* Finish (colour) on its own line under the name */
+.card__container > .card > .card__finish {
+  flex: 0 0 auto;
+  height: 20px;
+  margin: 0 0 6px;
+  font-size: 13px;
+  line-height: 20px;
+  color: #6b6b6b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card__container > .card > .card__title.card__title--has-finish { margin-bottom: 0; }
+/* Lists with a finish line: cards without one keep the same height, so prices still line up */
+#product-grid:has(.card__finish) .card__title--product:not(.card__title--has-finish) { margin-bottom: 26px; }

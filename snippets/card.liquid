@@ -318,13 +318,35 @@
         <p class="card__subtitle">{{ subtitle }}</p>
       {% endif %}
 
-      <p class="card__title{% if card_product %} card__title--product{% endif %}"{% if card_product and title %} title="{{ title | strip_html | strip | escape }}"{% endif %}>
+      {%- liquid
+        comment
+          Bathware: show the finish on its own line, so a shortened name never hides the colour
+        endcomment
+        assign vt_name = title
+        assign vt_finish = ''
+        if card_product and title
+          assign vt_f = card_product.metafields.bath.finish.value | default: '' | strip
+          if vt_f != blank
+            assign vt_t_down = title | strip | downcase
+            assign vt_f_down = vt_f | downcase
+            assign vt_cut = vt_t_down | remove_last: vt_f_down | strip
+            assign vt_rebuilt = vt_cut | append: ' ' | append: vt_f_down
+            if vt_rebuilt == vt_t_down and vt_cut != blank
+              assign vt_finish = vt_f
+              assign vt_len = vt_cut | size
+              assign vt_name = title | strip | slice: 0, vt_len
+            endif
+          endif
+        endif
+      -%}
+      <p class="card__title{% if card_product %} card__title--product{% endif %}{% if vt_finish != blank %} card__title--has-finish{% endif %}"{% if card_product and title %} title="{{ title | strip_html | strip | escape }}"{% endif %}>
         {% if title %}
-          {{ title }}
+          {{ vt_name }}
         {% else %}
           {% if default_title %}{{ default_title }}{% else %}{{ placeholder_title }}{% endif %}
         {% endif %}
       </p>
+      {%- if vt_finish != blank -%}<p class="card__finish">{{ vt_finish }}</p>{%- endif -%}
         
 {% if customer %}
   {% for tag in customer.tags %}
