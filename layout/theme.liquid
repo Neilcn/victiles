@@ -912,6 +912,67 @@ html body .gm-menu .gm-level-0.gm-hidden-mobile > .gm-submenu.vt-tile-menu-ready
 })();
 </script>
 <!-- End VICTiles visual Tiles menu -->
+<!-- VICTiles visual Bathwares menu -->
+<style>
+.vt-bathware-visual .vt-tiles-choice{display:flex;align-items:center;gap:7px}
+.vt-bathware-visual .vt-bathware-icon{display:block;flex:0 0 19px;width:19px;height:19px;object-fit:contain}
+.vt-bathware-visual .vt-bathware-name{min-width:0;overflow-wrap:normal}
+.vt-bathware-visual .vt-bathware-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 20px;align-items:start}
+.vt-bathware-visual .vt-bathware-group{display:flex;flex-direction:column;gap:7px;min-width:0;line-height:1.35}
+.vt-bathware-visual .vt-bathware-link{display:block;color:#252525;font-size:12px;font-weight:400;text-decoration:none!important;line-height:1.4;margin:0!important;padding:0!important;background:none!important;white-space:normal;overflow-wrap:anywhere}
+.vt-bathware-visual .vt-bathware-link.vt-bathware-heading{font-size:13px;font-weight:700;color:#171717;margin-bottom:3px!important}
+.vt-bathware-visual a.vt-bathware-link:hover{color:#d10015!important;text-decoration:underline!important}
+.vt-bathware-visual .vt-bathware-all{display:inline-block;color:#d10015;font-size:11px;font-weight:500;text-decoration:none!important;margin:0 0 13px;padding:0;line-height:1.3}
+.vt-bathware-visual .vt-bathware-all[hidden]{display:none!important}
+.vt-bathware-visual .vt-bathware-promo img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;margin-bottom:6px}
+.vt-bathware-visual .vt-bathware-promo{max-width:220px}
+.gm-hidden-mobile .vt-bathware-visual .vt-tiles-side .vt-tiles-choice{display:flex;gap:6px;padding:5px 5px!important;min-height:29px;line-height:1.2}
+.gm-hidden-mobile .vt-bathware-visual .vt-tiles-side .vt-tiles-direct{padding:5px 5px!important;min-height:29px;line-height:1.3}
+.gm-hidden-mobile .vt-bathware-visual .vt-bathware-icon{width:18px;height:18px;flex-basis:18px}
+.gm-hidden-desktop .vt-bathware-visual .vt-tiles-side .vt-tiles-choice,.gm-hidden-desktop .vt-bathware-visual .vt-tiles-side .vt-tiles-direct{flex-direction:column;gap:3px;height:58px;min-height:58px;font-size:11px;line-height:1.1}
+.gm-hidden-desktop .vt-bathware-visual .vt-bathware-icon{width:20px;height:20px;flex:0 0 20px}
+.gm-hidden-desktop .vt-bathware-visual .vt-bathware-groups{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
+.gm-hidden-desktop .vt-bathware-visual .vt-bathware-link{font-size:12px}
+.gm-hidden-desktop .vt-bathware-visual .vt-bathware-link.vt-bathware-heading{font-size:12px;font-weight:700}
+</style>
+<script>
+(function(){
+  const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;};
+  const sourceImg=(img)=>{if(!img)return '';return (img.getAttribute('data-src')||img.getAttribute('src')||'').replace('{width}','440');};
+  const link=(item,cls)=>{const a=make(item.href?'a':'span',cls,item.name);if(item.href)a.setAttribute('href',item.href);return a;};
+  function read(){
+    const item=document.querySelector('li.gm-level-0.gm-hidden-mobile.bathware');if(!item)return null;
+    const tabs=item.querySelector(':scope > .gm-submenu > .gm-grid .gm-tabs');if(!tabs)return null;
+    const links=tabs.querySelector(':scope > .gm-tab-links'),panels=tabs.querySelector(':scope > .gm-tab-contents');if(!links||!panels)return null;
+    const cats=Array.from(links.children).map(li=>{
+      const a=li.querySelector(':scope > a'),p=Array.from(panels.children).find(x=>x.dataset.tabIndex===li.dataset.tabIndex);if(!a||!p)return null;
+      const panel=p.querySelector(':scope > .gm-tab-panel');if(!panel)return null;
+      const groups=Array.from(panel.children).map(g=>Array.from(g.querySelectorAll('a')).map(l=>({name:l.title||l.textContent.trim(),href:l.getAttribute('href')||'',heading:l.parentElement.classList.contains('gm-heading'),image:sourceImg(l.querySelector('img'))})).filter(x=>x.name));
+      return {name:a.title||a.textContent.trim(),href:a.getAttribute('href')||'',icon:sourceImg(a.querySelector('img')),groups:groups.filter(g=>g.length)};
+    }).filter(Boolean);
+    return cats.length>=11&&cats.every(c=>c.groups.length)?{cats,all:item.querySelector(':scope > a')?.getAttribute('href')}:null;
+  }
+  let count=0;
+  function install(){
+    const data=read();if(!data)return;
+    document.querySelectorAll('li.gm-level-0.bathware').forEach(item=>{
+      const sub=item.querySelector(':scope > .gm-submenu'),old=sub&&sub.querySelector(':scope > .gm-grid');if(!old||sub.querySelector(':scope > .vt-bathware-visual'))return;
+      const mobile=item.classList.contains('gm-hidden-desktop'),id='vt-bathware-menu-'+(++count);
+      const box=make('div','vt-tiles-visual vt-bathware-visual'),side=make('div','vt-tiles-side'),choices=make('div','vt-tiles-choices'),main=make('div','vt-tiles-main'),title=make('h2','vt-tiles-title'),all=make('a','vt-bathware-all'),groups=make('div','vt-bathware-groups');
+      box.setAttribute('aria-label','Shop Bathware');choices.setAttribute('role','tablist');choices.setAttribute('aria-label','Bathware categories');if(!mobile)choices.setAttribute('aria-orientation','vertical');main.id=id;main.setAttribute('role','tabpanel');main.append(title,all,groups);
+      const buttons=[];let selected=-1;
+      function render(i){if(selected===i)return;const cat=data.cats[i];if(!cat)return;selected=i;buttons.forEach((b,j)=>{b.setAttribute('aria-selected',String(i===j));b.tabIndex=i===j?0:-1;});main.setAttribute('aria-labelledby',buttons[i].id);title.textContent=cat.name;all.hidden=!cat.href;all.textContent=cat.href?'Shop all '+cat.name+' \u203a':'';if(cat.href)all.setAttribute('href',cat.href);else all.removeAttribute('href');groups.replaceChildren();cat.groups.forEach(group=>{const section=make('div','vt-bathware-group');group.forEach(l=>{const a=link(l,'vt-bathware-link'+(l.heading?' vt-bathware-heading':'')+(l.image?' vt-bathware-promo':''));if(l.image){const img=make('img');img.src=l.image;img.alt='';img.loading='lazy';a.prepend(img);}section.append(a);});groups.append(section);});}
+      if(data.all){const a=make('a','vt-tiles-direct','Shop All Bathware');a.href=data.all;side.append(a);}
+      data.cats.forEach((cat,i)=>{const b=make('button','vt-tiles-choice');b.type='button';b.id=id+'-'+i;b.setAttribute('role','tab');b.setAttribute('aria-controls',id);b.setAttribute('aria-selected','false');b.tabIndex=-1;if(cat.icon){const img=make('img','vt-bathware-icon');img.src=cat.icon;img.alt='';b.append(img);}b.append(make('span','vt-bathware-name',cat.name));b.addEventListener('click',e=>{e.stopPropagation();render(i);});if(!mobile)b.addEventListener('pointerenter',()=>render(i));b.addEventListener('keydown',e=>{const d=e.key==='ArrowDown'||e.key==='ArrowRight'?1:e.key==='ArrowUp'||e.key==='ArrowLeft'?-1:0;if(d||e.key==='Home'||e.key==='End'){e.preventDefault();e.stopPropagation();const j=e.key==='Home'?0:e.key==='End'?buttons.length-1:(i+d+buttons.length)%buttons.length;render(j);buttons[j].focus();}});buttons.push(b);choices.append(b);});
+      side.append(choices);box.append(side,main);sub.append(box);render(0);old.style.setProperty('display','none','important');old.setAttribute('aria-hidden','true');sub.classList.add('vt-tile-menu-ready');
+      const row=document.getElementById('template--20428132614281__multicolumn_y7NWPM');if(!mobile&&row){sub.classList.add('vt-tiles-home-cover');const fit=()=>{const top=item.getBoundingClientRect().bottom,bottom=row.getBoundingClientRect().bottom;sub.style.setProperty('--vt-tiles-cover-height',(top>0&&bottom>top?Math.max(400,Math.min(window.innerHeight-top,bottom-top+20)):400)+'px');};fit();item.addEventListener('pointerenter',fit);item.addEventListener('focusin',fit);window.addEventListener('resize',fit,{passive:true});window.addEventListener('load',fit,{once:true});}
+    });
+  }
+  let queued=false;const run=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;install();});};install();const observer=new MutationObserver(rs=>{if(rs.some(r=>Array.from(r.addedNodes).some(n=>n.nodeType===1&&(n.matches?.('.gm-menu,.gm-level-0,.gm-submenu')||n.querySelector?.('.gm-menu,.gm-level-0,.gm-submenu')))))run();});observer.observe(document.body,{childList:true,subtree:true});window.addEventListener('resize',run,{passive:true});document.addEventListener('shopify:section:load',run);
+})();
+</script>
+<!-- End VICTiles visual Bathwares menu -->
+
   </body>
 </html>
 
