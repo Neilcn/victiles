@@ -1,5 +1,5 @@
 <ul class="social-links">
-  {% if settings.social_facebook_link != empty %}
+  {% if settings.social_facebook_link != blank %}
     <li class="social-links__item">
       <a
         href="{{ settings.social_facebook_link }}"
@@ -13,7 +13,7 @@
     </li>
   {% endif %}
 
-  {% if settings.social_twitter_link != empty %}
+  {% if settings.social_twitter_link != blank %}
     <li class="social-links__item">
       <a
         href="{{ settings.social_twitter_link }}"
@@ -27,7 +27,7 @@
     </li>
   {% endif %}
 
-  {% if settings.social_instagram_link != empty %}
+  {% if settings.social_instagram_link != blank %}
     <li class="social-links__item">
       <a
         href="{{ settings.social_instagram_link }}"
@@ -41,7 +41,7 @@
     </li>
   {% endif %}
 
-  {% if settings.social_pinterest_link != empty %}
+  {% if settings.social_pinterest_link != blank %}
     <li class="social-links__item">
       <a
         href="{{ settings.social_pinterest_link }}"
@@ -55,7 +55,7 @@
     </li>
   {% endif %}
 
-  {% if settings.social_tiktok_link != empty %}
+  {% if settings.social_tiktok_link != blank %}
     <li class="social-links__item">
       <a
         href="{{ settings.social_tiktok_link }}"
@@ -69,7 +69,7 @@
     </li>
   {% endif %}
 
-  {% if settings.social_linkedin_link != empty %}
+  {% if settings.social_linkedin_link != blank %}
     <li class="social-links__item">
       <a
         href="{{ settings.social_linkedin_link }}"
@@ -83,7 +83,7 @@
     </li>
   {% endif %}
 
-  {% if settings.social_snapchat_link != empty %}
+  {% if settings.social_snapchat_link != blank %}
     <li class="social-links__item">
       <a
         href="{{ settings.social_snapchat_link }}"
@@ -97,7 +97,7 @@
     </li>
   {% endif %}
 
-  {% if settings.social_youtube_link != empty %}
+  {% if settings.social_youtube_link != blank %}
     <li class="social-links__item">
       <a
         href="{{ settings.social_youtube_link }}"
@@ -111,7 +111,7 @@
     </li>
   {% endif %}
 
-  {% if settings.social_linkedin_link != empty %}
+  {% if settings.social_linkedin_link != blank %}
     <li class="social-links__item">
       <a
         href="{{ settings.social_linkedin_link }}"
@@ -125,7 +125,7 @@
     </li>
   {% endif %}
 
-  {% if settings.social_vimeo_link != empty %}
+  {% if settings.social_vimeo_link != blank %}
     <li class="social-links__item">
       <a href="{{ settings.social_vimeo_link }}" class="social-link" aria-label="Vimeo" target="_blank" rel="nofollow">
         {% render 'icons', id: 'soc-vimeo' %}

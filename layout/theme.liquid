@@ -46,7 +46,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
     {% render 'meta-tags' %}
 
-    {%- if template.name == 'index' or page.handle == 'contact' -%}
+    {%- if template.name == 'index' or page.handle == 'contact' or page.handle == 'dandenong-tile-showroom' or page.handle == 'kilsyth-tile-showroom' -%}
       {% render 'vt-business-schema' %}
     {%- endif -%}
 

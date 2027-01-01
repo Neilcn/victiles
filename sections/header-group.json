@@ -18,7 +18,7 @@
           "type": "announcement",
           "settings": {
             "text": "Australia-Wide Shipping | Visit Our Showrooms",
-            "link": ""
+            "link": "shopify://pages/contact"
           }
         },
         "announcement_DKVb4L": {
@@ -26,7 +26,8 @@
           "settings": {
             "text": "Christmas Sale Extra 10% Off",
             "link": "shopify://pages/christmas-sale"
-          }
+          },
+          "disabled": true
         },
         "announcement_dzfXyR": {
           "type": "announcement",

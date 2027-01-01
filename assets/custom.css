@@ -227,3 +227,6 @@ body li.gm-item[data-gmmi="1"] {
 .vt-cart-opts li::before { content: none; }
 .vt-cart-opts span { color: #6b6b67; font-weight: 400; }
 .wt-cart__cross-sell:not(:has(.shoppable-product-card)) { display: none; }
+
+/* Podium: hide the "Hi there, have a question?" bubble. The Text us button stays. */
+#podium-prompt { display: none !important; }

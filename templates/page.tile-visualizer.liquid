@@ -148,10 +148,10 @@ body {
     <h2>Tile Visualizer</h2>
     <h3>Room</h3>
 <div class="room-switch">
-  <button onclick="switchRoom('bathroom')">Bath Room</button>
-  <button onclick="switchRoom('living')">Living Room</button>
-  <button onclick="switchRoom('kitchen')">Kitchen Room</button>
-  <button onclick="switchRoom('bed')">Bed Room</button>
+  <button onclick="switchRoom('bathroom', this)">Bath Room</button>
+  <button onclick="switchRoom('living', this)">Living Room</button>
+  <button onclick="switchRoom('kitchen', this)">Kitchen Room</button>
+  <button onclick="switchRoom('bed', this)">Bed Room</button>
 </div>
 <h3>View</h3>
 <div id="sceneSwitcher" class="scene-switch"></div>
@@ -217,14 +217,14 @@ const rooms = {
   ],
   kitchen: [
     {
-      room: "{{ 'kitchen-1.jpg' | asset_url }}",
+      room: "{{ 'kitchen-room.jpg' | asset_url }}",
       floorMask: "{{ 'kitchen-1-floor-mask.png' | asset_url }}",
       wallMask: "{{ 'kitchen-1-wall-mask.png' | asset_url }}"
     }
   ],
   bed: [
     {
-      room: "{{ 'bed-1.jpg' | asset_url }}",
+      room: "{{ 'bed-room.jpg' | asset_url }}",
       floorMask: "{{ 'bed-1-floor-mask.png' | asset_url }}",
       wallMask: "{{ 'bed-1-wall-mask.png' | asset_url }}"
     }
@@ -266,7 +266,7 @@ function renderScenes() {
   });
 }
 
-function switchRoom(roomKey) {
+function switchRoom(roomKey, btn) {
   currentRoom = roomKey;
   currentScene = 0;
   renderScenes();
@@ -275,7 +275,7 @@ function switchRoom(roomKey) {
   document.querySelectorAll('.room-switch button')
     .forEach(btn => btn.classList.remove('active'));
 
-  event.target.classList.add('active');
+  (btn || document.querySelector('.room-switch button')).classList.add('active');
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -284,29 +284,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
-function switchRoom(roomKey) {
-  const room = rooms[roomKey];
-
-  document.getElementById('roomImage').src = room.room;
-
-  document.getElementById('floorLayer').style.mask =
-    `url(${room.floorMask}) center / cover no-repeat`;
-  document.getElementById('floorLayer').style.webkitMask =
-    `url(${room.floorMask}) center / cover no-repeat`;
-
-  document.getElementById('wallLayer').style.mask =
-    `url(${room.wallMask}) center / cover no-repeat`;
-  document.getElementById('wallLayer').style.webkitMask =
-    `url(${room.wallMask}) center / cover no-repeat`;
-
-  document.querySelectorAll('.room-switch button')
-    .forEach(btn => btn.classList.remove('active'));
-
-  event.target.classList.add('active');
-}
-document.addEventListener('DOMContentLoaded', function () {
-  switchRoom('bathroom');
-});
 </script>
 
 </body>

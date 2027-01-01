@@ -12,7 +12,8 @@
   assign vt_dandenong_id = shop.url | append: '/#dandenong-showroom'
   assign vt_kilsyth_id = shop.url | append: '/#kilsyth-showroom'
   assign vt_home_url = shop.url | append: '/'
-  assign vt_contact_url = shop.url | append: '/pages/contact'
+  assign vt_dandenong_url = shop.url | append: '/pages/dandenong-tile-showroom'
+  assign vt_kilsyth_url = shop.url | append: '/pages/kilsyth-tile-showroom'
   assign vt_logo = 'victiles_logo_black.png' | file_url
   assign vt_store_image = 'victiles_store.jpg' | file_url
 -%}
@@ -38,7 +39,7 @@
       "@id": {{ vt_dandenong_id | json }},
       "name": "VICTILES Dandenong Showroom",
       "parentOrganization": { "@id": {{ vt_org_id | json }} },
-      "url": {{ vt_contact_url | json }},
+      "url": {{ vt_dandenong_url | json }},
       "image": {{ vt_store_image | prepend: 'https:' | json }},
       "telephone": {{ vt_phone | json }},
       "email": "sales@victiles.com.au",
@@ -77,7 +78,7 @@
       "@id": {{ vt_kilsyth_id | json }},
       "name": "VICTILES Kilsyth Showroom",
       "parentOrganization": { "@id": {{ vt_org_id | json }} },
-      "url": {{ vt_contact_url | json }},
+      "url": {{ vt_kilsyth_url | json }},
       "image": {{ vt_logo | prepend: 'https:' | json }},
       "telephone": {{ vt_phone | json }},
       "email": "sales@victiles.com.au",
