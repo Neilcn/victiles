@@ -1,0 +1,58 @@
+{%- comment -%}
+  Keeps each desktop drop-down menu at one height while the customer moves
+  between its tabs. The height is that of the tallest tab, measured once when the
+  menu is first pointed at, and again if the window width changes.
+  No pictures are loaded while measuring.
+{%- endcomment -%}
+<style>.vt-measuring .vt-tiles-image{background-image:none!important}</style>
+<script>
+  (function () {
+    function fit(item) {
+      var sub = item.querySelector(':scope > .gm-submenu.vt-tile-menu-ready');
+      var box = sub && sub.querySelector(':scope > .vt-tiles-visual');
+      if (!box || box.vtFitWidth === window.innerWidth) return;
+      var tabs = Array.prototype.slice.call(box.querySelectorAll('.vt-tiles-choice'));
+      if (tabs.length < 2) return;
+      box.vtFitWidth = window.innerWidth;
+      var now = tabs.filter(function (t) { return t.getAttribute('aria-selected') === 'true'; })[0] || tabs[0];
+      var proto = HTMLImageElement.prototype;
+      var src = Object.getOwnPropertyDescriptor(proto, 'src');
+      var style = sub.getAttribute('style');
+      var tallest = 0;
+      box.style.minHeight = '0';
+      sub.style.setProperty('display', 'block', 'important');
+      sub.style.setProperty('visibility', 'hidden', 'important');
+      box.classList.add('vt-measuring');
+      try {
+        Object.defineProperty(proto, 'src', { configurable: true, enumerable: true, get: src.get, set: function () {} });
+        tabs.forEach(function (t) { t.click(); tallest = Math.max(tallest, box.offsetHeight); });
+      } finally {
+        Object.defineProperty(proto, 'src', src);
+        if (tabs[tabs.length - 1] === now) tabs[0].click();
+        now.click();
+        box.classList.remove('vt-measuring');
+        if (style === null) sub.removeAttribute('style');
+        else sub.setAttribute('style', style);
+      }
+      box.style.minHeight = 'max(var(--vt-tiles-cover-height, 0px), ' + tallest + 'px)';
+    }
+    function check(e) {
+      var item = e.target.closest && e.target.closest('li.gm-level-0.gm-hidden-mobile');
+      if (item) fit(item);
+    }
+    document.addEventListener('pointerover', check, { passive: true });
+    document.addEventListener('focusin', check);
+    /* Measure ahead of time while the page is idle, one menu at a time */
+    function ahead() {
+      if (!window.matchMedia('(min-width:1200px)').matches) return;
+      var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 200); };
+      var items = Array.prototype.slice.call(document.querySelectorAll('.gm-menu > li.gm-level-0.gm-hidden-mobile.gm-has-submenu'));
+      (function next() {
+        var item = items.shift();
+        if (!item) return;
+        idle(function () { if (!item.matches(':hover')) fit(item); next(); });
+      })();
+    }
+    window.addEventListener('load', function () { setTimeout(ahead, 1500); });
+  })();
+</script>
