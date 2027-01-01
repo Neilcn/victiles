@@ -21,39 +21,47 @@
             "image-width": 160
           }
         },
-        "menu_g8gLjt": {
-          "type": "menu",
+        "newsletter_vt1": {
+          "type": "newsletter",
           "settings": {
-            "heading_links": "My Account",
-            "links": "my-account"
+            "heading_newsletter": "Stay in touch",
+            "text_newsletter": "<p>New products, offers and renovation ideas by email.</p>"
           }
         },
-        "menu_N6PVeM": {
+        "menu_shop_vt1": {
           "type": "menu",
           "settings": {
-            "heading_links": "Our Products",
-            "links": "footer"
+            "heading_links": "Shop",
+            "links": "footer-shop"
           }
         },
-        "menu_GzMLqf": {
+        "menu_explore_vt1": {
           "type": "menu",
           "settings": {
-            "heading_links": "Customer Service",
-            "links": "information"
+            "heading_links": "Explore",
+            "links": "footer-explore"
+          }
+        },
+        "menu_help_vt1": {
+          "type": "menu",
+          "settings": {
+            "heading_links": "Help",
+            "links": "footer-help"
           }
         },
         "custom_liquid_AD78Uy": {
           "type": "custom_liquid",
           "settings": {
-            "custom_liquid": "<link rel=\"stylesheet\" href=\"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css\" integrity=\"sha512-...\" crossorigin=\"anonymous\" referrerpolicy=\"no-referrer\" />\n\n<style>\n  .contact-info {\n    padding: 15px;\n  }\n\n  .contact-item {\n    margin-bottom: 12px;\n    display: flex;\n    align-items: flex-start;\n  }\n\n  .contact-item i {\n    width: 25px;\n    margin-right: 10px;\n    color: #ffffff;\n    margin-top: 2px;\n  }\n\n  .contact-item span {\n    font-size: 14px;\n    color: #ffffff;\n    line-height: 1.5;\n  }\n\n  .contact-item a {\n    color: inherit;\n    text-decoration: none;\n  }\n\n  .title {\n    font-size: 22px;\n    margin-bottom: 20px;\n    color: #ffffff;\n  }\n\n  .hours-title {\n    font-weight: 700;\n    display: block;\n    margin-bottom: 4px;\n  }\n</style>\n\n<div class=\"contact-info\">\n  <div class=\"title\"><b>Contact Information</b></div>\n\n  <div class=\"contact-item\">\n    <i class=\"fas fa-phone\"></i>\n    <a href=\"tel:1300569065\"><span>1300 569 065</span></a>\n  </div>\n\n  <div class=\"contact-item\">\n    <i class=\"fas fa-envelope\"></i>\n    <span><a href=\"mailto:sales@victiles.com.au\">sales@victiles.com.au</a></span>\n  </div>\n\n  <div class=\"contact-item\">\n    <i class=\"fas fa-map-marker-alt\"></i>\n    <span>64-66 Amberley Cres, Dandenong South VIC</span>\n  </div>\n\n  <div class=\"contact-item\">\n    <i class=\"fas fa-map-marker-alt\"></i>\n    <span>2/120 Canterbury Rd, Kilsyth South VIC</span>\n  </div>\n\n  <div class=\"contact-item\">\n    <i class=\"fas fa-clock\"></i>\n    <span>\n      <span class=\"hours-title\">Opening Hours</span>\n      Mon–Fri: 8:30am – 5:00pm<br>\n      Sat–Sun: 9:00am – 4:00pm<br>\n      Sunday at Dandenong only\n    </span>\n  </div>\n</div>"
+            "custom_liquid": "<div class=\"vt-foot-show\">\n  <div class=\"wt-footer__title\">Visit Us</div>\n  <p class=\"vt-foot-show__item\">\n    <a class=\"vt-foot-show__name\" href=\"/pages/dandenong-tile-showroom\">Dandenong Showroom</a>\n    64-66 Amberley Cres, Dandenong South VIC 3175<br>\n    Mon–Fri 8:30am–5pm, Sat–Sun 9am–4pm\n  </p>\n  <p class=\"vt-foot-show__item\">\n    <a class=\"vt-foot-show__name\" href=\"/pages/kilsyth-tile-showroom\">Kilsyth Showroom</a>\n    2/120 Canterbury Rd, Kilsyth South VIC 3137<br>\n    Mon–Fri 8:30am–5pm, Sat 9am–4pm, Sun closed\n  </p>\n  <p class=\"vt-foot-show__item\">\n    <a class=\"vt-foot-show__phone\" href=\"tel:1300569065\">1300 569 065</a><br>\n    <a href=\"mailto:sales@victiles.com.au\">sales@victiles.com.au</a>\n  </p>\n</div>\n"
           }
         }
       },
       "block_order": [
         "image_N8qxci",
-        "menu_g8gLjt",
-        "menu_N6PVeM",
-        "menu_GzMLqf",
+        "newsletter_vt1",
+        "menu_shop_vt1",
+        "menu_explore_vt1",
+        "menu_help_vt1",
         "custom_liquid_AD78Uy"
       ],
       "custom_css": [
@@ -69,7 +77,7 @@
         "enable_follow_on_shop": false,
         "show-payments-icons": true,
         "show-copyright": true,
-        "text": "© 2027 All Rights Reserved.",
+        "text": "© 2027 VICTILES. ABN 40 125 456 859. All rights reserved.",
         "big-logo-width": 33,
         "margin-top": 20,
         "margin-bottom": 20

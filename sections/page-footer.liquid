@@ -242,6 +242,7 @@
     {% if section.settings['show-copyright'] %}
       <p class="wt-footer__aside__copy">
         {{ section.settings.text }}
+        <a href="{{ routes.root_url | append: "/pages/privacy-policy" | replace: "//", "/" }}">Privacy Policy</a>
       </p>
     {% endif %}
   </div>
@@ -268,7 +269,7 @@
 {
   "name": "t:sections.footer.name",
   "tag": "section",
-  "max_blocks": 5,
+  "max_blocks": 8,
   "settings": [
     {
       "type": "header",
