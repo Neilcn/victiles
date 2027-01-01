@@ -1,0 +1,10 @@
+{%- comment -%} The model of a product without its colour or finish, in lower case. Used so a recommendation row shows each model once. {%- endcomment -%}
+{%- liquid
+  assign vt_k = product.title | strip | downcase
+  assign vt_f = product.metafields.bath.finish.value | default: '' | strip | downcase
+  if vt_f != blank
+    assign vt_k = vt_k | remove_last: vt_f | strip
+  endif
+  assign vt_k = vt_k | split: ' in ' | first | split: ' - ' | first | strip | handleize
+  echo vt_k
+-%}

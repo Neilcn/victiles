@@ -1,0 +1,23 @@
+{%- comment -%}
+  A few cards from a filtered collection, and nothing else. The "You may also like" row of a bathroom product
+  asks for this section (section_id=vt-range-cards) with the filter of the product's range. Not for use on a page.
+{%- endcomment -%}
+{%- liquid
+  assign vt_models = '|'
+  assign vt_count = 0
+-%}
+{%- for vt_p in collection.products limit: 50 -%}
+  {%- if vt_count >= 11 -%}{%- break -%}{%- endif -%}
+  {%- if vt_p.available == false or vt_p.featured_image == blank -%}{%- continue -%}{%- endif -%}
+  {%- capture vt_model -%}{%- render 'vt-model-key', product: vt_p -%}{%- endcapture -%}
+  {%- assign vt_model_key = '|' | append: vt_model | append: '|' -%}
+  {%- if vt_models contains vt_model_key -%}{%- continue -%}{%- endif -%}
+  {%- assign vt_models = vt_models | append: vt_model | append: '|' -%}
+  {%- assign vt_count = vt_count | plus: 1 -%}
+  {%- render 'vt-rec-card', product: vt_p, model: vt_model, align: 'left', ratio: 'square', rating: true -%}
+{%- endfor -%}
+{% schema %}
+{
+  "name": "Range cards"
+}
+{% endschema %}

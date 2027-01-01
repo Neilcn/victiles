@@ -26,33 +26,133 @@
   }
 </style>
 
-{%- assign vt_series_field = product.metafields.custom.collection_new -%}
-{%- if vt_series_field.type contains 'list.' -%}
-  {%- assign vt_series = vt_series_field.value | first -%}
-{%- else -%}
-  {%- assign vt_series = vt_series_field.value -%}
-{%- endif -%}
+{%- comment -%}
+  "You may also like".
+  Tiles: products from the same style page (a collection whose handle ends in "-style-tiles"), printed with the page.
+  When a tile is in several styles, the one with the fewest products is used. One tile per series, for variety.
+  Other products: their most specific collection, one of each model. A product with a range (custom.collection_new)
+  first shows that range, which the small section vt-range-cards returns.
+{%- endcomment -%}
+{%- liquid
+  assign vt_source = nil
+  assign vt_is_style = false
+  assign vt_min = 9999999
+  for vt_c in product.collections
+    if vt_c.handle contains '-style-tiles' and vt_c.products_count > 1 and vt_c.products_count < vt_min
+      assign vt_source = vt_c
+      assign vt_min = vt_c.products_count
+      assign vt_is_style = true
+    endif
+  endfor
+  if vt_source == nil
+    for vt_c in product.collections
+      assign vt_h = vt_c.handle
+      if vt_h contains 'avada' or vt_h contains 'best-sell' or vt_h contains 'top-sell' or vt_h contains 'clearance' or vt_h contains 'new-arrival' or vt_h contains 'sale' or vt_h contains 'sample' or vt_h contains 'regular-price' or vt_h contains 'frontpage'
+        continue
+      endif
+      if vt_c.products_count > 5 and vt_c.products_count < vt_min
+        assign vt_source = vt_c
+        assign vt_min = vt_c.products_count
+      endif
+    endfor
+  endif
+
+  assign vt_range_url = ''
+  if vt_is_style == false
+    assign vt_raw = product.metafields.custom.collection_new | split: '"'
+    if vt_raw[1] contains 'gid://shopify/Metaobject/'
+      comment
+        Shopify ignores filters on a collection of more than 5,000 products, so the largest one below that is used
+      endcomment
+      assign vt_range_max = 1
+      for vt_c in product.collections
+        assign vt_h = vt_c.handle
+        if vt_h contains 'avada' or vt_h contains 'best-sell' or vt_h contains 'clearance' or vt_h contains 'new-arrival' or vt_h contains 'sale' or vt_h contains 'sample' or vt_h contains 'regular-price'
+          continue
+        endif
+        if vt_c.all_products_count <= 5000 and vt_c.all_products_count > vt_range_max
+          assign vt_range_max = vt_c.all_products_count
+          assign vt_gid = vt_raw[1] | url_encode
+          assign vt_range_url = vt_c.url | append: '?section_id=vt-range-cards&filter.v.t.custom.collection_new=' | append: vt_gid
+        endif
+      endfor
+    endif
+  endif
+
+  assign vt_limit = section.settings.products_to_show
+  assign vt_pool = vt_min | at_most: 50
+  assign vt_start = 0
+  if vt_is_style
+    assign vt_start = product.id | modulo: vt_pool
+  endif
+  assign vt_seen = '|' | append: product.handle | append: '|'
+  assign vt_count = 0
+-%}
+{%- capture vt_own_model -%}{%- render 'vt-model-key', product: product -%}{%- endcapture -%}
+{%- liquid
+  if vt_is_style
+    assign vt_own_key = product.title | strip | downcase | split: ' ' | first
+  else
+    assign vt_own_key = vt_own_model
+  endif
+  assign vt_keys = '|' | append: vt_own_key | append: '|'
+-%}
+{%- capture vt_cards -%}
+  {%- if vt_source != nil -%}
+    {%- for vt_pass in (1..3) -%}
+      {%- if vt_count >= vt_limit -%}{%- break -%}{%- endif -%}
+      {%- liquid
+        assign vt_offset = 0
+        assign vt_take = 50
+        if vt_pass == 1
+          assign vt_offset = vt_start
+        elsif vt_pass == 2
+          assign vt_take = vt_start
+        endif
+      -%}
+      {%- for vt_p in vt_source.products limit: vt_take offset: vt_offset -%}
+        {%- if vt_count >= vt_limit -%}{%- break -%}{%- endif -%}
+        {%- assign vt_handle_key = '|' | append: vt_p.handle | append: '|' -%}
+        {%- if vt_seen contains vt_handle_key or vt_p.available == false or vt_p.featured_image == blank -%}{%- continue -%}{%- endif -%}
+        {%- capture vt_model -%}{%- render 'vt-model-key', product: vt_p -%}{%- endcapture -%}
+        {%- liquid
+          if vt_is_style
+            assign vt_key = vt_p.title | strip | downcase | split: ' ' | first
+          else
+            assign vt_key = vt_model
+          endif
+          assign vt_key = '|' | append: vt_key | append: '|'
+          if vt_pass < 3 and vt_keys contains vt_key
+            continue
+          endif
+          assign vt_keys = vt_keys | append: vt_key
+          assign vt_seen = vt_seen | append: vt_p.handle | append: '|'
+          assign vt_count = vt_count | plus: 1
+        -%}
+        {%- render 'vt-rec-card', product: vt_p, model: vt_model, align: section.settings.text_alignment, ratio: section.settings.image_ratio, rating: section.settings.show_product_rating -%}
+      {%- endfor -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endcapture -%}
+{%- if vt_count > 0 or vt_range_url != blank -%}
 <style>
   #vt-series-{{ section.id }}[hidden],#vt-series-{{ section.id }} [hidden]{display:none!important}
   #vt-series-{{ section.id }} .vt-series-rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;padding:2px 0 14px;align-items:stretch}
+  #vt-series-{{ section.id }} .vt-series-rail:empty{min-height:380px}
   #vt-series-{{ section.id }} .vt-series-item{flex:0 0 calc((100% - {{ section.settings.number_of_column_desktop | minus: 1 | times: 16 }}px)/{{ section.settings.number_of_column_desktop }});min-width:0;scroll-snap-align:start}
   #vt-series-{{ section.id }} .vt-series-nav{display:flex;justify-content:flex-end;gap:8px;margin:0 0 8px}
   #vt-series-{{ section.id }} .vt-series-nav,#vt-series-{{ section.id }} .vt-series-rail{margin-left:var(--vt-series-inset-left,0px);margin-right:var(--vt-series-inset-right,0px)}
   #vt-series-{{ section.id }} .vt-series-nav button{border:1px solid #dedbd5;background:#fff;color:inherit;padding:7px 14px;cursor:pointer;font-size:20px;line-height:1}
   #vt-series-{{ section.id }} .vt-series-nav button:disabled{opacity:.4;cursor:default}
-  #vt-series-{{ section.id }} .vt-series-fallback{display:block;text-decoration:none;color:inherit;text-align:{{ section.settings.text_alignment }};font-weight:500;line-height:1.45}
-  #vt-series-{{ section.id }} .vt-series-fallback img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#f4f1ec;margin-bottom:10px}
   #vt-series-{{ section.id }} .vt-series-item .card__img{width:100%}
-  #vt-series-{{ section.id }} .vt-series-loading{color:#666;font-size:14px;text-align:center;padding:12px 0}
-  @media(max-width:899px){#vt-series-{{ section.id }} .vt-series-rail{gap:8px}#vt-series-{{ section.id }} .vt-series-item{flex-basis:calc((100% - {{ section.settings.number_of_column_mobile | minus: 1 | times: 8 }}px)/{{ section.settings.number_of_column_mobile }})}}
+  @media(max-width:899px){#vt-series-{{ section.id }} .vt-series-rail{gap:8px}#vt-series-{{ section.id }} .vt-series-rail:empty{min-height:280px}#vt-series-{{ section.id }} .vt-series-item{flex-basis:calc((100% - {{ section.settings.number_of_column_mobile | minus: 1 | times: 8 }}px)/{{ section.settings.number_of_column_mobile }})}}
 </style>
-<div id="vt-series-{{ section.id }}" class="wt-featured-collection wt-featured-collection--recommendation wt-slider" data-section-id="{{ section.id }}" data-vt-series-id="{{ vt_series.system.id | escape }}" data-vt-series-raw="{{ vt_series_field | escape }}" data-vt-series-handle="{{ vt_series.system.handle | escape }}" data-vt-series-name="{{ vt_series.name.value | default: vt_series.title.value | default: product.metafields.tile.collection.value | escape }}" data-vt-current="{{ product.handle | escape }}" data-vt-limit="{{ section.settings.products_to_show }}">
+<div id="vt-series-{{ section.id }}" class="wt-featured-collection wt-featured-collection--recommendation wt-slider" data-section-id="{{ section.id }}" data-vt-source="{{ vt_source.handle | escape }}" data-vt-range="{{ vt_range_url | escape }}" data-vt-current="{{ product.handle | escape }}" data-vt-model="{{ vt_own_model | escape }}" data-vt-limit="{{ vt_limit }}">
   <div class="related-products page-width section-{{ section.id }}-padding isolate">
     {%- if section.settings.heading.size > 0 -%}{% render 'headline', title: section.settings.heading %}{%- endif -%}
-    <div class="vt-series-loading" aria-live="polite">Finding products from the same collection…</div>
-    <div hidden data-vt-series-collections>{% for vt_c in product.collections %}<span data-url="{{ vt_c.url | escape }}" data-count="{{ vt_c.products_count }}" data-handle="{{ vt_c.handle | escape }}"></span>{% endfor %}</div>
-    <div class="vt-series-nav" hidden><button type="button" data-vt-prev aria-label="Previous products">‹</button><button type="button" data-vt-next aria-label="Next products">›</button></div>
-    <div class="vt-series-rail" role="list" tabindex="0" aria-label="Products in the same collection"></div>
+    <div class="vt-series-nav"><button type="button" data-vt-prev aria-label="Previous products" disabled>‹</button><button type="button" data-vt-next aria-label="Next products">›</button></div>
+    <div class="vt-series-rail" role="list" tabindex="0" aria-label="{{ section.settings.heading | strip_html | escape }}">{%- if vt_range_url == blank -%}{{ vt_cards }}{%- endif -%}</div>
+    {%- if vt_range_url != blank -%}<template data-vt-more>{{ vt_cards }}</template>{%- endif -%}
   </div>
 </div>
 <script>
@@ -60,65 +160,51 @@
   const root = document.getElementById('vt-series-{{ section.id }}');
   if (!root || root.dataset.vtInitialized) return;
   root.dataset.vtInitialized = 'true';
-  const rail = root.querySelector('.vt-series-rail'), nav = root.querySelector('.vt-series-nav'), loading = root.querySelector('.vt-series-loading');
-  const limit = Math.max(2, Math.min(12, Number(root.dataset.vtLimit)||10));
-  const current = root.dataset.vtCurrent, seen = new Set([current]);
-  const key = 'filter.v.t.custom.collection_new';
-  const vals = [root.dataset.vtSeriesId,root.dataset.vtSeriesRaw].filter(Boolean).join(' ');
-  const gidMatch = vals.match(/gid:\/\/shopify\/Metaobject\/([0-9]+)/i);
-  const bareId = (root.dataset.vtSeriesId||'').match(/^\d+$/);
-  let gid = gidMatch ? gidMatch[0] : bareId ? 'gid://shopify/Metaobject/'+bareId[0] : '';
-  const normalized = v => String(v||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-  const expectedHandle = normalized(root.dataset.vtSeriesHandle || root.dataset.vtSeriesName);
-  const getHandle = href => { try {const u=new URL(href,location.origin); return u.origin===location.origin && u.pathname.includes('/products/') ? u.pathname.split('/products/')[1].split('/')[0] : ''; } catch(e){return '';} };
-  const collections = [...root.querySelectorAll('[data-vt-series-collections] span')].map(e=>({url:e.dataset.url,count:Number(e.dataset.count),handle:e.dataset.handle})).filter(x=>x.url&&x.count>1&&x.count<=5000&&!/avada|best[-_ ]?sell|top[-_ ]?sell|clearance|new-arrival|sample|sale(?:-|$)/i.test(x.handle)).sort((a,b)=>b.count-a.count);
+  const rail = root.querySelector('.vt-series-rail'), nav = root.querySelector('.vt-series-nav'), prev = root.querySelector('[data-vt-prev]'), next = root.querySelector('[data-vt-next]');
   function alignRail(){
-    const heading=root.querySelector('.headline'), parent=rail.parentElement;
-    if(!heading||!parent) return;
-    const h=heading.getBoundingClientRect(),p=parent.getBoundingClientRect(),hs=getComputedStyle(heading),ps=getComputedStyle(parent);
-    const left=Math.max(0,h.left+(parseFloat(hs.paddingLeft)||0)-p.left-(parseFloat(ps.paddingLeft)||0));
-    const right=Math.max(0,p.right-(parseFloat(ps.paddingRight)||0)-h.right+(parseFloat(hs.paddingRight)||0));
-    root.style.setProperty('--vt-series-inset-left',left+'px');root.style.setProperty('--vt-series-inset-right',right+'px');
+    const heading = root.querySelector('.headline'), parent = rail.parentElement;
+    if (!heading || !parent) return;
+    const h = heading.getBoundingClientRect(), p = parent.getBoundingClientRect(), hs = getComputedStyle(heading), ps = getComputedStyle(parent);
+    const left = Math.max(0, h.left + (parseFloat(hs.paddingLeft)||0) - p.left - (parseFloat(ps.paddingLeft)||0));
+    const right = Math.max(0, p.right - (parseFloat(ps.paddingRight)||0) - h.right + (parseFloat(hs.paddingRight)||0));
+    root.style.setProperty('--vt-series-inset-left', left + 'px');
+    root.style.setProperty('--vt-series-inset-right', right + 'px');
   }
-  function syncNav(){const over = rail.scrollWidth > rail.clientWidth+4; nav.hidden = !over; root.querySelector('[data-vt-prev]').disabled = rail.scrollLeft < 2; root.querySelector('[data-vt-next]').disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth-3;}
-  function appendCard(node,handle){if(!handle||seen.has(handle)||seen.size>limit)return;const wrap=document.createElement('div');wrap.className='vt-series-item';wrap.setAttribute('role','listitem');wrap.append(node);rail.append(wrap);seen.add(handle);}
-  function htmlFor(url){return fetch(url,{credentials:'same-origin',headers:{'Accept':'text/html'}}).then(r=>{if(!r.ok)throw new Error('Collection unavailable');return r.text();}).then(s=>new DOMParser().parseFromString(s,'text/html'));}
-  async function loadCollection(item){
-    if(!gid && !expectedHandle)return;
-    let url=new URL(item.url,location.origin); if(url.origin!==location.origin)return;
-    if(!gid){const unfiltered=await htmlFor(url);const match=[...unfiltered.querySelectorAll('input[name="'+key+'"]')].find(x=>normalized(x.closest('label')?.querySelector('.form-checkbox__label')?.childNodes[0]?.textContent)===expectedHandle);if(!match)return;gid=match.value;}
-    if(!/^gid:\/\/shopify\/Metaobject\/\d+$/.test(gid))return;
-    url.searchParams.set(key,gid);
-    const doc=await htmlFor(url);
-    const active=[...doc.querySelectorAll('input[name="'+key+'"]:checked')].some(x=>x.value===gid);
-    if(!active)return;
-    for(const row of doc.querySelectorAll('#product-grid > *')){
-      if(seen.size>limit)break;
-      const link=row.querySelector('.card__picture-container a[href*="/products/"]')||row.querySelector('a[href*="/products/"]'); const handle=getHandle(link?.getAttribute('href'));if(!handle||seen.has(handle))continue;
-      const card=row.querySelector('color-swatch')||row.querySelector('.card__container');if(!card)continue;
-      const clone=document.importNode(card,true);clone.querySelectorAll('script').forEach(x=>x.remove());
-      appendCard(clone,handle);
-    }
+  function syncNav(){
+    nav.hidden = rail.scrollWidth <= rail.clientWidth + 4;
+    prev.disabled = rail.scrollLeft < 2;
+    next.disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 3;
   }
-  async function linkedFallback(){
-    let linked=document.querySelector('#king-linked-options-section');if(!linked)return;
-    if(linked.getAttribute('data-loaded')!=='true')await new Promise(resolve=>{let obs=new MutationObserver(()=>{if(linked.getAttribute('data-loaded')==='true'){obs.disconnect();resolve();}});obs.observe(linked,{attributes:true,childList:true,subtree:true});setTimeout(()=>{obs.disconnect();resolve();},1600);});
-    const options=[...linked.querySelectorAll('a[href*="/products/"][data-accessible="1"]')];
-    for(const a of options){if(seen.size>limit)break;const handle=getHandle(a.getAttribute('href'));if(!handle||seen.has(handle))continue;const img=a.querySelector('img');const title=a.getAttribute('aria-label')||a.querySelector('.lv-option-name')?.textContent.trim();if(!title||!img?.getAttribute('src'))continue;
-      const card=document.createElement('a');card.className='vt-series-fallback';card.href=a.href;const pic=document.createElement('img');pic.src=img.getAttribute('src');pic.alt=title;pic.loading='lazy';const caption=document.createElement('span');caption.textContent=title;card.append(pic,caption);appendCard(card,handle);
-    }
+  function layout(){ alignRail(); syncNav(); }
+  async function loadRange(){
+    const limit = Number(root.dataset.vtLimit) || 10, used = new Set([root.dataset.vtCurrent]), models = new Set([root.dataset.vtModel]);
+    const add = scope => {
+      for (const item of [...scope.querySelectorAll('.vt-series-item')]) {
+        if (rail.children.length >= limit) return;
+        if (used.has(item.dataset.handle) || models.has(item.dataset.model)) continue;
+        used.add(item.dataset.handle); models.add(item.dataset.model);
+        rail.append(document.importNode(item, true));
+      }
+    };
+    try {
+      const r = await fetch(root.dataset.vtRange, {credentials:'same-origin'});
+      if (r.ok) add(new DOMParser().parseFromString(await r.text(), 'text/html'));
+    } catch (e) { /* the products below fill the row */ }
+    const more = root.querySelector('template[data-vt-more]');
+    if (more) add(more.content);
+    if (!rail.children.length) { root.hidden = true; return; }
+    layout();
   }
-  async function start(){
-    try{for(const item of collections.slice(0,3)){if(!gid&&!expectedHandle)break;await loadCollection(item);if(seen.size>1)break;}}catch(e){/* use linked options if the collection cannot be loaded */}
-    if(seen.size===1){try{await linkedFallback();}catch(e){}}
-    loading.hidden=true;
-    if(seen.size===1){root.hidden=true;return;}
-    alignRail();syncNav();rail.addEventListener('scroll',syncNav,{passive:true});window.addEventListener('resize',()=>{alignRail();syncNav();},{passive:true});
-    root.querySelector('[data-vt-prev]').addEventListener('click',()=>rail.scrollBy({left:-rail.clientWidth,behavior:'smooth'}));root.querySelector('[data-vt-next]').addEventListener('click',()=>rail.scrollBy({left:rail.clientWidth,behavior:'smooth'}));
-  }
-  if('IntersectionObserver' in window){const io=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){io.disconnect();start();}},{rootMargin:'900px'});io.observe(root);}else start();
+  layout();
+  if (root.dataset.vtRange) loadRange();
+  window.addEventListener('load', layout);
+  window.addEventListener('resize', layout, {passive:true});
+  rail.addEventListener('scroll', syncNav, {passive:true});
+  prev.addEventListener('click', () => rail.scrollBy({left:-rail.clientWidth, behavior:'smooth'}));
+  next.addEventListener('click', () => rail.scrollBy({left:rail.clientWidth, behavior:'smooth'}));
 })();
 </script>
+{%- endif -%}
 
 {% schema %}
 {

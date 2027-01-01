@@ -1,0 +1,22 @@
+{%- comment -%} One product in the "You may also like" row. Accepts product, model (see vt-model-key), align, ratio, rating. {%- endcomment -%}
+{%- assign vt_alt = product.featured_image.alt | default: product.title | escape -%}
+{%- capture vt_brand -%}{%- render 'vt-brand', product: product -%}{%- endcapture -%}
+<div class="vt-series-item" role="listitem" data-handle="{{ product.handle | escape }}" data-model="{{ model | escape }}">
+  {%- render 'card',
+    card_product: product,
+    product: product,
+    img: product.featured_image,
+    alt: vt_alt,
+    title: product.title,
+    subtitle: vt_brand,
+    url: product.url,
+    uri: product.handle,
+    variants: product.variants,
+    product_options: product.options,
+    reviews: product.metafields.reviews,
+    rating: rating,
+    text_alignment: align,
+    media_aspect_ratio: ratio,
+    collection_list: true
+  -%}
+</div>
