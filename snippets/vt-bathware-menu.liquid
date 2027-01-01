@@ -1,0 +1,220 @@
+{%- comment -%}
+  Bathwares drop-down menu: two levels.
+  Content comes from Shopify admin > Content > Menus > "Bathwares dropdown".
+  Level 1 = the category on the left (computer) or the row that opens (phone).
+  Level 2 = the collections inside it.
+  Pictures: listed by collection handle below. A collection that is not listed
+  uses its own collection picture. A * in front means a room photo that fills the frame.
+{%- endcomment -%}
+{%- assign vt_menu = linklists['bathwares-dropdown'] -%}
+{%- if vt_menu.links.size > 0 -%}
+<script type="application/json" id="vt-bathware-data">
+{"all":"/collections/bathwares","cats":[
+{%- for cat in vt_menu.links -%}
+  {%- case cat.title -%}
+    {%- when 'Mixer Taps' -%}{%- assign icon = '1764129222_0.svg' -%}
+    {%- when 'Showers' -%}{%- assign icon = '1764842361_0.svg' -%}
+    {%- when 'Shower Screen' -%}{%- assign icon = '1764842245_0.svg' -%}
+    {%- when 'Basins' -%}{%- assign icon = '1764835452_0.svg' -%}
+    {%- when 'Toilets' -%}{%- assign icon = '1764844592_0.svg' -%}
+    {%- when 'Vanity' -%}{%- assign icon = '1764845473_0.svg' -%}
+    {%- when 'Mirrors & Mirror Cabinets' -%}{%- assign icon = '1764844758_0.svg' -%}
+    {%- when 'Bath & Spas' -%}{%- assign icon = '1764838879_0.svg' -%}
+    {%- when 'Sinks' -%}{%- assign icon = '1764843222_0.svg' -%}
+    {%- when 'Heating' -%}{%- assign icon = '1764839991_0.svg' -%}
+    {%- when 'Accessories' -%}{%- assign icon = '1764832582_0.svg' -%}
+    {%- else -%}{%- assign icon = '' -%}
+  {%- endcase -%}
+  {"n":{{ cat.title | json }},"u":{{ cat.url | json }},"i":{% if icon != '' %}{{ icon | file_url | json }}{% else %}""{% endif %},"items":[
+  {%- for l in cat.links -%}
+    {%- assign h = l.url | split: '/collections/' | last | split: '?' | first -%}
+    {%- case h -%}
+      {%- when 'short-basin-mixers' -%}{%- assign f = 'ch0150.bm_1__1_1800x1800_4da501bc-d8e4-4365-8b3f-d6bbe41dc4a5.png' -%}
+      {%- when 'tall-basin-mixers' -%}{%- assign f = 'ch0151.bm_2__1_1800x1800_06a1802e-e196-4cca-a8ae-2b3ff1396592.png' -%}
+      {%- when 'wall-mixers' -%}{%- assign f = 'bu0169.hd_2_1800x1800_b4b6dcd4-aee4-4d80-b71b-0ca9c5d8630b.webp' -%}
+      {%- when 'wall-mixers-with-divertors' -%}{%- assign f = 'fa0125_ubmrlsm1jiqn2dwi_1800x1800_bff24917-c77f-4164-9886-d7e432f11682.png' -%}
+      {%- when 'bath-basin-wall-mixer-sets' -%}{%- assign f = 'tsi-20261105-21.webp' -%}
+      {%- when 'free-standing-bath-mixers' -%}{%- assign f = '1_dc0a064f-e227-4e3e-afb1-c42c1efdef9b.jpg' -%}
+      {%- when 'spouts' -%}{%- assign f = 'Nero-NR221903C230BN-main.webp' -%}
+      {%- when 'kitchen-laundry-mixers' -%}{%- assign f = '1_b2fba78e-5538-45a0-a3c5-1e6289ae0a56.png' -%}
+      {%- when 'tap-sets' -%}{%- assign f = 'Nero-NR692107a02AB-main.webp' -%}
+      {%- when 'commercial-tapwares' -%}{%- assign f = '403-ICON-1.jpg' -%}
+      {%- when 'twin-showers' -%}{%- assign f = 'bu2128-a.sh_1_1800x1800_10f4048d-d548-443d-8bb8-77911f99f66d.webp' -%}
+      {%- when 'rail-showers' -%}{%- assign f = '24D072GM-Serenity-Rail-Shower-Gun-Metal-image-1.webp' -%}
+      {%- when 'shower-heads' -%}{%- assign f = '24D004GM-Serenity-Shower-Head-Gun-Metal-image-1.webp' -%}
+      {%- when 'hand-showers' -%}{%- assign f = 'NR320GM-Project-Round-Shower-On-Bracket-4-Star-Rating-Gun-Metal-image-1.webp' -%}
+      {%- when 'shower-hoses' -%}{%- assign f = 'showerhosesh150gm-2-800x800.jpg' -%}
+      {%- when 'shower-arms' -%}{%- assign f = 'NR501GM-Square-Shower-Arm-Gun-Metal-image-1.webp' -%}
+      {%- when 'shower-screens' -%}{%- assign f = 'oceano-profile-front-only-white.png' -%}
+      {%- when 'bath-screens' -%}{%- assign f = '*WALK-IN-1_-_BRUSHED_GOLD.jpg' -%}
+      {%- when 'walk-in-panels' -%}{%- assign f = '*WALK-IN-1-brushedgold_4fd1b87e-5637-43f4-bd97-d919e9e1e550.jpg' -%}
+      {%- when 'shower-screen-hardware' -%}{%- assign f = 'NRSH203ATA-Shower-U-Bracket-10mm-Glass-Tumbled-Antique-Brass-image-1.webp' -%}
+      {%- when 'shower-bases' -%}{%- assign f = '900-1200-2r.jpg' -%}
+      {%- when 'niche-boxes' -%}{%- assign f = 'DM_20250603063145_001.png' -%}
+      {%- when 'shower-floor-wastes' -%}{%- assign f = 'buyg003.fd_1800x1800_b250e8de-7e96-46eb-87cf-08c8c4d23071.png' -%}
+      {%- when 'linear-floor-grates' -%}{%- assign f = '7-1-1.jpg' -%}
+      {%- when 'above-counter-basins' -%}{%- assign f = 'CB4615BASIN.jpg' -%}
+      {%- when 'semi-recessed-basins' -%}{%- assign f = 'BA350BASIN.jpg' -%}
+      {%- when 'insert-vanity-basins' -%}{%- assign f = 'PIS5345.jpg' -%}
+      {%- when 'semi-insert-basins' -%}{%- assign f = 'PI4141-1-scaled-1.jpg' -%}
+      {%- when 'under-counter-basins' -%}{%- assign f = 'PU4538-1.jpg' -%}
+      {%- when 'wall-mounted-basins' -%}{%- assign f = 'B35R.jpg' -%}
+      {%- when 'freestanding-basins' -%}{%- assign f = 'PF5146S.jpg' -%}
+      {%- when 'basin-wastes' -%}{%- assign f = 'WB_Plug_CH.jpg' -%}
+      {%- when 'bottle-traps' -%}{%- assign f = 'kdk-rest-20261105-88.webp' -%}
+      {%- when 'back-to-wall-toilet-suites' -%}{%- assign f = 'Dune-Tornado-Rimless-Toilet-Suite-655385840mm-V035.webp' -%}
+      {%- when 'close-coupled-toilets' -%}{%- assign f = 'ZS009-scaled-1.jpg' -%}
+      {%- when 'inwall-toilets' -%}{%- assign f = 'QB303WHP.jpg' -%}
+      {%- when 'smart-toilets-bidet-seats' -%}{%- assign f = 'V3210.jpg' -%}
+      {%- when 'bidets' -%}{%- assign f = 'CH0011ESSSH.jpg' -%}
+      {%- when 'accessible-junior-toilets' -%}{%- assign f = 'KDK600J.jpg' -%}
+      {%- when 'cisterns-flush-plates' -%}{%- assign f = 'G30034-RT-Wall-Hung-In-Wall-Cistern-II-image-1.webp' -%}
+      {%- when 'toilet-seats-parts' -%}{%- assign f = 'FSC243-Open-Seat.jpg' -%}
+      {%- when 'freestanding-vanities' -%}{%- assign f = 'WH56SK56-750W-1.jpg' -%}
+      {%- when 'wall-hung-vanities' -%}{%- assign f = 'Image_Editor-900W.png' -%}
+      {%- when 'tall-boys' -%}{%- assign f = 'Image_Editor-7.png' -%}
+      {%- when 'cabinet-handles' -%}{%- assign f = '25F007TA-Mecca-Cabinet-Knob-C39836-Tumbled-Antique-Brass-image-1.webp' -%}
+      {%- when 'led-mirror' -%}{%- assign f = 'kdk-20261105-magnifier-white.webp' -%}
+      {%- when 'framed-mirrors' -%}{%- assign f = 'PM1590_1.jpg' -%}
+      {%- when 'led-mirror-cabinets' -%}{%- assign f = '*C-7580RSMWL_1.jpg' -%}
+      {%- when 'mirror-cabinets' -%}{%- assign f = '*C-12080RSMW_1800x1800_c206e8ad-1228-40fe-8745-e84c58c21cd0.png' -%}
+      {%- when 'insert-baths' -%}{%- assign f = '*CIVIC1500BATHTUB.jpg' -%}
+      {%- when 'freestanding-baths' -%}{%- assign f = 'MWBT-4-1030x1030.jpg' -%}
+      {%- when 'back-to-wall-baths' -%}{%- assign f = 'ELBT-1-1_a422581f-f43f-4511-972f-ce756a05197e.png' -%}
+      {%- when 'corner-baths' -%}{%- assign f = 'Screenshot2023-09-12134047_6cd9f51c-9cbf-4b4e-9d25-ff9775bf218e.jpg' -%}
+      {%- when 'insert-spas' -%}{%- assign f = '*Bari-Spa-Background-Image-Square_e2a4c37c-0738-4286-9fc7-f7dc5c05e33e.png' -%}
+      {%- when 'freestanding-spas' -%}{%- assign f = '*BTF1700SPA.jpg' -%}
+      {%- when 'corner-spas' -%}{%- assign f = '*Genova-Corner-Spa-Background-Image-Square-e1748494811108_9c0c78c8-73c0-468c-8488-b8e402a0a084.png' -%}
+      {%- when 'back-to-wall-spas' -%}{%- assign f = '*atlanta-spa-background-image-square_6b6b0330-ef63-4d2f-93ad-7f365bf75b33.png' -%}
+      {%- when 'bath-wastes' -%}{%- assign f = 'NRA707AB-40mm-Bath-Pop-Up-Plug-With-Removable-Waste-No-Overflow-Aged-Brass-image-1.webp' -%}
+      {%- when 'stainless-steel-sinks' -%}{%- assign f = 'BKSPA150SINK.jpg' -%}
+      {%- when 'granite-sinks' -%}{%- assign f = 'twmd-200vgnew_vguzbtgezpig2cow_1800x1800_4ee318a8-f44f-459b-8deb-8bb63c82235f.png' -%}
+      {%- when 'fireclay-sinks' -%}{%- assign f = 'C-8345SBFlutedside_1800x1800_d0cd1c4d-e07a-45ee-9a0d-0ad9f7ce48c6.png' -%}
+      {%- when 'single-bowl-sinks' -%}{%- assign f = 'SS1717A.jpg' -%}
+      {%- when 'double-bowls-sinks' -%}{%- assign f = 'SS8051SINK.jpg' -%}
+      {%- when 'laundry-troughs' -%}{%- assign f = '2_xpgchlcybopphffk_1800x1800_e93919e3-d1fe-4979-94fe-c1e80247ce8d.png' -%}
+      {%- when 'sink-wastes' -%}{%- assign f = 'NRA708AB-Pull-Out-Kitchen-Sink-Basket-Waste-Aged-Brass-image-1.webp' -%}
+      {%- when 'sink-accessories' -%}{%- assign f = 'BasketWaste_sscolor.jpg' -%}
+      {%- when 'underfloor-heating' -%}{%- assign f = 'Thermonet-T-Kit.jpg' -%}
+      {%- when 'in-wall-heating-system' -%}{%- assign f = 'Thermorad-1.webp' -%}
+      {%- when 'towel-rails' -%}{%- assign f = 'CH6601TRACC.jpg' -%}
+      {%- when 'towel-rings-racks' -%}{%- assign f = 'TP69033ACC.jpg' -%}
+      {%- when 'heated-towel-rails' -%}{%- assign f = 'NR1925hGR-Mecca-240V-Single-Heated-Towel-Rail-Graphite-image-1.webp' -%}
+      {%- when 'heated-towel-ladders' -%}{%- assign f = 'Nero-NR190003hCh-main.webp' -%}
+      {%- when 'non-heated-towel-ladders' -%}{%- assign f = 'NR190001MW-Non-Heated-Towel-Ladder-Matte-White-image-1.webp' -%}
+      {%- when 'toilet-roll-brush-holders' -%}{%- assign f = 'bu6611.tr_1800x1800_55da8039-cc49-4da9-96d7-597cfd4e4c5b.webp' -%}
+      {%- when 'robe-hooks' -%}{%- assign f = 'bu6680.tr_1800x1800_3d4ba04a-c0a5-4db6-b092-84c47b1af76f.webp' -%}
+      {%- when 'soap-dishes-shower-shelves' -%}{%- assign f = 'NR2387aBZ-New-Mecca-Metal-Shower-Shelf-Brushed-Bronze-image-1.webp' -%}
+      {%- when 'dda-care-accessories' -%}{%- assign f = 'NRCR3286BZ-Mecca-Care-Heavy-Duty-Toilet-Roll-Holder-Brushed-Bronze-image-1.webp' -%}
+      {%- else -%}{%- assign f = '' -%}
+    {%- endcase -%}
+    {%- assign fill = f | slice: 0 -%}
+    {%- if f != '' -%}
+      {%- assign p = f | remove_first: '*' | file_url | append: '&width=480' -%}
+    {%- else -%}
+      {%- assign p = collections[h].image | image_url: width: 480 -%}
+    {%- endif -%}
+    {"n":{{ l.title | json }},"u":{{ l.url | json }},"p":{{ p | json }}{% if fill == '*' or f == '' %},"c":1{% endif %}}{% unless forloop.last %},{% endunless %}
+  {%- endfor -%}
+  ]}{% unless forloop.last %},{% endunless %}
+{%- endfor -%}
+]}
+</script>
+<style>
+.vt-bathware-visual .vt-tiles-side .vt-tiles-choice{display:flex!important;align-items:center;justify-content:flex-start;gap:7px;text-align:left}
+.vt-bathware-visual .vt-tiles-side .vt-bathware-icon{display:block;flex:0 0 18px!important;width:18px!important;max-width:18px!important;height:18px!important;object-fit:contain}
+.vt-bathware-visual .vt-bathware-name{min-width:0}
+.vt-bathware-visual .vt-photo-fill{padding:0!important}
+.vt-bathware-visual .vt-photo-fill > .vt-product-image{object-fit:cover!important;mix-blend-mode:normal!important}
+.vt-bath-acc{background:#fff;color:#171717;text-align:left;font-family:inherit}
+.vt-bath-acc *{box-sizing:border-box}
+.vt-bath-acc a,.vt-bath-acc button{font-family:inherit;letter-spacing:normal;text-transform:none;text-decoration:none!important;-webkit-tap-highlight-color:transparent}
+.vt-bath-acc .vt-ba-all,.vt-bath-acc .vt-ba-head{display:flex!important;align-items:center!important;gap:12px;width:100%!important;min-height:50px;margin:0!important;padding:8px 18px!important;border:0;border-bottom:1px solid #e8e8e8;border-radius:0;background:#fff;color:#1d1d1d!important;font-size:15px;font-weight:500;line-height:1.3;text-align:left;cursor:pointer}
+.vt-bath-acc .vt-ba-all{font-weight:700}
+.vt-bath-acc .vt-ba-head .vt-bathware-icon{display:block;flex:0 0 22px!important;width:22px!important;max-width:22px!important;height:22px!important;object-fit:contain}
+.vt-bath-acc .vt-bathware-icon[src*="1764844758_0.svg"]{transform:scale(1.55)}
+.vt-bath-acc .vt-bathware-icon[src*="1764844592_0.svg"]{transform:scale(1.25)}
+.vt-bath-acc .vt-bathware-icon[src*="1764839991_0.svg"]{transform:scale(1.4)}
+.vt-bath-acc .vt-ba-head span{flex:1 1 auto;min-width:0}
+.vt-bath-acc .vt-ba-head::after{content:"";flex:0 0 9px;width:9px;height:9px;margin:-5px 4px 0 0;border:solid #555;border-width:0 1.75px 1.75px 0;transform:rotate(45deg);transition:transform .18s}
+.vt-bath-acc .vt-ba-head[aria-expanded=true]{background:#fcebed;color:#d10015!important;font-weight:700}
+.vt-bath-acc .vt-ba-head[aria-expanded=true]::after{margin-top:5px;border-color:#d10015;transform:rotate(225deg)}
+.vt-bath-acc .vt-ba-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;background:#fff;border-bottom:1px solid #e8e8e8;padding:6px 16px 20px}
+.vt-bath-acc .vt-ba-list[hidden]{display:none}
+.vt-bath-acc .vt-ba-list a{display:flex!important;width:100%!important;min-width:0;margin:0!important;padding:0!important;background:none!important;line-height:1.3}.vt-bath-acc .vt-ba-list a.vt-ba-card{flex-direction:column;align-items:stretch!important;color:#171717!important}.vt-bath-acc .vt-ba-pic{display:block;width:100%;aspect-ratio:4/3;padding:5px;background:#f0f0f0;overflow:hidden;isolation:isolate}.vt-bath-acc .vt-ba-pic img{display:block;width:100%!important;max-width:none!important;height:100%!important;object-fit:contain;mix-blend-mode:multiply}.vt-bath-acc .vt-ba-full{padding:0}.vt-bath-acc .vt-ba-full img{object-fit:cover;mix-blend-mode:normal}.vt-bath-acc .vt-ba-label{display:block;margin-top:7px;font-size:13px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.vt-bath-acc .vt-ba-list a:active{color:#d10015!important}
+.vt-bath-acc .vt-ba-list a.vt-ba-more{grid-column:1/-1;align-items:center!important;min-height:40px;color:#d10015!important;font-size:14px;font-weight:600}
+.vt-bath-acc :focus-visible{outline:2px solid #d10015;outline-offset:-2px}
+@media(min-width:600px){.vt-bath-acc .vt-ba-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.vt-bath-acc .vt-ba-head::after{transition:none}}
+</style>
+<script>
+(function(){
+  let data;try{data=JSON.parse(document.getElementById('vt-bathware-data').textContent);}catch(e){return;}
+  const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;};
+  const anchor=(cls,text,href)=>{const a=make('a',cls,text);a.setAttribute('href',href);return a;};
+  const icon=src=>{const i=make('img','vt-bathware-icon');i.src=src;i.alt='';i.loading='lazy';return i;};
+  let count=0;
+  /* Phone and tablet: one list, tap a category to open it */
+  function phone(id){
+    const box=make('div','vt-bath-acc'),rows=[];
+    box.append(anchor('vt-ba-all','Shop All Bathware',data.all));
+    data.cats.forEach((cat,i)=>{
+      const head=make('button','vt-ba-head'),list=make('div','vt-ba-list');
+      head.type='button';list.id=id+'-'+i;list.hidden=true;head.setAttribute('aria-expanded','false');head.setAttribute('aria-controls',list.id);
+      if(cat.i)head.append(icon(cat.i));
+      head.append(make('span','',cat.n));
+      if(cat.u&&cat.u!=='#')list.append(anchor('vt-ba-more','Shop All '+cat.n,cat.u));
+      const fill=()=>{if(list.dataset.ready)return;list.dataset.ready='1';cat.items.forEach(x=>{const a=anchor('vt-ba-card','',x.u),frame=make('span','vt-ba-pic'+(x.c?' vt-ba-full':''));if(x.p){const m=make('img');m.src=x.p;m.alt='';m.decoding='async';frame.append(m);}a.append(frame,make('span','vt-ba-label',x.n));list.append(a);});};
+      head.addEventListener('click',e=>{
+        e.stopPropagation();const open=list.hidden;
+        rows.forEach(r=>{r.head.setAttribute('aria-expanded','false');r.list.hidden=true;});
+        if(!open)return;
+        fill();list.hidden=false;head.setAttribute('aria-expanded','true');
+        requestAnimationFrame(()=>{const top=head.getBoundingClientRect().top;if(top<90||top>window.innerHeight*.6)head.scrollIntoView({block:'start',behavior:'smooth'});});
+      });
+      rows.push({head,list});box.append(head,list);
+    });
+    return box;
+  }
+  /* Computer: categories on the left, pictures on the right */
+  function desktop(id){
+    const box=make('div','vt-tiles-visual vt-photo-menu vt-bathware-visual'),side=make('div','vt-tiles-side'),choices=make('div','vt-tiles-choices'),main=make('div','vt-tiles-main'),cards=make('div','vt-tiles-cards'),buttons=[];let selected=-1;
+    box.setAttribute('aria-label','Shop Bathware');choices.setAttribute('role','tablist');choices.setAttribute('aria-label','Bathware categories');choices.setAttribute('aria-orientation','vertical');main.id=id;main.setAttribute('role','tabpanel');main.append(cards);
+    function render(i){
+      if(i===selected||!data.cats[i])return;selected=i;
+      buttons.forEach((b,j)=>{b.setAttribute('aria-selected',String(i===j));b.tabIndex=i===j?0:-1;});
+      main.setAttribute('aria-labelledby',buttons[i].id);
+      cards.replaceChildren();
+      data.cats[i].items.forEach(x=>{const a=anchor('vt-tiles-card','',x.u),frame=make('span','vt-tiles-image vt-photo-product'+(x.c?' vt-photo-fill':''));if(x.p){const m=make('img','vt-product-image');m.src=x.p;m.alt='';m.decoding='async';frame.append(m);}a.append(frame,make('span','vt-tiles-label',x.n));cards.append(a);});
+    }
+    data.cats.forEach((cat,i)=>{
+      const b=make('button','vt-tiles-choice');b.type='button';b.id=id+'-'+i;b.setAttribute('role','tab');b.setAttribute('aria-controls',id);b.setAttribute('aria-selected','false');b.tabIndex=-1;
+      if(cat.i)b.append(icon(cat.i));
+      b.append(make('span','vt-bathware-name',cat.n));
+      b.addEventListener('click',e=>{e.stopPropagation();render(i);});
+      b.addEventListener('pointerenter',()=>render(i));
+      b.addEventListener('keydown',e=>{const d=e.key==='ArrowDown'||e.key==='ArrowRight'?1:e.key==='ArrowUp'||e.key==='ArrowLeft'?-1:0;if(d||e.key==='Home'||e.key==='End'){e.preventDefault();e.stopPropagation();const j=e.key==='Home'?0:e.key==='End'?buttons.length-1:(i+d+buttons.length)%buttons.length;render(j);buttons[j].focus();}});
+      buttons.push(b);choices.append(b);
+    });
+    side.append(anchor('vt-tiles-direct','Shop All Bathware',data.all),choices);box.append(side,main);render(0);
+    return box;
+  }
+  function install(){
+    document.querySelectorAll('li.gm-level-0.bathware').forEach(item=>{
+      const sub=item.querySelector(':scope > .gm-submenu'),old=sub&&sub.querySelector(':scope > .gm-grid');
+      if(!old||sub.querySelector(':scope > .vt-bathware-visual,:scope > .vt-bath-acc'))return;
+      const mobile=item.classList.contains('gm-hidden-desktop'),id='vt-bathware-menu-'+(++count);
+      sub.append(mobile?phone(id):desktop(id));
+      old.style.setProperty('display','none','important');old.setAttribute('aria-hidden','true');sub.classList.add('vt-tile-menu-ready');
+      const row=document.getElementById('template--20428132614281__multicolumn_y7NWPM');
+      if(!mobile&&row){sub.classList.add('vt-tiles-home-cover');const fit=()=>{const top=item.getBoundingClientRect().bottom,bottom=row.getBoundingClientRect().bottom;sub.style.setProperty('--vt-tiles-cover-height',(top>0&&bottom>top?Math.max(400,Math.min(window.innerHeight-top,bottom-top+20)):400)+'px');};fit();item.addEventListener('pointerenter',fit);item.addEventListener('focusin',fit);window.addEventListener('resize',fit,{passive:true});window.addEventListener('load',fit,{once:true});}
+    });
+  }
+  let queued=false;const run=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;install();});};
+  install();
+  new MutationObserver(rs=>{if(rs.some(r=>Array.from(r.addedNodes).some(n=>n.nodeType===1&&(n.matches?.('.gm-menu,.gm-level-0,.gm-submenu')||n.querySelector?.('.gm-menu,.gm-level-0,.gm-submenu')))))run();}).observe(document.body,{childList:true,subtree:true});
+  window.addEventListener('resize',run,{passive:true});document.addEventListener('shopify:section:load',run);
+})();
+</script>
+{%- endif -%}
