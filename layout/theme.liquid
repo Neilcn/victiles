@@ -775,7 +775,7 @@ document.getElementById('use-quantity').addEventListener('click', function () {
 <style>
 html body .gm-menu .gm-level-0 > .gm-submenu.vt-tile-menu-ready > ul.gm-grid{display:none!important}
 .gm-level-0 > .gm-submenu.vt-tile-menu-ready > .submenu-background{display:none!important}
-.gm-level-0.gm-hidden-mobile > .gm-submenu.vt-tile-menu-ready{width:75.6%!important;max-width:1323px!important;min-width:0!important;left:0!important;right:0!important;margin:0 auto!important;background:#fff!important;overflow-x:hidden!important;overflow-y:auto!important}
+.gm-level-0.gm-hidden-mobile > .gm-submenu.vt-tile-menu-ready{width:79.38%!important;max-width:1389px!important;min-width:0!important;left:0!important;right:0!important;margin:0 auto!important;background:#fff!important;overflow-x:hidden!important;overflow-y:auto!important}
 .vt-tiles-visual{display:grid;grid-template-columns:minmax(160px,16%) minmax(0,1fr);gap:clamp(20px,2.2vw,38px);padding:clamp(22px,2.3vw,38px);box-sizing:border-box;color:#171717;text-align:left;background:#fff;font-family:inherit;line-height:1.35;min-width:0}
 .vt-tiles-visual *{box-sizing:border-box}
 .vt-tiles-side{min-width:0;border-right:1px solid #dedede;padding-right:clamp(14px,1.6vw,28px)}
@@ -826,7 +826,7 @@ html body .gm-menu .gm-level-0 > .gm-submenu.vt-tile-menu-ready > ul.gm-grid{dis
 /* Refined white space, secondary copy and complete mobile category grid. */
 .gm-hidden-mobile .vt-tiles-visual{padding-bottom:clamp(32px,3vw,48px);align-content:start;align-items:start}
 html body .gm-menu .gm-level-0.gm-hidden-mobile > .gm-submenu.vt-tile-menu-ready.vt-tiles-home-cover{width:100%!important;max-width:none!important;border-left:0;border-right:0;background:#fff!important}
-.gm-hidden-mobile .vt-tiles-home-cover .vt-tiles-visual{width:75.6%;max-width:1323px;margin:0 auto;min-height:var(--vt-tiles-cover-height,470px)}
+.gm-hidden-mobile .vt-tiles-home-cover .vt-tiles-visual{width:79.38%;max-width:1389px;margin:0 auto;min-height:var(--vt-tiles-cover-height,470px)}
 .vt-tiles-visual .vt-tiles-main .vt-tiles-description{font-size:11px;font-weight:400;color:#747474;line-height:1.45}
 .gm-hidden-desktop .vt-tiles-side{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:18px}
 .gm-hidden-desktop .vt-tiles-side-title{grid-column:1/-1;margin:0 0 3px}
@@ -972,6 +972,40 @@ html body .gm-menu .gm-level-0.gm-hidden-mobile > .gm-submenu.vt-tile-menu-ready
 })();
 </script>
 <!-- End VICTiles visual Bathwares menu -->
+<!-- VICTiles unified menu typography -->
+<style>
+/* Equal type scale and rhythm for the visual desktop menus. */
+.gm-hidden-mobile .vt-tiles-visual .vt-tiles-side .vt-tiles-choice,.gm-hidden-mobile .vt-tiles-visual .vt-tiles-side .vt-tiles-direct{font-size:14px!important;line-height:1.35!important;padding:8px 7px!important;min-height:36px;white-space:normal}
+.gm-hidden-mobile .vt-tiles-visual .vt-tiles-choices{gap:2px}
+.gm-hidden-mobile .vt-tiles-visual .vt-tiles-main .vt-tiles-title{font-size:clamp(25px,2.10vw,39px);line-height:1.15;margin-bottom:8px}
+.gm-hidden-mobile .vt-tiles-visual .vt-tiles-main .vt-tiles-description{font-size:12px;font-weight:400;line-height:1.45}
+.gm-hidden-mobile .vt-tiles-visual .vt-tiles-card .vt-tiles-label,.gm-hidden-mobile .vt-tiles-visual .vt-bathware-link{font-size:14px!important;line-height:1.35!important}
+.gm-hidden-mobile .vt-tiles-visual .vt-bathware-group{gap:9px}
+.gm-hidden-mobile .vt-tiles-visual .vt-bathware-link.vt-bathware-heading{font-size:14px!important;font-weight:700}
+.gm-hidden-mobile .vt-tiles-visual .vt-bathware-all{font-size:12px;line-height:1.4;margin-bottom:15px}
+.gm-hidden-mobile .vt-tiles-visual .vt-tiles-main[data-vt-category="colour"] .vt-tiles-cards,.gm-hidden-mobile .vt-tiles-visual .vt-tiles-main[data-vt-category="size"] .vt-tiles-cards{gap:14px 10px}
+.gm-hidden-mobile .vt-tiles-visual .vt-tiles-main[data-vt-category="colour"] .vt-tiles-label,.gm-hidden-mobile .vt-tiles-visual .vt-tiles-main[data-vt-category="size"] .vt-tiles-label{overflow-wrap:anywhere}
+/* Native remaining dropdowns use the same reading sizes, without replacing their content. */
+html body .gm-menu .gm-level-0.gm-hidden-mobile > .gm-submenu:not(.vt-tile-menu-ready) .gm-target,html body .gm-menu .gm-level-0.gm-hidden-mobile > .gm-submenu:not(.vt-tile-menu-ready) .gm-target .gm-text{font-size:14px!important;line-height:1.35!important}
+html body .gm-menu .gm-level-0.gm-hidden-mobile > .gm-submenu:not(.vt-tile-menu-ready) .gm-tab-links > .gm-item > .gm-target{padding-block:8px!important;min-height:36px}
+html body .gm-menu .gm-level-0.gm-hidden-mobile > .gm-submenu:not(.vt-tile-menu-ready) .gm-links > .gm-item > .gm-target{padding-block:4px!important}
+/* Independently highlight the direct Shop All link while retaining the selected panel. */
+.gm-hidden-mobile .vt-tiles-visual .vt-tiles-side > .vt-tiles-direct:is(:hover,:focus-visible){background:#fcebed!important;color:#df0016!important;border-left-color:#df0016!important;font-weight:700}
+.gm-hidden-mobile .vt-tiles-visual .vt-tiles-side:has(> .vt-tiles-direct:is(:hover,:focus-visible)) .vt-tiles-choice[aria-selected=true]{background:none!important;color:#242424!important;border-left-color:transparent!important;font-weight:400}
+.gm-hidden-desktop .vt-tiles-visual .vt-tiles-side{gap:7px;margin-bottom:19px}
+.gm-hidden-desktop .vt-tiles-visual .vt-tiles-side .vt-tiles-choice,.gm-hidden-desktop .vt-tiles-visual .vt-tiles-side .vt-tiles-direct{font-size:13px!important;line-height:1.2!important;height:46px;min-height:46px}
+.gm-hidden-desktop .vt-bathware-visual .vt-tiles-side .vt-tiles-choice,.gm-hidden-desktop .vt-bathware-visual .vt-tiles-side .vt-tiles-direct{height:66px;min-height:66px}
+.gm-hidden-desktop .vt-tiles-visual .vt-tiles-main .vt-tiles-title{font-size:26px;line-height:1.15}
+.gm-hidden-desktop .vt-tiles-visual .vt-tiles-card .vt-tiles-label,.gm-hidden-desktop .vt-bathware-visual .vt-bathware-link{font-size:13px!important;line-height:1.35!important;overflow-wrap:anywhere}
+.gm-hidden-desktop .vt-bathware-visual .vt-bathware-group{gap:8px}
+.gm-hidden-desktop .vt-bathware-visual .vt-bathware-link.vt-bathware-heading{font-size:13px!important;font-weight:700}
+.gm-hidden-desktop .vt-tiles-visual .vt-tiles-main[data-vt-category="colour"] .vt-tiles-card,.gm-hidden-desktop .vt-tiles-visual .vt-tiles-main[data-vt-category="size"] .vt-tiles-card{min-height:63px;gap:6px}
+.gm-hidden-desktop .vt-tiles-visual .vt-tiles-side > .vt-tiles-direct:is(:hover,:focus-visible){background:#fcebed!important;color:#df0016!important;border-color:#e5a8ad!important;font-weight:700}
+.gm-hidden-desktop .vt-tiles-visual .vt-tiles-side:has(> .vt-tiles-direct:is(:hover,:focus-visible)) .vt-tiles-choice[aria-selected=true]{background:#fff!important;color:#242424!important;border-color:#e7e2df!important;font-weight:400}
+html body .gm-menu .gm-level-0.gm-hidden-desktop > .gm-submenu:not(.vt-tile-menu-ready) .gm-target,html body .gm-menu .gm-level-0.gm-hidden-desktop > .gm-submenu:not(.vt-tile-menu-ready) .gm-target .gm-text{font-size:13px!important;line-height:1.35!important}
+</style>
+<!-- End VICTiles unified menu typography -->
+
 
   </body>
 </html>
