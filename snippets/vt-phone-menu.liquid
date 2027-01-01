@@ -1,0 +1,61 @@
+{%- comment -%}
+  Phone and tablet: Tiles, Timber Flooring and Tools & Adhesives open the same way
+  as Bathwares. Tap a category to open it, pictures two per row.
+  The content is taken from the existing menus, so it always matches the computer version.
+  The row styles (.vt-bath-acc) are in vt-bathware-menu.liquid.
+{%- endcomment -%}
+<style>
+.vt-phone-acc .vt-ba-list{display:block;padding:16px 16px 20px}
+.vt-phone-acc .vt-ba-list .vt-tiles-main{min-width:0}
+.vt-phone-acc .vt-ba-list .vt-tiles-main .vt-tiles-cards{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px 12px!important}
+.vt-phone-acc .vt-ba-list a.vt-tiles-card{flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:0!important;min-height:0!important;color:#171717!important;text-align:left!important}
+.vt-phone-acc .vt-ba-list .vt-tiles-image{width:100%;height:auto;aspect-ratio:4/3}
+.vt-phone-acc .vt-ba-list .vt-tiles-label{margin-top:7px!important;font-size:13px!important;font-weight:700!important;line-height:1.3!important;text-align:left}
+.vt-phone-acc .vt-ba-list [data-vt-category="colour"] .vt-tiles-cards,.vt-phone-acc .vt-ba-list [data-vt-category="size"] .vt-tiles-cards{gap:6px 12px!important}
+.vt-phone-acc .vt-ba-list [data-vt-category="colour"] a.vt-tiles-card,.vt-phone-acc .vt-ba-list [data-vt-category="size"] a.vt-tiles-card{flex-direction:row!important;align-items:center!important;gap:10px!important;min-height:46px!important}
+.vt-phone-acc .vt-ba-list [data-vt-category="colour"] .vt-tiles-label,.vt-phone-acc .vt-ba-list [data-vt-category="size"] .vt-tiles-label{margin-top:0!important;font-size:14px!important;font-weight:500!important}
+.vt-phone-acc .vt-ba-list .vt-tiles-swatch{flex:0 0 34px;width:34px;height:34px}
+.vt-phone-acc .vt-ba-list .vt-tiles-format-icon{flex:0 0 40px;width:40px;height:34px}
+.vt-bath-acc .vt-ba-all.vt-ba-sale{color:#b06400!important}
+@media(min-width:600px){.vt-phone-acc .vt-ba-list .vt-tiles-main .vt-tiles-cards{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+</style>
+<script>
+(function(){
+  const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;};
+  let count=0;
+  function build(box){
+    const side=box.querySelector('.vt-tiles-side'),main=box.querySelector('.vt-tiles-main'),tabs=Array.from(box.querySelectorAll('.vt-tiles-choice'));
+    if(!side||!main||!tabs.length)return;
+    const id='vt-phone-menu-'+(++count),acc=make('div','vt-bath-acc vt-phone-acc'+(box.classList.contains('vt-photo-menu')?' vt-photo-menu':'')),rows=[];
+    const choices=side.querySelector('.vt-tiles-choices'),before=[],after=[];
+    side.querySelectorAll('.vt-tiles-direct').forEach(a=>{
+      const row=make('a','vt-ba-all'+(a.classList.contains('vt-tiles-clearance')?' vt-ba-sale':''),a.textContent);row.setAttribute('href',a.getAttribute('href'));
+      (a.compareDocumentPosition(choices)&Node.DOCUMENT_POSITION_FOLLOWING?before:after).push(row);
+    });
+    acc.append(...before);
+    tabs.forEach((tab,i)=>{
+      const head=make('button','vt-ba-head'),list=make('div','vt-ba-list');
+      head.type='button';list.id=id+'-'+i;list.hidden=true;head.setAttribute('aria-expanded','false');head.setAttribute('aria-controls',list.id);
+      head.append(make('span','',tab.textContent));
+      head.addEventListener('click',e=>{
+        e.stopPropagation();const open=list.hidden;
+        rows.forEach(r=>{r.head.setAttribute('aria-expanded','false');r.list.hidden=true;});
+        if(!open)return;
+        if(!list.firstChild){
+          tab.click();
+          const copy=main.cloneNode(false);copy.removeAttribute('id');copy.removeAttribute('role');copy.removeAttribute('aria-labelledby');
+          copy.append(main.querySelector('.vt-tiles-cards').cloneNode(true));list.append(copy);
+        }
+        list.hidden=false;head.setAttribute('aria-expanded','true');
+        requestAnimationFrame(()=>{const top=head.getBoundingClientRect().top;if(top<90||top>window.innerHeight*.6)head.scrollIntoView({block:'start',behavior:'smooth'});});
+      });
+      rows.push({head,list});acc.append(head,list);
+    });
+    acc.append(...after);
+    box.style.setProperty('display','none','important');box.dataset.vtPhone='1';box.after(acc);
+  }
+  const install=()=>document.querySelectorAll('li.gm-level-0.gm-hidden-desktop > .gm-submenu > .vt-tiles-visual:not([data-vt-phone])').forEach(build);
+  install();
+  new MutationObserver(rs=>{if(rs.some(r=>Array.from(r.addedNodes).some(n=>n.nodeType===1&&(n.matches?.('.vt-tiles-visual')||n.querySelector?.('.vt-tiles-visual')))))install();}).observe(document.body,{childList:true,subtree:true});
+})();
+</script>

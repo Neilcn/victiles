@@ -1008,7 +1008,7 @@ html body .gm-menu .gm-level-0.gm-hidden-desktop > .gm-submenu:not(.vt-tile-menu
   let queued=false;const run=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;install();});};install();const observer=new MutationObserver(rs=>{if(rs.some(r=>Array.from(r.addedNodes).some(n=>n.nodeType===1&&(n.matches?.('.gm-menu,.gm-level-0,.gm-submenu')||n.querySelector?.('.gm-menu,.gm-level-0,.gm-submenu')))))run();});observer.observe(document.body,{childList:true,subtree:true});window.addEventListener('resize',run,{passive:true});document.addEventListener('shopify:section:load',run);
 })();
 </script>
-<!-- End VICTiles unified Flooring and Tools visual menus -->
+<!-- End VICTiles unified Flooring and Tools visual menus -->{% render 'vt-phone-menu' %}
 
 
 
