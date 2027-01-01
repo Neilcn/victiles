@@ -296,7 +296,8 @@
         </picture>
       </a>
 
-      {% if enable_quick_add_button %}
+      {%- comment -%} Products with options open their own page, so no quick add here {%- endcomment -%}
+      {% if enable_quick_add_button and card_product.variants.size == 1 %}
         <div class="card__quick-add-container--desktop">
           {% render 'quick-add-button', card_product: product, product: card_product %}
         </div>
@@ -317,7 +318,7 @@
         <p class="card__subtitle">{{ subtitle }}</p>
       {% endif %}
 
-      <p class="card__title">
+      <p class="card__title{% if card_product %} card__title--product{% endif %}"{% if card_product and title %} title="{{ title | strip_html | strip | escape }}"{% endif %}>
         {% if title %}
           {{ title }}
         {% else %}
@@ -495,10 +496,5 @@
       </div>
     {% endif %}
 
-    {% if enable_quick_add_button %}
-      <div class="card__quick-add-container">
-        {% render 'quick-add-button', card_product: product, product: card_product %}
-      </div>
-    {% endif %}
   </div>
 </color-swatch>

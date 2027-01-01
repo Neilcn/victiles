@@ -230,3 +230,69 @@ body li.gm-item[data-gmmi="1"] {
 
 /* Podium: hide the "Hi there, have a question?" bubble. The Text us button stays. */
 #podium-prompt { display: none !important; }
+
+/* Product cards: same height for brand and name, so prices line up in each row */
+.card__container .card:has(> .card__title--product) > .card__subtitle {
+  min-height: 16px;
+  line-height: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card__container > .card > .card__title.card__title--product {
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  flex: 0 0 auto !important;
+  height: 44px;
+  margin: 4px 0 6px;
+  font-size: 15px;
+  line-height: 22px;
+  -webkit-hyphens: none;
+  hyphens: none;
+}
+.card__container > .card > .product-caprice-per-box,
+.card__container > .card > .product-caprice-per-m2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 5px;
+}
+.card__container > .card .product-unit:empty { display: none; }
+.card__container > .card .product-price--old { order: 2; }
+.card__container > .card .product-discount { order: 3; }
+@media (max-width: 899px) {
+  .card__container > .card > .card__title.card__title--product {
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    height: 60px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+}
+/* Square pictures in product lists, so every card starts its text at the same height */
+#product-grid .card__picture-container {
+  aspect-ratio: 1 / 1;
+  height: auto !important;
+  overflow: hidden;
+}
+#product-grid .card__picture-container > a.card,
+#product-grid .card__picture-container > a.card > .card__picture {
+  display: block;
+  height: 100%;
+}
+#product-grid .card__picture .card__img { height: 100%; }
+/* Price, old price and discount stay on one line on phones */
+@media (max-width: 899px) {
+  .card__container > .card > .product-caprice-per-box,
+  .card__container > .card > .product-caprice-per-m2 { column-gap: 4px; }
+  .card__container > .card .product-unit { margin-left: -2px; font-size: 13px !important; }
+  .card__container > .card .product-price--old { font-size: 12px !important; }
+  .card__container > .card .product-discount {
+    margin-left: 0 !important;
+    padding: 1px 3px !important;
+    font-size: 11px !important;
+  }
+}
