@@ -4,7 +4,7 @@
   colours: colour code -> name, filter values (similar colours are joined), swatch.
   rows: category -> colour groups [label, collection, colour codes] and brand names.
   Parts that come in other colours than the main product have their own group.
-  Only brands whose filter shows all of their products are listed.
+  Brand>collection opens that brand's own collection; a brand alone uses the brand filter.
   logos: put a brand's logo file (Content > Files) here and it replaces the name.
 {%- endcomment -%}
 <script>
@@ -30,17 +30,17 @@
   const logos={};
   const all='ch,bk,wh,ni,gm,gd,bz,br,gp,cu';
   const rows={
-    'mixer-taps':{c:[['','mixer-taps',all]],b:'Nero,Aquaperla,Norico,Carysil'},
-    'showers':{c:[['','showers',all]],b:'Nero,Aquaperla'},
+    'mixer-taps':{c:[['','mixer-taps',all]],b:'Nero,ZENMO>zenmo-mixer-taps,Noveen>noveen-mixer-taps,Aquaperla,Norico,Carysil'},
+    'showers':{c:[['','showers',all]],b:'Nero,ZENMO>zenmo-showers,Noveen>noveen-showers,Aquaperla'},
     'shower-screens-panels':{c:[['','shower-screens-panels','ch,bk,ni,gm,gd,bz,br']],b:'Convex Glass,Nero,Oceano'},
-    'basins-wastes':{c:[['Basins','basins-wastes','wh,bk,gy'],['Wastes','basin-wastes','ch,bk,ni,gm,gd,bz,cu']],b:'Nero,Aquaperla,Norico'},
-    'toilets':{c:[['Toilets','toilets','wh,bk'],['Flush Plates','cisterns-flush-plates','ch,bk,ni,gm,gd,bz,br,gp']],b:'Nero'},
-    'vanity':{c:[['','vanity','wh,bk,gy,ok,wn']],b:'Convex Glass,Carysil'},
-    'mirrors':{c:[['','mirrors','bk,wh,ni,gm,gd']],b:'Carysil'},
-    'bath-spas':{c:[['Baths','bath-spas','wh,bk'],['Wastes','bath-wastes','ch,bk,wh,ni,gm,gd,bz,br']],b:'Nero'},
-    'sinks-accessories':{c:[['','sinks-accessories','ss,wh,bk,gy,gm,gd']],b:'Carysil,Nero'},
+    'basins-wastes':{c:[['Basins','basins-wastes','wh,bk,gy'],['Wastes','basin-wastes','ch,bk,ni,gm,gd,bz,cu']],b:'KDK>kdk-basins,ZENMO>zenmo-basins,AVIA>avia-basins,Noveen>noveen-basins,Nero,Aquaperla,Norico'},
+    'toilets':{c:[['Toilets','toilets','wh,bk'],['Flush Plates','cisterns-flush-plates','ch,bk,ni,gm,gd,bz,br,gp']],b:'Noveen>noveen-toilets,KDK>kdk-toilets,Nero'},
+    'vanity':{c:[['','vanity','wh,bk,gy,ok,wn']],b:'AVIA>avia-vanities,KDK>kdk-vanities,ZENMO>zenmo-vanities,Noveen>noveen-vanities,Convex Glass,Carysil'},
+    'mirrors':{c:[['','mirrors','bk,wh,ni,gm,gd']],b:'KDK>kdk-mirrors,Carysil'},
+    'bath-spas':{c:[['Baths','bath-spas','wh,bk'],['Wastes','bath-wastes','ch,bk,wh,ni,gm,gd,bz,br']],b:'Noveen>noveen-baths-spas,KDK>kdk-baths-spas,ZENMO>zenmo-baths-spas,Nero,Oceano>oceano-baths-spas'},
+    'sinks-accessories':{c:[['','sinks-accessories','ss,wh,bk,gy,gm,gd']],b:'ZENMO>zenmo-sinks,Noveen>noveen-sinks,KDK>kdk-sinks,Carysil,Nero'},
     'heating':{c:[['','heating','wh,bk']],b:'ThermoGroup'},
-    'bathroom-accessories':{c:[['','bathroom-accessories',all]],b:'Nero,Aquaperla'}
+    'bathroom-accessories':{c:[['','bathroom-accessories',all]],b:'Nero,ZENMO>zenmo-bathroom-accessories,Noveen>noveen-bathroom-accessories,KDK>kdk-bathroom-accessories,Aquaperla'}
   };
   const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e;};
   const link=(handle,key,ids)=>'/collections/'+handle+'?'+ids.map(i=>key+'='+encodeURIComponent(M+i)).join('&');
@@ -55,7 +55,7 @@
       sw.append(box);
     });
     const br=el('div','vt-bx-brands');
-    row.b.split(',').forEach(n=>{const a=el('a','vt-bx-brand');a.setAttribute('href',brands[n]?link(handle,'filter.p.m.custom.brands',[brands[n]]):'/collections/vendors?q='+encodeURIComponent(n));if(logos[n]){const i=el('img');i.loading='lazy';i.src=logos[n];i.alt=n;a.append(i);}else a.textContent=n;br.append(a);});
+    row.b.split(',').forEach(t=>{const p=t.split('>'),n=p[0],a=el('a','vt-bx-brand');a.setAttribute('href',p[1]?'/collections/'+p[1]:brands[n]?link(handle,'filter.p.m.custom.brands',[brands[n]]):'/collections/vendors?q='+encodeURIComponent(n));if(logos[n]){const i=el('img');i.loading='lazy';i.src=logos[n];i.alt=n;a.append(i);}else a.textContent=n;br.append(a);});
     br.append(more);
     out.append(line('By Colour',sw),line('By Brand',br));
     return [out];
