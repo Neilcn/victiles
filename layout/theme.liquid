@@ -770,6 +770,95 @@ document.getElementById('use-quantity').addEventListener('click', function () {
   });
 </script> {% endcomment %}
   {% render 'samita-custom' %}
+
+<!-- VICTiles visual Tiles menu -->
+<style>
+.gm-level-0 > .gm-submenu.vt-tile-menu-ready > .gm-grid{display:none!important}
+.gm-level-0 > .gm-submenu.vt-tile-menu-ready > .submenu-background{display:none!important}
+.gm-level-0.gm-hidden-mobile > .gm-submenu.vt-tile-menu-ready{width:96%!important;max-width:1680px!important;min-width:0!important;left:0!important;right:0!important;margin:0 auto!important;background:#fff!important;overflow-x:hidden!important;overflow-y:auto!important}
+.vt-tiles-visual{display:grid;grid-template-columns:minmax(160px,16%) minmax(0,1fr);gap:clamp(20px,2.2vw,38px);padding:clamp(22px,2.3vw,38px);box-sizing:border-box;color:#171717;text-align:left;background:#fff;font-family:inherit;line-height:1.35;min-width:0}
+.vt-tiles-visual *{box-sizing:border-box}
+.vt-tiles-side{min-width:0;border-right:1px solid #dedede;padding-right:clamp(14px,1.6vw,28px)}
+.vt-tiles-side .vt-tiles-side-title{font-size:clamp(20px,1.5vw,30px);font-weight:700;margin:0 0 8px;padding:0 0 9px;border-bottom:1px solid #dedede;letter-spacing:-.02em;line-height:1.2;color:#151515}
+.vt-tiles-choices{display:flex;flex-direction:column;gap:2px}
+.vt-tiles-side .vt-tiles-choice,.vt-tiles-side .vt-tiles-direct{display:block;width:100%;text-align:left;font:inherit;font-size:clamp(14px,1.05vw,18px);font-weight:400;color:#242424;padding:11px 10px;background:none;border:0;border-left:3px solid transparent;border-radius:0;text-decoration:none!important;cursor:pointer;line-height:1.3;transition:background .12s,color .12s;white-space:normal}
+.vt-tiles-side .vt-tiles-choice[aria-selected=true]{background:#fcebed;color:#df0016;border-left-color:#df0016;font-weight:700}
+.vt-tiles-side .vt-tiles-choice:hover,.vt-tiles-side .vt-tiles-direct:hover{color:#d10015;background:#fdf1f2}
+.vt-tiles-side .vt-tiles-choice:focus-visible,.vt-tiles-direct:focus-visible,.vt-tiles-card:focus-visible{outline:2px solid #d10015;outline-offset:2px}
+.vt-tiles-extra{border-top:1px solid #dedede;margin-top:13px;padding-top:6px}
+.vt-tiles-extra .vt-tiles-direct{font-weight:700;padding-top:7px;padding-bottom:7px}
+.vt-tiles-extra .vt-tiles-clearance{color:#d10015}
+.vt-tiles-main{min-width:0}
+.vt-tiles-main .vt-tiles-title{font-size:clamp(28px,2.6vw,49px);font-weight:500;letter-spacing:-.035em;line-height:1.1;color:#111;margin:0 0 8px;padding:0;text-transform:none}
+.vt-tiles-main .vt-tiles-description{font-size:clamp(13px,1.2vw,20px);line-height:1.4;color:#666;margin:0 0 clamp(17px,1.5vw,30px);padding:0}
+.vt-tiles-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(18px,2vw,34px) clamp(11px,1.2vw,22px);min-width:0}
+.vt-tiles-cards .vt-tiles-card{display:flex;flex-direction:column;min-width:0;color:#171717;text-decoration:none!important;padding:0!important;margin:0!important;line-height:1.25;white-space:normal;background:none!important;box-shadow:none!important}
+.vt-tiles-card .vt-tiles-image{width:100%;aspect-ratio:4/3;display:block;background-repeat:no-repeat;background-color:#eeeae5;overflow:hidden;transition:filter .16s}
+.vt-tiles-card .vt-tiles-label{display:block;font-size:clamp(13px,1.1vw,19px);font-weight:700;margin-top:9px;color:#171717;overflow-wrap:anywhere}
+.vt-tiles-card:hover .vt-tiles-image{filter:brightness(.93)}.vt-tiles-card:hover .vt-tiles-label{color:#d10015}
+@media(max-width:1100px){.vt-tiles-cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.gm-hidden-desktop > .gm-submenu.vt-tile-menu-ready{overflow-x:hidden!important;max-width:100%!important}
+.gm-hidden-desktop .vt-tiles-visual{display:block;padding:13px 12px 20px;gap:0}
+.gm-hidden-desktop .vt-tiles-side{padding:0;border:0;margin-bottom:16px}
+.gm-hidden-desktop .vt-tiles-side-title{font-size:19px;margin-bottom:8px;border:0;padding-bottom:0}
+.gm-hidden-desktop .vt-tiles-choices{display:flex;flex-direction:row;overflow-x:auto;scrollbar-width:thin;gap:5px;padding-bottom:6px}
+.gm-hidden-desktop .vt-tiles-choice,.gm-hidden-desktop .vt-tiles-direct{width:auto;flex:0 0 auto;white-space:nowrap;font-size:13px;padding:9px 9px;border:1px solid #e7e2df;line-height:1.2}
+.gm-hidden-desktop .vt-tiles-choice[aria-selected=true]{border:1px solid #e5a8ad;background:#fcebed}
+.gm-hidden-desktop .vt-tiles-extra{display:flex;gap:7px;border:0;margin:2px 0 0;padding:0}
+.gm-hidden-desktop .vt-tiles-extra .vt-tiles-direct{padding:7px 9px}
+.gm-hidden-desktop .vt-tiles-main .vt-tiles-title{font-size:25px;margin:0 0 5px}
+.gm-hidden-desktop .vt-tiles-description{font-size:13px;margin:0 0 12px}
+.gm-hidden-desktop .vt-tiles-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px}
+.gm-hidden-desktop .vt-tiles-card .vt-tiles-label{font-size:13px;margin-top:6px}
+@media(prefers-reduced-motion:reduce){.vt-tiles-visual *{transition:none!important}}
+</style>
+<script>
+(function(){
+  'use strict';
+  const cfg={"assets":{"area":"https://cdn.shopify.com/s/files/1/0680/5137/0121/files/VICTiles_Shop_by_Area_1.png?v=1798778182","colour":"https://cdn.shopify.com/s/files/1/0680/5137/0121/files/VICTiles_Shop_by_Colour_1.png?v=1798778184","look":"https://cdn.shopify.com/s/files/1/0680/5137/0121/files/VICTiles_Shop_by_Look_1.png?v=1798778182","material":"https://cdn.shopify.com/s/files/1/0680/5137/0121/files/VICTiles_Shop_by_Material_1.png?v=1798778183","size":"https://cdn.shopify.com/s/files/1/0680/5137/0121/files/VICTiles_Shop_by_Size_1.png?v=1798778183"},"groups":{"look":[{"name":"Subway","url":"/collections/subway-tiles","sheet":"look","x":405,"y":142,"w":294,"h":221,"W":2048,"H":787},{"name":"Handmade","url":"/collections/hand-made-tiles","sheet":"look","x":722,"y":142,"w":294,"h":221,"W":2048,"H":787},{"name":"Marble Look","url":"/collections/marble-look-tiles","sheet":"look","x":1038,"y":142,"w":294,"h":221,"W":2048,"H":787},{"name":"Pattern","url":"/collections/pattern-tiles","sheet":"look","x":1355,"y":142,"w":294,"h":221,"W":2048,"H":787},{"name":"Stone Look","url":"/collections/stone-look-tiles","sheet":"look","x":1671,"y":142,"w":294,"h":221,"W":2048,"H":787},{"name":"Concrete Look","url":"/collections/concrete-look-tiles","sheet":"look","x":405,"y":447,"w":294,"h":221,"W":2048,"H":787},{"name":"Terrazzo Look","url":"/collections/terrazzo-look-tiles","sheet":"look","x":722,"y":447,"w":294,"h":221,"W":2048,"H":787},{"name":"Timber Look","url":"/collections/timber-look-tiles","sheet":"look","x":1038,"y":447,"w":294,"h":221,"W":2048,"H":787},{"name":"Travertine Look","url":"/collections/travertine-look-tiles","sheet":"look","x":1355,"y":447,"w":294,"h":221,"W":2048,"H":787}],"area":[{"name":"Wall Tiles","url":"/collections/wall-tiles","sheet":"area","x":405,"y":140,"w":294,"h":221,"W":2048,"H":783},{"name":"Floor Tiles","url":"/collections/floor-tiles","sheet":"area","x":722,"y":140,"w":294,"h":221,"W":2048,"H":783},{"name":"Bathroom Tiles","url":"/collections/bathroom-tiles","sheet":"area","x":1038,"y":140,"w":294,"h":221,"W":2048,"H":783},{"name":"Feature Wall Tiles","url":"/collections/feature-wall-tiles","sheet":"area","x":1355,"y":140,"w":294,"h":221,"W":2048,"H":783},{"name":"Kitchen Tiles","url":"/collections/kitchen-tiles","sheet":"area","x":1671,"y":140,"w":294,"h":221,"W":2048,"H":783},{"name":"Living Room Tiles","url":"/collections/living-room-tiles","sheet":"area","x":405,"y":445,"w":294,"h":221,"W":2048,"H":783},{"name":"Outdoor Tiles","url":"/collections/outdoor-tiles","sheet":"area","x":722,"y":445,"w":294,"h":221,"W":2048,"H":783},{"name":"Pool Tiles","url":"/collections/pool-tiles","sheet":"area","x":1038,"y":445,"w":294,"h":221,"W":2048,"H":783},{"name":"All Tiles","url":"/collections/tiles","sheet":"area","x":1355,"y":445,"w":294,"h":221,"W":2048,"H":783}],"colour":[{"name":"White","url":"/collections/white-tiles","sheet":"colour","x":405,"y":149,"w":294,"h":221,"W":2048,"H":1046},{"name":"Ivory","url":"/collections/ivory-tiles","sheet":"colour","x":722,"y":149,"w":294,"h":221,"W":2048,"H":1046},{"name":"Beige","url":"/collections/beige-tiles","sheet":"colour","x":1038,"y":149,"w":294,"h":221,"W":2048,"H":1046},{"name":"Grey","url":"/collections/grey-tiles","sheet":"colour","x":1355,"y":149,"w":294,"h":221,"W":2048,"H":1046},{"name":"Brown","url":"/collections/brown-tiles","sheet":"colour","x":1671,"y":149,"w":294,"h":221,"W":2048,"H":1046},{"name":"Charcoal","url":"/collections/charcoal-tiles","sheet":"colour","x":405,"y":454,"w":294,"h":221,"W":2048,"H":1046},{"name":"Black","url":"/collections/black-tiles","sheet":"colour","x":722,"y":454,"w":294,"h":221,"W":2048,"H":1046},{"name":"Blue","url":"/collections/blue-tiles","sheet":"colour","x":1038,"y":454,"w":294,"h":221,"W":2048,"H":1046},{"name":"Yellow","url":"/collections/yellow-tiles","sheet":"colour","x":1355,"y":454,"w":294,"h":221,"W":2048,"H":1046},{"name":"Pink","url":"/collections/pink-tiles","sheet":"colour","x":1671,"y":454,"w":294,"h":221,"W":2048,"H":1046},{"name":"Green","url":"/collections/green-tiles","sheet":"colour","x":405,"y":760,"w":294,"h":221,"W":2048,"H":1046},{"name":"Red / Terracotta","url":"/collections/red-tiles","sheet":"colour","x":722,"y":760,"w":294,"h":221,"W":2048,"H":1046},{"name":"Gold","url":"/collections/gold-tiles","sheet":"colour","x":1038,"y":760,"w":294,"h":221,"W":2048,"H":1046},{"name":"Silver","url":"/collections/silver-tiles","sheet":"colour","x":1355,"y":760,"w":294,"h":221,"W":2048,"H":1046},{"name":"Multicolour","url":"/collections/multicolor-tiles","sheet":"colour","x":1671,"y":760,"w":294,"h":221,"W":2048,"H":1046}],"size":[{"name":"75 x 150mm","url":"/collections/75x150mm-tiles","sheet":"size","x":405,"y":152,"w":294,"h":221,"W":2048,"H":1356},{"name":"75 x 300mm","url":"/collections/75x300mm-tiles","sheet":"size","x":722,"y":152,"w":294,"h":221,"W":2048,"H":1356},{"name":"300 x 300mm","url":"/collections/300x300mm-tiles","sheet":"size","x":1038,"y":152,"w":294,"h":221,"W":2048,"H":1356},{"name":"300 x 450mm","url":"/collections/300x450mm-tiles","sheet":"size","x":1355,"y":152,"w":294,"h":221,"W":2048,"H":1356},{"name":"300 x 600mm","url":"/collections/300x600mm-tiles","sheet":"size","x":1671,"y":152,"w":294,"h":221,"W":2048,"H":1356},{"name":"400 x 400mm","url":"/collections/400x400mm-tiles","sheet":"size","x":405,"y":457,"w":294,"h":221,"W":2048,"H":1356},{"name":"450 x 450mm","url":"/collections/450x450mm-tiles","sheet":"size","x":722,"y":457,"w":294,"h":221,"W":2048,"H":1356},{"name":"450 x 900mm","url":"/collections/450x900mm-tiles","sheet":"size","x":1038,"y":457,"w":294,"h":221,"W":2048,"H":1356},{"name":"500 x 500mm","url":"/collections/500x500mm-tiles","sheet":"size","x":1355,"y":457,"w":294,"h":221,"W":2048,"H":1356},{"name":"600 x 600mm","url":"/collections/600x600mm-tiles","sheet":"size","x":1671,"y":457,"w":294,"h":221,"W":2048,"H":1356},{"name":"600 x 1200mm","url":"/collections/600x1200mm-tiles","sheet":"size","x":405,"y":764,"w":294,"h":221,"W":2048,"H":1356},{"name":"750 x 1500mm","url":"/collections/750x1500mm-tiles","sheet":"size","x":722,"y":764,"w":294,"h":221,"W":2048,"H":1356},{"name":"900 x 900mm","url":"/collections/900x900mm-tiles","sheet":"size","x":1038,"y":764,"w":294,"h":221,"W":2048,"H":1356},{"name":"1200 x 1200mm","url":"/collections/1200x1200mm-tiles","sheet":"size","x":1355,"y":764,"w":294,"h":221,"W":2048,"H":1356},{"name":"Small Tiles","url":"/collections/small-tiles","sheet":"size","x":1671,"y":764,"w":294,"h":221,"W":2048,"H":1356},{"name":"Large Tiles","url":"/collections/large-tiles","sheet":"size","x":405,"y":1069,"w":294,"h":221,"W":2048,"H":1356}],"material":[{"name":"Ceramic Tiles","url":"/collections/ceramic-tiles","sheet":"material","x":405,"y":136,"w":294,"h":221,"W":2048,"H":740},{"name":"Porcelain Tiles","url":"/collections/porcelain-tiles","sheet":"material","x":722,"y":136,"w":294,"h":221,"W":2048,"H":740},{"name":"Mosaic Tiles","url":"/collections/mosaic-tiles","sheet":"material","x":1038,"y":136,"w":294,"h":221,"W":2048,"H":740},{"name":"Natural Stones","url":"/collections/natural-stones","sheet":"material","x":1355,"y":136,"w":294,"h":221,"W":2048,"H":740},{"name":"Pavers & Coping Tiles","url":"/collections/paver-and-coping","sheet":"material","x":1671,"y":136,"w":294,"h":221,"W":2048,"H":740},{"name":"Porcelain Panel","url":"/collections/porcelain-panels","sheet":"material","x":405,"y":442,"w":294,"h":221,"W":2048,"H":740}],"style":[{"name":"Classic Marble","url":"/collections/marble-look-tiles","sheet":"look","x":1038,"y":142,"w":294,"h":221,"W":2048,"H":787},{"name":"Natural Stone","url":"/collections/stone-look-tiles","sheet":"look","x":1671,"y":142,"w":294,"h":221,"W":2048,"H":787},{"name":"Contemporary Concrete","url":"/collections/concrete-look-tiles","sheet":"look","x":405,"y":447,"w":294,"h":221,"W":2048,"H":787},{"name":"Artisan Handmade","url":"/collections/hand-made-tiles","sheet":"look","x":722,"y":142,"w":294,"h":221,"W":2048,"H":787},{"name":"Statement Pattern","url":"/collections/pattern-tiles","sheet":"look","x":1355,"y":142,"w":294,"h":221,"W":2048,"H":787},{"name":"Warm Timber","url":"/collections/timber-look-tiles","sheet":"look","x":1038,"y":447,"w":294,"h":221,"W":2048,"H":787},{"name":"Timeless Travertine","url":"/collections/travertine-look-tiles","sheet":"look","x":1355,"y":447,"w":294,"h":221,"W":2048,"H":787},{"name":"Modern Terrazzo","url":"/collections/terrazzo-look-tiles","sheet":"look","x":722,"y":447,"w":294,"h":221,"W":2048,"H":787}]},"categories":[["look","Shop by Look","Explore textures, patterns and finishes to find the perfect look for your space."],["area","Shop by Area","Find tiles for every area of your home, from bathroom walls to outdoor spaces."],["colour","Shop by Colour","Find the right shade, from timeless neutrals to expressive colours."],["size","Shop by Size","Explore tile formats, from small feature tiles to large-format porcelain."],["material","Shop by Material","Choose the right tile material for your design and application."],["style","Shop by Style","Find a design direction for your home, from timeless classics to contemporary finishes."]]};
+  const create=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text)node.textContent=text;return node;};
+  let instance=0;
+  function install(){
+    document.querySelectorAll('li.gm-level-0.gm-has-submenu').forEach(item=>{
+      const anchor=item.querySelector(':scope > a');
+      if(!anchor||anchor.getAttribute('title')!=='Tiles')return;
+      const submenu=item.querySelector(':scope > .gm-submenu');
+      if(!submenu||submenu.querySelector(':scope > .vt-tiles-visual'))return;
+      const previousGrid=submenu.querySelector(':scope > .gm-grid');
+      if(!previousGrid)return;
+      const id='vt-tile-menu-'+(++instance), mobile=item.classList.contains('gm-hidden-desktop');
+      const box=create('div','vt-tiles-visual');box.setAttribute('aria-label','Shop Tiles');
+      const side=create('div','vt-tiles-side');side.append(create('p','vt-tiles-side-title','Shop Tiles'));
+      const choices=create('div','vt-tiles-choices');choices.setAttribute('role','tablist');choices.setAttribute('aria-label','Shop tiles categories');if(!mobile)choices.setAttribute('aria-orientation','vertical');
+      const main=create('div','vt-tiles-main');main.id=id;main.setAttribute('role','tabpanel');
+      const title=create('h2','vt-tiles-title'),description=create('p','vt-tiles-description'),cards=create('div','vt-tiles-cards');main.append(title,description,cards);
+      const btns=[];
+      const direct=(label,url,klass)=>{const a=create('a','vt-tiles-direct'+(klass?' '+klass:''),label);a.href=url;return a;};
+      side.append(direct('Shop All Tiles','/collections/tiles'));side.append(choices);
+      const extras=create('div','vt-tiles-extra');extras.append(direct('New Arrivals','/collections/new-arrivals'),direct('Clearance','/collections/clearance','vt-tiles-clearance'));side.append(extras);
+      let active='';
+      function render(key){
+        if(active===key)return;const section=cfg.categories.find(c=>c[0]===key);if(!section)return;active=key;
+        title.textContent=section[1];description.textContent=section[2];cards.replaceChildren();
+        btns.forEach(b=>{const selected=b.dataset.category===key;b.setAttribute('aria-selected',String(selected));b.tabIndex=selected?0:-1;});
+        main.setAttribute('aria-labelledby',id+'-'+key);
+        cfg.groups[key].forEach(card=>{
+          const a=create('a','vt-tiles-card');a.href=card.url;
+          const pic=create('span','vt-tiles-image');pic.setAttribute('aria-hidden','true');
+          const asset=cfg.assets[card.sheet];if(asset){pic.style.backgroundImage='url("'+asset+'&width=1600")';pic.style.backgroundSize=(card.W/(card.w-2)*100)+'% '+(card.H/(card.h-2)*100)+'%';pic.style.backgroundPosition=((card.x+1)/(card.W-card.w+2)*100)+'% '+((card.y+1)/(card.H-card.h+2)*100)+'%';}
+          a.append(pic,create('span','vt-tiles-label',card.name));cards.append(a);
+        });
+      }
+      cfg.categories.forEach(([key,label])=>{const b=create('button','vt-tiles-choice',label);b.type='button';b.dataset.category=key;b.id=id+'-'+key;b.setAttribute('role','tab');b.setAttribute('aria-controls',id);b.setAttribute('aria-selected','false');b.tabIndex=-1;b.addEventListener('click',e=>{e.stopPropagation();render(key);});if(!mobile)b.addEventListener('pointerenter',()=>render(key));b.addEventListener('keydown',e=>{const cur=btns.indexOf(b),delta=e.key==='ArrowDown'||e.key==='ArrowRight'?1:e.key==='ArrowUp'||e.key==='ArrowLeft'?-1:0;if(delta||e.key==='Home'||e.key==='End'){e.preventDefault();e.stopPropagation();const next=e.key==='Home'?btns[0]:e.key==='End'?btns[btns.length-1]:btns[(cur+delta+btns.length)%btns.length];render(next.dataset.category);next.focus();}});btns.push(b);choices.append(b);});
+      box.append(side,main);submenu.append(box);render('look');submenu.classList.add('vt-tile-menu-ready');
+    });
+  }
+  let queued=false;const run=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;install();});};
+  install();const observer=new MutationObserver(records=>{if(records.some(r=>Array.from(r.addedNodes).some(n=>n.nodeType===1&&(n.matches?.('.gm-menu,.gm-level-0,.gm-submenu')||n.querySelector?.('.gm-menu,.gm-level-0,.gm-submenu')))))run();});observer.observe(document.body,{childList:true,subtree:true});
+  window.addEventListener('resize',run,{passive:true});document.addEventListener('shopify:section:load',run);
+})();
+</script>
+<!-- End VICTiles visual Tiles menu -->
   </body>
 </html>
 
