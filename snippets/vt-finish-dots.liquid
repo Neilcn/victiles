@@ -2,7 +2,10 @@
   Small colour dots on a product card: every finish of the same product.
   Reads the colour group that the LinkedOption app stores on the product, so new colours appear by themselves.
   products_1 holds live products: drafts are left out and links are always current.
-  Shows nothing when there is no colour group, or when a value is not a metal or plain finish.
+  1. Colour-only groups whose values are all known finishes: shows the group as it is.
+  2. Any other group (size + colour, or a value this list does not know): shows the products that have
+     the same title apart from the finish, using the bath.finish field.
+  Shows nothing when neither gives two or more finishes.
   Accepts: product
 {%- endcomment -%}
 {%- liquid
@@ -22,9 +25,14 @@
         {%- if vt_pid == q.id -%}{%- assign vt_val = p.value -%}{%- break -%}{%- endif -%}
       {%- endfor -%}
       {%- assign vt_total = vt_total | plus: 1 -%}
-      {%- assign vt_last = vt_val | downcase | strip | split: ' ' | last -%}
+      {%- assign vt_low = vt_val | downcase | strip -%}
+      {%- assign vt_last = vt_low | split: ' ' | last -%}
       {%- assign vt_probe = ',' | append: vt_last | append: ',' -%}
-      {%- if vt_last != blank and vt_known contains vt_probe -%}{%- assign vt_good = vt_good | plus: 1 -%}{%- endif -%}
+      {%- if vt_last != blank and vt_known contains vt_probe -%}
+        {%- assign vt_good = vt_good | plus: 1 -%}
+      {%- elsif vt_low == 'gunmetal grey' or vt_low == 'gun metal grey' -%}
+        {%- assign vt_good = vt_good | plus: 1 -%}
+      {%- endif -%}
       <a
         class="vt-dots__item{% if q.id == product.id %} is-current{% endif %}{% if vt_total > 6 %} vt-dots__item--extra{% endif %}"
         href="{{ q.url }}"
@@ -35,7 +43,39 @@
     {%- endfor -%}
   {%- endif -%}
 {%- endcapture -%}
+{%- assign vt_show = false -%}
 {%- if vt_total > 1 and vt_good == vt_total -%}
+  {%- assign vt_show = true -%}
+{%- elsif vt_live.count > 1 -%}
+  {%- assign vt_fin = product.metafields.bath.finish.value -%}
+  {%- if vt_fin != blank and product.title contains vt_fin -%}
+    {%- assign vt_base = product.title | replace: vt_fin, '' | handleize -%}
+    {%- assign vt_total = 0 -%}
+    {%- assign vt_seen = '|' -%}
+    {%- capture vt_items -%}
+      {%- for q in vt_live -%}
+        {%- assign vt_qfin = q.metafields.bath.finish.value -%}
+        {%- if vt_qfin == blank -%}{%- continue -%}{%- endif -%}
+        {%- if vt_qfin == vt_fin and q.id != product.id -%}{%- continue -%}{%- endif -%}
+        {%- assign vt_qbase = q.title | replace: vt_qfin, '' | handleize -%}
+        {%- if vt_qbase != vt_base -%}{%- continue -%}{%- endif -%}
+        {%- assign vt_qkey = '|' | append: vt_qfin | append: '|' -%}
+        {%- if vt_seen contains vt_qkey -%}{%- continue -%}{%- endif -%}
+        {%- assign vt_seen = vt_seen | append: vt_qfin | append: '|' -%}
+        {%- assign vt_total = vt_total | plus: 1 -%}
+        <a
+          class="vt-dots__item{% if q.id == product.id %} is-current{% endif %}{% if vt_total > 6 %} vt-dots__item--extra{% endif %}"
+          href="{{ q.url }}"
+          title="{{ vt_qfin | escape }}"
+          aria-label="{{ vt_qfin | escape }}"
+          {% if q.id == product.id %}aria-current="true"{% endif %}
+        ><span class="card__finish-dot vt-fin--{{ vt_qfin | handleize }}"></span></a>
+      {%- endfor -%}
+    {%- endcapture -%}
+    {%- if vt_total > 1 -%}{%- assign vt_show = true -%}{%- endif -%}
+  {%- endif -%}
+{%- endif -%}
+{%- if vt_show -%}
   <div class="vt-dots" role="group" aria-label="Available finishes">
     {{- vt_items -}}
     {%- if vt_total > 6 -%}<span class="vt-dots__more" aria-hidden="true">+{{ vt_total | minus: 6 }}</span>{%- endif -%}

@@ -375,6 +375,16 @@ body li.gm-item[data-gmmi="1"] {
   .vt-dots__more { display: block; }
 }
 .card__finish-dot[class*="copper"] { display: block; background: linear-gradient(135deg, #dba588 0%, #b06f4d 50%, #c98b69 70%, #8d5336 100%); }
+/* Solid colours and timber looks used by sinks, basins and cabinets */
+.card__finish-dot[class*="stainless"] { display: block; background: linear-gradient(135deg, #e3e5e6 0%, #a9adb0 45%, #cfd2d4 60%, #8f9396 100%); }
+.card__finish-dot[class*="concrete-grey"], .card__finish-dot[class*="matte-grey"] { display: block; background: linear-gradient(135deg, #a5a5a1 0%, #82827e 100%); }
+.card__finish-dot[class*="walnut"] { display: block; background: linear-gradient(135deg, #9a6f4c 0%, #6b4529 60%, #84593a 100%); }
+.card__finish-dot[class*="forest-green"] { display: block; background: #4d5440; }
+.card__finish-dot[class*="matte-green"] { display: block; background: #8fc9ab; }
+.card__finish-dot[class*="dark-blue"] { display: block; background: #434a63; }
+.card__finish-dot[class*="light-blue"] { display: block; background: #5c93b8; }
+.card__finish-dot[class*="pink"] { display: block; background: #e79a9b; }
+.card__finish-dot[class*="khaki"] { display: block; background: #cfae93; }
 /* Two-tone finishes */
 .card__finish-dot[class*="chrome-and-black"], .card__finish-dot[class*="black-and-chrome"] { background: linear-gradient(135deg, #d5d8da 50%, #1c1c1c 50%); }
 .card__finish-dot[class*="black-and-rose-gold"] { background: linear-gradient(135deg, #1c1c1c 50%, #c98f73 50%); }
