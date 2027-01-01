@@ -31,8 +31,8 @@
         "announcement_dzfXyR": {
           "type": "announcement",
           "settings": {
-            "text": "Contact Us",
-            "link": "https://victiles.com.au/pages/contact"
+            "text": "1300 569065",
+            "link": "tel:1300569065"
           }
         }
       },
