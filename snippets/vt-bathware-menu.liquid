@@ -6,6 +6,7 @@
   Pictures: listed by collection handle below. A collection that is not listed
   uses its own collection picture. A * in front means a room photo that fills the frame.
 {%- endcomment -%}
+{%- render 'vt-bath-extra' -%}
 {%- assign vt_menu = linklists['bathwares-dropdown'] -%}
 {%- if vt_menu.links.size > 0 -%}
 <script type="application/json" id="vt-bathware-data">
@@ -14,7 +15,7 @@
   {%- case cat.title -%}
     {%- when 'Mixer Taps' -%}{%- assign icon = '1764129222_0.svg' -%}
     {%- when 'Showers' -%}{%- assign icon = '1764842361_0.svg' -%}
-    {%- when 'Shower Screen', 'Shower Screens & Bases' -%}{%- assign icon = '1764842245_0.svg' -%}
+    {%- when 'Shower Screen', 'Shower Screens & Bases', 'Screens & Bases' -%}{%- assign icon = '1764842245_0.svg' -%}
     {%- when 'Basins' -%}{%- assign icon = '1764835452_0.svg' -%}
     {%- when 'Toilets' -%}{%- assign icon = '1764844592_0.svg' -%}
     {%- when 'Vanity' -%}{%- assign icon = '1764845473_0.svg' -%}
@@ -183,12 +184,13 @@
   /* Computer: categories on the left, pictures on the right */
   function desktop(id){
     const box=make('div','vt-tiles-visual vt-photo-menu vt-bathware-visual'),side=make('div','vt-tiles-side'),choices=make('div','vt-tiles-choices'),main=make('div','vt-tiles-main'),cards=make('div','vt-tiles-cards'),buttons=[];let selected=-1;
-    box.setAttribute('aria-label','Shop Bathware');choices.setAttribute('role','tablist');choices.setAttribute('aria-label','Bathware categories');choices.setAttribute('aria-orientation','vertical');main.id=id;main.setAttribute('role','tabpanel');const more=make('a','vt-bath-more');main.append(cards,more);
+    box.setAttribute('aria-label','Shop Bathware');choices.setAttribute('role','tablist');choices.setAttribute('aria-label','Bathware categories');choices.setAttribute('aria-orientation','vertical');main.id=id;main.setAttribute('role','tabpanel');const more=make('a','vt-bath-more');const extra=make('div','vt-bx');main.append(cards,extra);
     function render(i){
       if(i===selected||!data.cats[i])return;selected=i;
       buttons.forEach((b,j)=>{b.setAttribute('aria-selected',String(i===j));b.tabIndex=i===j?0:-1;});
       main.setAttribute('aria-labelledby',buttons[i].id);
       more.hidden=!data.cats[i].u;more.textContent='Shop All '+data.cats[i].n+' \u203a';more.setAttribute('href',data.cats[i].u);
+      extra.replaceChildren(...(window.vtBathExtra?window.vtBathExtra(data.cats[i].u,more):[more]));
       cards.replaceChildren();
       data.cats[i].items.forEach(x=>{const a=anchor('vt-tiles-card','',x.u),frame=make('span','vt-tiles-image vt-photo-product'+(x.c?' vt-photo-fill':''));if(x.p){const m=make('img','vt-product-image');m.loading='lazy';m.src=x.p;m.alt='';m.decoding='async';frame.append(m);}a.append(frame,make('span','vt-tiles-label',x.n));cards.append(a);});
     }

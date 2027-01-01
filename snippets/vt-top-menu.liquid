@@ -28,7 +28,6 @@
 .vt-top-menu>li.gm-has-submenu>.gm-target{padding-right:5px}
 .vt-top-menu .vt-top-arrow{width:34px;height:50px;margin-right:0;padding-right:12px}
 .vt-top-menu .gm-submenu{position:absolute;top:100%;left:0;right:0;z-index:1000;width:79.38%;max-width:1389px;margin:0 auto}
-.vt-top-menu>li.gm-active>.gm-submenu{animation:vt-top-in .18s ease-out}
 }
 @media(max-width:1199.98px){
 .wt-drawer--nav .mega-menu,.wt-drawer--nav .wt-page-nav-mega,.wt-drawer--nav .wt-page-nav-mega__aside{background:#000!important;color:#fff!important}
@@ -60,7 +59,14 @@ html body .vt-top-menu .gm-submenu .vt-bath-more{margin:20px 0 0!important}
 html body .vt-top-menu .vt-photo-product,html body .vt-top-menu .vt-ba-pic{background-color:#f0f0f0}
 html body .vt-top-menu .vt-ba-head,html body .vt-top-menu .vt-ba-all{transition:none}
 @media(hover:hover){html body .vt-top-menu .vt-ba-head:hover,html body .vt-top-menu .vt-ba-all:hover{background:#fcebed;color:#d10015!important}}
-@keyframes vt-top-in{from{opacity:0}}
+/* Same letter weight when chosen, so names never move; no "Shop All" row on a computer */
+@media(min-width:1200px){
+html body .vt-top-menu .gm-submenu .vt-tiles-side .vt-tiles-choice,html body .vt-top-menu .gm-submenu .vt-tiles-side .vt-tiles-choice[aria-selected=true]{font-weight:500!important;white-space:nowrap}
+html body .vt-top-menu .gm-submenu .vt-tiles-side>.vt-tiles-direct{display:none}
+}
+/* Grey picture frame: the white of a product picture is toned to the same grey, without blending */
+html body .vt-top-menu .vt-photo-product,html body .vt-top-menu .vt-ba-pic{background:#f0f0f0!important}
+html body .vt-top-menu .vt-photo-product:not(.vt-photo-fill)>.vt-product-image,html body .vt-top-menu .vt-ba-pic:not(.vt-ba-full) img{mix-blend-mode:normal!important;filter:brightness(.9412)}
 @media(prefers-reduced-motion:reduce){.vt-top-menu>li.gm-active>.gm-submenu{animation:none}}
 </style>
 <ul class="wt-page-nav-mega__list wt-page-nav-mega__list--center gm-menu vt-top-menu">

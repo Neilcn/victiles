@@ -1,0 +1,87 @@
+{%- comment -%}
+  Bathwares menu on a computer: the "By Colour" and "By Brand" rows under the pictures.
+  Every colour and brand opens the collection with that filter already ticked.
+  colours: colour code -> name, filter values (similar colours are joined), swatch.
+  rows: category -> colour groups [label, collection, colour codes] and brand names.
+  Parts that come in other colours than the main product have their own group.
+  Only brands whose filter shows all of their products are listed.
+  logos: put a brand's logo file (Content > Files) here and it replaces the name.
+{%- endcomment -%}
+<script>
+(function(){
+  const M='gid://shopify/Metaobject/';
+  const colours={
+    ch:['Chrome',['115836747913'],'linear-gradient(135deg,#f7f8f9,#b4b9bd 38%,#eef0f1 55%,#83898e)'],
+    ss:['Stainless',['115836747913','107077664905'],'linear-gradient(135deg,#eceeef,#b9bdc0 40%,#dfe2e3 58%,#94999d)'],
+    bk:['Black',['107079073929','123769913481'],'linear-gradient(135deg,#4a4a4a,#1c1c1c 55%,#0d0d0d)'],
+    wh:['White',['107429200009','123376369801','123527135369'],'#fff'],
+    gy:['Grey',['115649904777','119747051657'],'#8b8c8c'],
+    ni:['Nickel',['115785695369','338556453001'],'linear-gradient(135deg,#e0dcd6,#b3ada5 50%,#cfcac3 70%,#98928a)'],
+    gm:['Gunmetal',['115788480649'],'linear-gradient(135deg,#8b8e91,#55585b 50%,#74777a 70%,#3b3d40)'],
+    gd:['Gold',['123854454921','115788382345','348050653321'],'linear-gradient(135deg,#efe3b4,#cdb873 50%,#e2d39a 70%,#ab9650)'],
+    bz:['Bronze',['123932082313','156169732233'],'linear-gradient(135deg,#c5a497,#95705f 50%,#b18d7e 70%,#785547)'],
+    br:['Brass',['135718731913','195354329225'],'linear-gradient(135deg,#c2a668,#8d7238 50%,#ab8f52 70%,#6d5626)'],
+    gp:['Graphite',['135709917321'],'linear-gradient(135deg,#6d6a68,#3e3b3a 50%,#565251 70%,#292726)'],
+    cu:['Copper',['234006216841','181278343305'],'linear-gradient(135deg,#e0a688,#b87052 50%,#d39478 70%,#98573b)'],
+    ok:['Oak',['123976614025','323935076489','323935273097','347879866505','347879833737'],'repeating-linear-gradient(95deg,#cfa874 0 3px,#c49a63 3px 5px,#d6b283 5px 8px)'],
+    wn:['Walnut',['120101208201','109494501513'],'repeating-linear-gradient(95deg,#7a5238 0 3px,#694430 3px 5px,#865d41 5px 8px)']
+  };
+  const brands={'Nero':'123930804361','Aquaperla':'115785859209','Norico':'119529177225','Carysil':'119744495753','ZENMO':'148696006793','Noveen':'235861508233','Oceano':'213744091273','Convex Glass':'123846459529','Aruza':'123376271497'};
+  const logos={};
+  const all='ch,bk,wh,ni,gm,gd,bz,br,gp,cu';
+  const rows={
+    'mixer-taps':{c:[['','mixer-taps',all]],b:'Nero,Aquaperla,Norico,Carysil'},
+    'showers':{c:[['','showers',all]],b:'Nero,Aquaperla'},
+    'shower-screens-panels':{c:[['','shower-screens-panels','ch,bk,ni,gm,gd,bz,br']],b:'Convex Glass,Nero,Oceano'},
+    'basins-wastes':{c:[['Basins','basins-wastes','wh,bk,gy'],['Wastes','basin-wastes','ch,bk,ni,gm,gd,bz,cu']],b:'Nero,Aquaperla,Norico'},
+    'toilets':{c:[['Toilets','toilets','wh,bk'],['Flush Plates','cisterns-flush-plates','ch,bk,ni,gm,gd,bz,br,gp']],b:'Nero'},
+    'vanity':{c:[['','vanity','wh,bk,gy,ok,wn']],b:'Convex Glass,Carysil'},
+    'mirrors':{c:[['','mirrors','bk,wh,ni,gm,gd']],b:'Carysil'},
+    'bath-spas':{c:[['Baths','bath-spas','wh,bk'],['Wastes','bath-wastes','ch,bk,wh,ni,gm,gd,bz,br']],b:'Nero'},
+    'sinks-accessories':{c:[['','sinks-accessories','ss,wh,bk,gy,gm,gd']],b:'Carysil,Nero'},
+    'heating':{c:[['','heating','wh,bk']],b:'ThermoGroup'},
+    'bathroom-accessories':{c:[['','bathroom-accessories',all]],b:'Nero,Aquaperla'}
+  };
+  const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e;};
+  const link=(handle,key,ids)=>'/collections/'+handle+'?'+ids.map(i=>key+'='+encodeURIComponent(M+i)).join('&');
+  const line=(label,body)=>{const r=el('div','vt-bx-row');r.append(el('span','vt-bx-label',label),body);return r;};
+  window.vtBathExtra=function(url,more){
+    const handle=(url||'').split('/collections/').pop().split('?')[0],row=rows[handle],out=el('div','vt-bx-rows');
+    if(!row)return [more];
+    const sw=el('div','vt-bx-colours');
+    row.c.forEach(g=>{
+      const box=el('div','vt-bx-group');if(g[0])box.append(el('span','vt-bx-group-name',g[0]));
+      g[2].split(',').forEach(k=>{const c=colours[k],a=el('a','vt-bx-colour'),dot=el('span','vt-bx-dot');a.setAttribute('href',link(g[1],'filter.v.t.shopify.color-pattern',c[1]));dot.style.background=c[2];if(k==='wh')dot.classList.add('is-light');a.append(dot,el('span','',c[0]));box.append(a);});
+      sw.append(box);
+    });
+    const br=el('div','vt-bx-brands');
+    row.b.split(',').forEach(n=>{const a=el('a','vt-bx-brand');a.setAttribute('href',brands[n]?link(handle,'filter.p.m.custom.brands',[brands[n]]):'/collections/vendors?q='+encodeURIComponent(n));if(logos[n]){const i=el('img');i.loading='lazy';i.src=logos[n];i.alt=n;a.append(i);}else a.textContent=n;br.append(a);});
+    br.append(more);
+    out.append(line('By Colour',sw),line('By Brand',br));
+    return [out];
+  };
+})();
+</script>
+<style>
+@media(min-width:1200px){
+html body .vt-top-menu .vt-bathware-visual .vt-tiles-main{align-self:stretch;display:flex;flex-direction:column}
+html body .vt-top-menu .vt-bathware-visual .vt-tiles-image{aspect-ratio:3/2}
+html body .vt-top-menu .vt-bathware-visual .vt-bx{margin-top:auto;padding-top:18px}
+.vt-bx-rows{border-top:1px solid #e3e3e3;padding-top:14px;display:grid;gap:12px}
+.vt-bx-row{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center}
+.vt-bx-label{font-size:13px;font-weight:700;color:#171717}
+.vt-bx-colours,.vt-bx-group,.vt-bx-brands{display:flex;flex-wrap:wrap;align-items:center}
+.vt-bx-group+.vt-bx-group{margin-left:10px;padding-left:14px;border-left:1px solid #e3e3e3}
+.vt-bx-group-name{max-width:48px;margin-right:6px;font-size:12px;line-height:14px;color:#666}
+html body .vt-top-menu a.vt-bx-colour{display:flex;flex-direction:column;align-items:center;gap:4px;width:54px;padding:2px 0;font-size:11px;font-weight:500;line-height:14px;color:#444}
+.vt-bx-dot{width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.vt-bx-dot.is-light{box-shadow:inset 0 0 0 1px #bbb}
+html body .vt-top-menu a.vt-bx-colour:hover{color:#d10015}
+html body .vt-top-menu a.vt-bx-colour:hover .vt-bx-dot{box-shadow:0 0 0 2px #fff,0 0 0 3.5px #d10015}
+.vt-bx-brands{gap:8px}
+html body .vt-top-menu a.vt-bx-brand{display:flex;align-items:center;justify-content:center;height:30px;min-width:64px;padding:0 12px;border:1px solid #dedede;background:#fff;color:#222;font-size:12.5px;font-weight:600;line-height:1;letter-spacing:.02em}
+html body .vt-top-menu a.vt-bx-brand img{display:block;max-width:90px;height:16px;object-fit:contain}
+html body .vt-top-menu a.vt-bx-brand:hover{border-color:#d10015;background:#fcebed;color:#d10015}
+html body .vt-top-menu .gm-submenu .vt-bx-brands .vt-bath-more{margin:0 0 0 auto!important;white-space:nowrap}
+}
+</style>
