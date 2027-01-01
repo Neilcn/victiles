@@ -26,111 +26,90 @@
   }
 </style>
 
-<div
-  data-section-id="{{ section.id }}"
-  class="wt-featured-collection wt-featured-collection--recommendation wt-slider {% if section.settings.disable_on_mobile %}wt-featured-collection--disable-on-mobile{% endif %}"
->
-  <product-recommendations
-    class="related-products page-width section-{{ section.id }}-padding isolate{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %} {% if settings.disabled_animations_on_mobile %} disabled-on-mobile {% endif %}"
-    data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ section.settings.products_to_show }}"
-  >
-    {% if section.settings.heading.size > 0 %}
-      {% if section.settings.disable_on_mobile %}<div class="disable-on-mobile">{% endif %}
-      {% render 'headline', title: section.settings.heading %}
-      {% if section.settings.disable_on_mobile %}</div>{% endif %}
-    {% endif %}
-    <!-- Slider main container -->
-    <slideshow-section class="wt-slider {% if section.settings.make_products_full_width %} wt-slider--full {% endif %}">
-      <div
-        data-swiper
-        class="wt-slider__container--featured {% if section.settings.make_products_full_width %} wt-slider__container--full {% endif %}"
-      >
-        <!-- Additional required wrapper -->
-        <div data-swiper-container>
-          <!-- Slides -->
-          {% if recommendations.performed and recommendations.products_count > 0 %}
-            {% for recommendation in recommendations.products %}
-              <div
-                data-swiper-slide
-                {% if settings.animations %}
-                  data-cascade
-                  style="--animation-order: {{ forloop.index }};"
-                  class="{% if settings.animations %} scroll-trigger animate--slide-in {% endif %} {% if settings.disabled_animations_on_mobile %} disabled-on-mobile {% endif %}"
-                {% endif %}
-              >
-                {% if section.settings.show_secondary_image_on_hover and recommendation.images[1] %}
-                  {% assign image_hover = recommendation.images[1] %}
-                {% else %}
-                  {% assign image_hover = null %}
-                {% endif %}
-              {%- capture vt_brand -%}{%- render 'vt-brand', product: recommendation -%}{%- endcapture -%}
-                {% render 'card',
-                  card_product: recommendation,
-                  img: recommendation.featured_media,
-                  img_hover: image_hover,
-                  media_aspect_ratio: section.settings.image_ratio,
-                  text_alignment: section.settings.text_alignment,
-                  title: recommendation.title,
-                  subtitle: vt_brand,
-                  product: recommendation,
-                  rating: section.settings.show_product_rating,
-                  reviews: recommendation.metafields.reviews,
-                  variants: recommendation.variants,
-                  product_options: recommendation.options,
-                  options: false,
-                  url: recommendation.url
-                %}
-              </div>
-            {%- endfor -%}
-          {% endif %}
-        </div>
-        <!-- Add Arrows -->
-        <div class="swiper-button-next wt-slider__nav-btn wt-slider__nav-next wt-slider__nav-next--featured">
-          {% render 'icons', id: 'arrow-right' %}
-        </div>
-        <div class="swiper-button-prev wt-slider__nav-btn wt-slider__nav-prev wt-slider__nav-prev--featured">
-          {% render 'icons', id: 'arrow-left' %}
-        </div>
-
-        <!-- If we need scrollbar -->
-        <div
-          class="swiper-scrollbar wt-slider__scrollbar wt-slider__scrollbar--featured {% if section.settings.make_products_full_width %} wt-slider__scrollbar--full {% endif %}"
-        ></div>
-        <script data-swiper-configuration type="text/json">
-          {
-            "slidesPerView": "auto",
-            "spaceBetween": 8,
-            "freeMode": false,
-            "speed": 150,
-            "grabCursor": false,
-            "paginationType": "bullets",
-            "breakpoints": {
-              "320": {
-                "slidesPerView": {{ section.settings.number_of_column_mobile }},
-                "slidesPerGroup":  {{ section.settings.number_of_column_mobile | floor }},
-                "spaceBetween": 8
-              },
-              "900": {
-                "slidesPerView": {{ section.settings.number_of_column_desktop }},
-                "slidesPerGroup": {{ section.settings.number_of_column_desktop }},
-                "spaceBetween": 16
-              }
-            },
-            "navigation": {
-              "nextEl": ".wt-slider__nav-next--featured",
-              "prevEl": ".wt-slider__nav-prev--featured"
-            },
-            "scrollbar": {
-              "el": ".wt-slider__scrollbar--featured",
-              "draggable": true
-            },
-            "pagination": false
-          }
-        </script>
-      </div>
-    </slideshow-section>
-  </product-recommendations>
+{%- assign vt_series_field = product.metafields.custom.collection_new -%}
+{%- if vt_series_field.type contains 'list.' -%}
+  {%- assign vt_series = vt_series_field.value | first -%}
+{%- else -%}
+  {%- assign vt_series = vt_series_field.value -%}
+{%- endif -%}
+<style>
+  #vt-series-{{ section.id }}[hidden],#vt-series-{{ section.id }} [hidden]{display:none!important}
+  #vt-series-{{ section.id }} .vt-series-rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;padding:2px 0 14px;align-items:stretch}
+  #vt-series-{{ section.id }} .vt-series-item{flex:0 0 calc((100% - {{ section.settings.number_of_column_desktop | minus: 1 | times: 16 }}px)/{{ section.settings.number_of_column_desktop }});min-width:0;scroll-snap-align:start}
+  #vt-series-{{ section.id }} .vt-series-nav{display:flex;justify-content:flex-end;gap:8px;margin:0 0 8px}
+  #vt-series-{{ section.id }} .vt-series-nav button{border:1px solid #dedbd5;background:#fff;color:inherit;padding:7px 14px;cursor:pointer;font-size:20px;line-height:1}
+  #vt-series-{{ section.id }} .vt-series-nav button:disabled{opacity:.4;cursor:default}
+  #vt-series-{{ section.id }} .vt-series-fallback{display:block;text-decoration:none;color:inherit;text-align:{{ section.settings.text_alignment }};font-weight:500;line-height:1.45}
+  #vt-series-{{ section.id }} .vt-series-fallback img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#f4f1ec;margin-bottom:10px}
+  #vt-series-{{ section.id }} .vt-series-item .card__img{width:100%}
+  #vt-series-{{ section.id }} .vt-series-loading{color:#666;font-size:14px;text-align:center;padding:12px 0}
+  @media(max-width:899px){#vt-series-{{ section.id }} .vt-series-rail{gap:8px}#vt-series-{{ section.id }} .vt-series-item{flex-basis:calc((100% - {{ section.settings.number_of_column_mobile | minus: 1 | times: 8 }}px)/{{ section.settings.number_of_column_mobile }})}}
+</style>
+<div id="vt-series-{{ section.id }}" class="wt-featured-collection wt-featured-collection--recommendation wt-slider" data-section-id="{{ section.id }}" data-vt-series-id="{{ vt_series.system.id | escape }}" data-vt-series-raw="{{ vt_series_field | escape }}" data-vt-series-handle="{{ vt_series.system.handle | escape }}" data-vt-series-name="{{ vt_series.name.value | default: vt_series.title.value | default: product.metafields.tile.collection.value | escape }}" data-vt-current="{{ product.handle | escape }}" data-vt-limit="{{ section.settings.products_to_show }}">
+  <div class="related-products page-width section-{{ section.id }}-padding isolate">
+    {%- if section.settings.heading.size > 0 -%}{% render 'headline', title: section.settings.heading %}{%- endif -%}
+    <div class="vt-series-loading" aria-live="polite">Finding products from the same collection…</div>
+    <div hidden data-vt-series-collections>{% for vt_c in product.collections %}<span data-url="{{ vt_c.url | escape }}" data-count="{{ vt_c.products_count }}" data-handle="{{ vt_c.handle | escape }}"></span>{% endfor %}</div>
+    <div class="vt-series-nav" hidden><button type="button" data-vt-prev aria-label="Previous products">‹</button><button type="button" data-vt-next aria-label="Next products">›</button></div>
+    <div class="vt-series-rail" role="list" tabindex="0" aria-label="Products in the same collection"></div>
+  </div>
 </div>
+<script>
+(function(){
+  const root = document.getElementById('vt-series-{{ section.id }}');
+  if (!root || root.dataset.vtInitialized) return;
+  root.dataset.vtInitialized = 'true';
+  const rail = root.querySelector('.vt-series-rail'), nav = root.querySelector('.vt-series-nav'), loading = root.querySelector('.vt-series-loading');
+  const limit = Math.max(2, Math.min(12, Number(root.dataset.vtLimit)||10));
+  const current = root.dataset.vtCurrent, seen = new Set([current]);
+  const key = 'filter.v.t.custom.collection_new';
+  const vals = [root.dataset.vtSeriesId,root.dataset.vtSeriesRaw].filter(Boolean).join(' ');
+  const gidMatch = vals.match(/gid:\/\/shopify\/Metaobject\/([0-9]+)/i);
+  const bareId = (root.dataset.vtSeriesId||'').match(/^\d+$/);
+  let gid = gidMatch ? gidMatch[0] : bareId ? 'gid://shopify/Metaobject/'+bareId[0] : '';
+  const normalized = v => String(v||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const expectedHandle = normalized(root.dataset.vtSeriesHandle || root.dataset.vtSeriesName);
+  const getHandle = href => { try {const u=new URL(href,location.origin); return u.origin===location.origin && u.pathname.includes('/products/') ? u.pathname.split('/products/')[1].split('/')[0] : ''; } catch(e){return '';} };
+  const collections = [...root.querySelectorAll('[data-vt-series-collections] span')].map(e=>({url:e.dataset.url,count:Number(e.dataset.count),handle:e.dataset.handle})).filter(x=>x.url&&x.count>1&&x.count<=5000&&!/avada|best[-_ ]?sell|top[-_ ]?sell|clearance|new-arrival|sample|sale(?:-|$)/i.test(x.handle)).sort((a,b)=>b.count-a.count);
+  function syncNav(){const over = rail.scrollWidth > rail.clientWidth+4; nav.hidden = !over; root.querySelector('[data-vt-prev]').disabled = rail.scrollLeft < 2; root.querySelector('[data-vt-next]').disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth-3;}
+  function appendCard(node,handle){if(!handle||seen.has(handle)||seen.size>limit)return;const wrap=document.createElement('div');wrap.className='vt-series-item';wrap.setAttribute('role','listitem');wrap.append(node);rail.append(wrap);seen.add(handle);}
+  function htmlFor(url){return fetch(url,{credentials:'same-origin',headers:{'Accept':'text/html'}}).then(r=>{if(!r.ok)throw new Error('Collection unavailable');return r.text();}).then(s=>new DOMParser().parseFromString(s,'text/html'));}
+  async function loadCollection(item){
+    if(!gid && !expectedHandle)return;
+    let url=new URL(item.url,location.origin); if(url.origin!==location.origin)return;
+    if(!gid){const unfiltered=await htmlFor(url);const match=[...unfiltered.querySelectorAll('input[name="'+key+'"]')].find(x=>normalized(x.closest('label')?.querySelector('.form-checkbox__label')?.childNodes[0]?.textContent)===expectedHandle);if(!match)return;gid=match.value;}
+    if(!/^gid:\/\/shopify\/Metaobject\/\d+$/.test(gid))return;
+    url.searchParams.set(key,gid);
+    const doc=await htmlFor(url);
+    const active=[...doc.querySelectorAll('input[name="'+key+'"]:checked')].some(x=>x.value===gid);
+    if(!active)return;
+    for(const row of doc.querySelectorAll('#product-grid > *')){
+      if(seen.size>limit)break;
+      const link=row.querySelector('.card__picture-container a[href*="/products/"]')||row.querySelector('a[href*="/products/"]'); const handle=getHandle(link?.getAttribute('href'));if(!handle||seen.has(handle))continue;
+      const card=row.querySelector('color-swatch')||row.querySelector('.card__container');if(!card)continue;
+      const clone=document.importNode(card,true);clone.querySelectorAll('script').forEach(x=>x.remove());
+      appendCard(clone,handle);
+    }
+  }
+  async function linkedFallback(){
+    let linked=document.querySelector('#king-linked-options-section');if(!linked)return;
+    if(linked.getAttribute('data-loaded')!=='true')await new Promise(resolve=>{let obs=new MutationObserver(()=>{if(linked.getAttribute('data-loaded')==='true'){obs.disconnect();resolve();}});obs.observe(linked,{attributes:true,childList:true,subtree:true});setTimeout(()=>{obs.disconnect();resolve();},1600);});
+    const options=[...linked.querySelectorAll('a[href*="/products/"][data-accessible="1"]')];
+    for(const a of options){if(seen.size>limit)break;const handle=getHandle(a.getAttribute('href'));if(!handle||seen.has(handle))continue;const img=a.querySelector('img');const title=a.getAttribute('aria-label')||a.querySelector('.lv-option-name')?.textContent.trim();if(!title||!img?.getAttribute('src'))continue;
+      const card=document.createElement('a');card.className='vt-series-fallback';card.href=a.href;const pic=document.createElement('img');pic.src=img.getAttribute('src');pic.alt=title;pic.loading='lazy';const caption=document.createElement('span');caption.textContent=title;card.append(pic,caption);appendCard(card,handle);
+    }
+  }
+  async function start(){
+    try{for(const item of collections.slice(0,3)){if(!gid&&!expectedHandle)break;await loadCollection(item);if(seen.size>1)break;}}catch(e){/* use linked options if the collection cannot be loaded */}
+    if(seen.size===1){try{await linkedFallback();}catch(e){}}
+    loading.hidden=true;
+    if(seen.size===1){root.hidden=true;return;}
+    syncNav();rail.addEventListener('scroll',syncNav,{passive:true});window.addEventListener('resize',syncNav,{passive:true});
+    root.querySelector('[data-vt-prev]').addEventListener('click',()=>rail.scrollBy({left:-rail.clientWidth,behavior:'smooth'}));root.querySelector('[data-vt-next]').addEventListener('click',()=>rail.scrollBy({left:rail.clientWidth,behavior:'smooth'}));
+  }
+  if('IntersectionObserver' in window){const io=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){io.disconnect();start();}},{rootMargin:'900px'});io.observe(root);}else start();
+})();
+</script>
 
 {% schema %}
 {
