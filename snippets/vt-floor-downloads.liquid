@@ -1,0 +1,111 @@
+{%- comment -%}
+  Download tab of a floor. The guides customers need show as covers; test reports and data sheets
+  are folded into one short list. A file made for another thickness, pattern or species is left out.
+  To add or change files: Content > Metaobjects > Installation guide. The file name decides the group,
+  such as "Installation Guide - Prestige" or "Fire Test - Prestige 15mm Floating".
+{%- endcomment -%}
+{%- liquid
+  assign f = product.metafields.floor
+  assign mm = product.metafields.tile.thickness_mm.value | append: '~' | remove: '.0~' | remove: '~' | append: 'mm'
+  assign seen = '|'
+  assign tech_count = 0
+-%}
+{%- capture tech -%}
+  {%- for item in product.metafields.custom.installation_guide.value -%}
+    {%- liquid
+      if item.pdf_file == blank
+        continue
+      endif
+      assign name = item.file_name | append: ''
+      assign low = name | downcase
+      if low contains 'install' or low contains 'warranty' or low contains 'care' or low contains 'brochure'
+        continue
+      endif
+      assign key = '|' | append: item.system.handle | append: '|'
+      if seen contains key
+        continue
+      endif
+      assign series = name | split: ' - ' | last
+      if series contains 'mm'
+        unless series contains mm
+          continue
+        endunless
+      endif
+      if series contains 'White Ash Colours' or series contains 'Red Oak Colours'
+        assign wood = series | remove: ' Colours'
+        unless f.species.value contains wood
+          continue
+        endunless
+      endif
+      assign seen = seen | append: item.system.handle | append: '|'
+      assign tech_count = tech_count | plus: 1
+      assign title = name | split: ' - ' | first
+      assign title = title | replace: 'VOC Floorscore', 'VOC' | replace: 'Acoustic Report', 'Acoustic Test' | remove: ' P3'
+      if title contains 'Test'
+        assign title = title | append: ' Report'
+      elsif title == 'VOC'
+        assign title = 'VOC Emissions Report'
+      elsif title == 'Specification' or title == 'Specification Data Sheet'
+        assign title = 'Specification Sheet'
+      endif
+      if series contains 'Floating'
+        assign title = title | append: ' (floating)'
+      elsif series contains 'Direct Fix'
+        assign title = title | append: ' (glued down)'
+      endif
+      assign url = item.pdf_file | file_url
+    -%}
+    <li><a href="{{ url }}" target="_blank" rel="noopener"><span>{{ title | escape }}</span><span class="vt-files__type">PDF</span><span class="visually-hidden">(opens in a new tab)</span></a></li>
+  {%- endfor -%}
+{%- endcapture -%}
+<div class="vt-docs vt-docs--many vt-docs--floor">
+  {%- assign groups = 'install,warranty,care,brochure' | split: ',' -%}
+  {%- for group in groups -%}
+    {%- for item in product.metafields.custom.installation_guide.value -%}
+      {%- liquid
+        if item.pdf_file == blank
+          continue
+        endif
+        assign name = item.file_name | append: ''
+        assign low = name | downcase
+        unless low contains group
+          continue
+        endunless
+        assign key = '|' | append: item.system.handle | append: '|'
+        if seen contains key
+          continue
+        endif
+        assign title = name | split: ' - ' | first | replace: 'Floor Care', 'Floor Care Guide'
+        if low contains 'herringbone' or low contains 'parquetry'
+          if f.pattern.value == 'Plank'
+            continue
+          endif
+          assign title = title | append: ' (herringbone)'
+          if low contains 'parquetry'
+            assign title = title | replace: '(herringbone)', '(parquetry)'
+          endif
+        endif
+        assign seen = seen | append: item.system.handle | append: '|'
+        assign url = item.pdf_file | file_url
+        assign style = ''
+        assign a = 'Product'
+        assign b = 'Brochure'
+        if group == 'install'
+          assign a = 'Installation'
+          assign b = 'Guide'
+        elsif group == 'warranty'
+          assign style = 'bath-warranty'
+        elsif group == 'care'
+          assign style = 'care'
+        endif
+      -%}
+      {%- render 'vt-doc-card', url: url, title: title, style: style, cover_a: a, cover_b: b -%}
+    {%- endfor -%}
+  {%- endfor -%}
+</div>
+{%- if tech_count > 0 -%}
+  <details class="vt-fold">
+    <summary class="vt-fold__head">Test reports and data sheets ({{ tech_count }})</summary>
+    <ul class="vt-files">{{ tech }}</ul>
+  </details>
+{%- endif -%}

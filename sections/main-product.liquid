@@ -835,6 +835,10 @@
                     {%- endif -%}
                     {%- comment -%} Unified bathroom layout: the bath fields are filled in and the description no longer repeats the Specifications. {%- endcomment -%}
                     {%- assign vt_bath = false -%}
+                    {%- assign vt_floor = false -%}
+                    {%- if request.page_type == 'product' and product.metafields.floor.floor_type.value != blank and product.metafields.floor.width_mm.value != blank -%}
+                      {%- assign vt_floor = true -%}
+                    {%- endif -%}
                     {%- if request.page_type == 'product' and product.metafields.bath.product_type.value != blank -%}
                       {%- unless product.description contains 'Specifications<' or product.description contains 'Specifications:' -%}
                         {%- assign vt_bath = true -%}
@@ -1039,6 +1043,7 @@
                             {%- render 'vt-series-link', product: product -%}
                             </div>
                             {%- if vt_bath -%}{%- render 'vt-bath-facts', product: product -%}{%- endif -%}
+                            {%- if vt_floor -%}{%- render 'vt-floor-facts', product: product -%}{%- endif -%}
                             {%- if show_vanity_intro -%}
                               <div class="vanity-series-intro" not-quick-add>
                                 {%- if use_avia_layout -%}
@@ -1133,7 +1138,7 @@
 
               {%- when 'collapsible_tab_dawn' -%}
                 <div class="product__accordion accordion quick-add-hidden" {{ block.shopify_attributes }}>
-                  <details id="Details-{{ block.id }}-{{ section.id }}"{% if bathware_pdp and block.settings.heading == "Description" %} open{% elsif vt_bath and block.settings.heading == "Specifications" %} open{% endif %}>
+                  <details id="Details-{{ block.id }}-{{ section.id }}"{% if bathware_pdp and block.settings.heading == "Description" %} open{% elsif block.settings.heading == "Specifications" and vt_bath or vt_floor %} open{% endif %}>
                     <summary>
                       <div class="summary__title">
                         {% render 'icon-accordion', icon: block.settings.icon %}
@@ -1154,11 +1159,13 @@
                         {%- endunless -%}
                       
                       {% elsif  block.settings.heading == "Download" %}
-                        {% render 'product-downloads', product: product %}
+                        {%- if vt_floor and product.metafields.custom.installation_guide.value != blank -%}{% render 'vt-floor-downloads', product: product %}{%- else -%}{% render 'product-downloads', product: product %}{%- endif -%}
                       {% elsif  block.settings.heading == "Specifications" %}
                         {%- capture vt_tile -%}{%- render 'vt-is-tile', product: product -%}{%- endcapture -%}
                         {%- if vt_tile contains 'yes' -%}
                           {% render 'vt-tile-specs', product: product %}
+                        {%- elsif vt_floor -%}
+                          {% render 'vt-floor-specs', product: product %}
                         {%- elsif vt_bath -%}
                           {% render 'vt-bath-specs', product: product %}
                         {%- else -%}
@@ -1604,7 +1611,7 @@
       <p id="conversion-text">Equals to <span id="conversion-value">0</span> boxes</p>
       <a href="#" id="open-tile-calculator">
         <!-- Icon here -->
-        How many tiles will I need?
+        {% if product.type contains 'Flooring' %}How much flooring will I need?{% else %}How many tiles will I need?{% endif %}
       </a>
     </div>
 

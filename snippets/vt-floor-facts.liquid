@@ -1,0 +1,44 @@
+{%- comment -%}
+  Key facts of a floor, shown under the price. Values come from the "floor" and "tile" metafields,
+  so the Specifications always agree with it.
+{%- endcomment -%}
+{%- liquid
+  assign f = product.metafields.floor
+  assign thick = product.metafields.tile.thickness_mm.value | append: '~' | remove: '.0~' | remove: '~'
+  assign size = f.length_mm.value | append: ' × ' | append: f.width_mm.value
+  if thick != blank
+    assign size = size | append: ' × ' | append: thick
+  endif
+  assign size = size | append: ' mm'
+
+  assign wear = ''
+  if f.veneer_mm.value != blank
+    assign wear = f.veneer_mm.value | append: '~' | remove: '.0~' | remove: '~' | append: ' mm real timber top layer'
+    if f.floor_type.value == 'Bamboo'
+      assign wear = wear | replace: 'real timber', 'bamboo'
+    endif
+  elsif f.wear_layer_mm.value != blank
+    assign wear = f.wear_layer_mm.value | append: '~' | remove: '.0~' | remove: '~' | append: ' mm wear layer'
+  elsif f.ac_rating.value != blank
+    assign wear = f.ac_rating.value | append: ' wear rating'
+  endif
+  if f.water_resistance.value != blank
+    assign water = f.water_resistance.value
+    if wear != blank
+      assign water = water | downcase
+      assign wear = wear | append: ', ' | append: water
+    else
+      assign wear = water
+    endif
+  endif
+
+  assign methods = f.install_method.value | join: ' or ' | downcase | replace: 'direct stick', 'glue down' | capitalize
+  if methods != blank
+    assign methods = methods | append: ' installation'
+  endif
+-%}
+<ul class="vt-bath-facts" not-quick-add>
+  <li>{{ size | escape }}</li>
+  {%- if wear != blank -%}<li>{{ wear | escape }}</li>{%- endif -%}
+  {%- if methods != blank -%}<li>{{ methods | escape }}</li>{%- endif -%}
+</ul>

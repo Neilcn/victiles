@@ -92,3 +92,19 @@ a.vt-doc:hover .vt-doc__get { color: #db0311; }
 .vt-docs--many .vt-doc__cover svg { width: 38px; }
 .accordion__content .vt-docs--many a.vt-doc { padding: 8px 16px 8px 8px; }
 .vt-docs--many .vt-doc__title { font-size: 15px; }
+/* Flooring: the less used specifications and files are folded away */
+.accordion__content .vt-fold { margin: 0; border-bottom: 1px solid #e4e1dc; color: #1c1c1c; }
+.accordion__content .vt-specs__grid + .vt-fold, .accordion__content .vt-docs + .vt-fold { margin-top: 8px; }
+.accordion__content summary.vt-fold__head { position: relative; display: block; padding: 14px 32px 14px 0; font-size: 15px; font-weight: 600; line-height: 1.4; cursor: pointer; list-style: none; }
+.vt-fold__head::-webkit-details-marker { display: none; }
+.vt-fold__head::after { content: ""; position: absolute; right: 8px; top: 50%; width: 8px; height: 8px; margin-top: -6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); }
+.vt-fold[open] > .vt-fold__head::after { margin-top: -2px; transform: rotate(225deg); }
+.vt-fold__head:hover { color: #db0311; }
+.vt-fold__head:focus-visible { outline: 2px solid #db0311; outline-offset: 2px; }
+.accordion__content ul.vt-files { margin: 0; padding: 0 0 8px; list-style: none; }
+.accordion__content .vt-files li { margin: 0; padding: 0; list-style: none; }
+.accordion__content .vt-files li::before, .accordion__content .vt-files li::marker { content: none; }
+.accordion__content .vt-files a { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 8px 10px 0; border-top: 1px solid #e9e6e1; color: #1c1c1c; font-size: 15px; line-height: 1.4; text-decoration: none; }
+.accordion__content .vt-files a:hover span:first-child { text-decoration: underline; text-underline-offset: 3px; }
+.vt-files__type { color: #6a6661; font-size: 13px; }
+@media screen and (min-width: 990px) { .vt-docs--floor { grid-template-columns: 1fr 1fr; } }

@@ -1,0 +1,106 @@
+{%- comment -%}
+  Specifications of a floor: the facts people compare in a grid, the rest in two folded groups.
+  A line without a value is left out. Values come from the "floor" and "tile" metafields
+  and the product's category metafields.
+{%- endcomment -%}
+{%- liquid
+  assign f = product.metafields.floor
+  assign t = product.metafields.tile
+
+  assign type = f.floor_type.value
+  if f.pattern.value != blank
+    assign pattern = f.pattern.value | downcase
+    assign type = type | append: ', ' | append: pattern
+  endif
+
+  assign size = f.length_mm.value | append: ' × ' | append: f.width_mm.value
+  if t.thickness_mm.value != blank
+    assign thick = t.thickness_mm.value | append: '~' | remove: '.0~' | remove: '~'
+    assign size = size | append: ' × ' | append: thick
+  endif
+  assign size = size | append: ' mm'
+
+  assign top_label = 'Wear layer'
+  assign top = ''
+  if f.veneer_mm.value != blank
+    assign top = f.veneer_mm.value | append: '~' | remove: '.0~' | remove: '~' | append: ' mm'
+    assign top_label = 'Timber top layer'
+    if f.floor_type.value == 'Bamboo'
+      assign top_label = 'Bamboo top layer'
+    endif
+  elsif f.wear_layer_mm.value != blank
+    assign top = f.wear_layer_mm.value | append: '~' | remove: '.0~' | remove: '~' | append: ' mm'
+  elsif f.ac_rating.value != blank
+    assign top_label = 'Wear rating'
+    assign top = f.ac_rating.value
+  endif
+
+  assign slip = t.slip_rating_p.value
+  if t.slip_rating_r.value != blank
+    if slip != blank
+      assign slip = slip | append: ' / '
+    endif
+    assign slip = slip | append: t.slip_rating_r.value
+  endif
+
+  assign box = ''
+  if product.metafields.custom.coefficient.value != blank
+    assign box = product.metafields.custom.coefficient.value | append: ' m²'
+    if t.pieces_per_box.value != blank
+      assign box = box | append: ' (' | append: t.pieces_per_box.value | append: ' boards)'
+    endif
+  endif
+  assign kg = ''
+  if t.box_weight_kg.value != blank
+    assign kg = t.box_weight_kg.value | append: '~' | remove: '.0~' | remove: '~' | append: ' kg'
+  endif
+  assign methods = f.install_method.value | join: ' or ' | replace: 'Direct stick', 'Glue down' | replace: 'or Glue', 'or glue'
+-%}
+<div class="vt-specs vt-floor-specs">
+  <dl class="vt-specs__grid">
+    {%- render 'vt-spec-text', label: 'Type', text: type -%}
+    {%- render 'vt-spec-text', label: 'Board size', text: size -%}
+    {%- render 'vt-spec-text', label: 'Species or look', text: f.species.value -%}
+    {%- render 'vt-spec-cell', field: product.metafields.shopify['color-pattern'], key: 'color-pattern', label: 'Colour' -%}
+    {%- render 'vt-spec-text', label: top_label, text: top -%}
+    {%- render 'vt-spec-cell', field: product.metafields.shopify['finish'], key: 'finish', label: 'Finish' -%}
+    {%- render 'vt-spec-text', label: 'Water resistance', text: f.water_resistance.value -%}
+    {%- render 'vt-spec-text', label: 'Installation', text: methods -%}
+    {%- render 'vt-spec-text', label: 'Residential warranty', text: f.warranty_residential.value -%}
+    {%- render 'vt-spec-text', label: 'Per box', text: box -%}
+  </dl>
+  {%- capture build -%}
+    {%- render 'vt-spec-text', label: 'Grade', text: f.grade.value -%}
+    {%- render 'vt-spec-text', label: 'Texture', text: f.surface_texture.value -%}
+    {%- render 'vt-spec-text', label: 'Board lengths', text: f.nested_lengths.value -%}
+    {%- render 'vt-spec-text', label: 'Core', text: f.core.value -%}
+    {%- render 'vt-spec-text', label: 'Joint', text: f.joint.value -%}
+    {%- render 'vt-spec-text', label: 'Bevel', text: f.bevel.value -%}
+    {%- render 'vt-spec-text', label: 'Attached underlay', text: f.underlay_attached.value -%}
+    {%- render 'vt-spec-text', label: 'Underfloor heating', text: f.underfloor_heating.value -%}
+    {%- render 'vt-spec-text', label: 'Bathrooms and wet areas', text: f.wet_area.value -%}
+    {%- render 'vt-spec-text', label: 'Box weight', text: kg -%}
+  {%- endcapture -%}
+  {%- capture tests -%}
+    {%- render 'vt-spec-text', label: 'Structural warranty', text: f.warranty_structural.value -%}
+    {%- render 'vt-spec-text', label: 'Commercial warranty', text: f.warranty_commercial.value -%}
+    {%- if top_label != 'Wear rating' -%}{%- render 'vt-spec-text', label: 'Wear rating', text: f.ac_rating.value -%}{%- endif -%}
+    {%- render 'vt-spec-text', label: 'Slip rating', text: slip -%}
+    {%- render 'vt-spec-text', label: 'Acoustic rating', text: f.acoustic_rating.value -%}
+    {%- render 'vt-spec-text', label: 'Hardness (Janka)', text: f.janka.value -%}
+    {%- render 'vt-spec-text', label: 'Fire test (CHF)', text: f.fire_chf.value -%}
+    {%- render 'vt-spec-text', label: 'VOC emissions', text: f.voc.value -%}
+  {%- endcapture -%}
+  {%- if build contains '<dt' -%}
+    <details class="vt-fold">
+      <summary class="vt-fold__head">Construction and installation</summary>
+      <dl class="vt-bath-specs">{{ build }}</dl>
+    </details>
+  {%- endif -%}
+  {%- if tests contains '<dt' -%}
+    <details class="vt-fold">
+      <summary class="vt-fold__head">Warranty and test results</summary>
+      <dl class="vt-bath-specs">{{ tests }}</dl>
+    </details>
+  {%- endif -%}
+</div>
