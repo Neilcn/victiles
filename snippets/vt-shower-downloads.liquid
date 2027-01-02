@@ -1,0 +1,32 @@
+{%- comment -%}
+  Download tab of a shower screen: specification sheet, measuring guide, then the supplier's warranty and care guide
+  when they exist (entries "warranty-" or "care-" + vendor in Content > Metaobjects > Installation guide).
+  Accepts: product
+{%- endcomment -%}
+{%- assign ser = product.metafields.shower.series.value -%}
+{%- assign vendor = product.vendor | handleize -%}
+<div class="vt-docs">
+  {%- if ser.spec_sheet.value != blank -%}
+    {%- assign vt_url = ser.spec_sheet | file_url -%}
+    {%- assign vt_title = ser.name.value | append: ' Specification Sheet' -%}
+    {%- render 'vt-doc-card', url: vt_url, title: vt_title, note: 'Sizes, glass, hardware and finishes.', style: 'shower-spec' -%}
+  {%- endif -%}
+  {%- if ser.measure_guide.value != blank -%}
+    {%- assign vt_url = ser.measure_guide | file_url -%}
+    {%- render 'vt-doc-card', url: vt_url, title: 'Shower Screen Measuring Guide', note: 'Six steps to get your size right.', style: 'shower-measure' -%}
+  {%- endif -%}
+  {%- assign vt_handle = 'warranty-' | append: vendor -%}
+  {%- assign item = metaobjects.installation_guide[vt_handle] -%}
+  {%- if item.pdf_file != blank -%}
+    {%- assign vt_url = item.pdf_file | file_url -%}
+    {%- assign vt_title = product.vendor | append: ' Warranty' -%}
+    {%- render 'vt-doc-card', url: vt_url, title: vt_title, note: 'Warranty periods, terms and how to claim.', style: 'bath-warranty' -%}
+  {%- endif -%}
+  {%- assign vt_handle = 'care-' | append: vendor -%}
+  {%- assign item = metaobjects.installation_guide[vt_handle] -%}
+  {%- if item.pdf_file != blank -%}
+    {%- assign vt_url = item.pdf_file | file_url -%}
+    {%- assign vt_title = product.vendor | append: ' Care Guide' -%}
+    {%- render 'vt-doc-card', url: vt_url, title: vt_title, note: 'Cleaning and maintenance.', style: 'care' -%}
+  {%- endif -%}
+</div>

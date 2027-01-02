@@ -1,0 +1,89 @@
+/* VICTILES shower screen builder  */
+.vt-sb { display: block; color: #1c1c1c; margin: 18px 0 28px; font-size: 15px; line-height: 1.45; }
+.vt-sb [hidden] { display: none !important; }
+.vt-sb__price { font-size: 30px; font-weight: 700; line-height: 1.2; margin: 0; }
+.vt-sb__price small { font-size: 14px; font-weight: 400; color: #5f5b56; }
+.vt-sb__step { border: 0; border-top: 1px solid #e4e1dc; margin: 18px 0 0; padding: 16px 0 0; min-width: 0; width: 100%; }
+.vt-sb__label { display: block; float: left; width: 100%; padding: 0; margin: 0 0 10px; font-size: 16px; font-weight: 600; }
+.vt-sb__label ~ * { clear: both; }
+.vt-sb__label span { font-weight: 400; color: #5f5b56; }
+.vt-sb__cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.vt-sb__card { position: relative; display: block; cursor: pointer; }
+.vt-sb__card input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.vt-sb__box { display: block; height: 100%; border: 1px solid #cfcac3; border-radius: 6px; overflow: hidden; background: #fff; }
+.vt-sb__card input:checked + .vt-sb__box { border-color: #1c1c1c; box-shadow: inset 0 0 0 1px #1c1c1c; }
+.vt-sb__card input:focus-visible + .vt-sb__box { outline: 3px solid #1c1c1c; outline-offset: 2px; }
+.vt-sb__card img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; margin: 0; }
+.vt-sb__text { display: block; padding: 10px 12px 12px; }
+.vt-sb__text b { display: block; font-weight: 600; }
+.vt-sb__text small { display: block; font-size: 13px; color: #5f5b56; }
+.vt-sb__finishes { display: flex; flex-wrap: wrap; gap: 8px; }
+.vt-sb__finish { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 14px 6px 8px; border: 1px solid #cfcac3; border-radius: 6px; color: #1c1c1c !important; text-decoration: none !important; background: #fff; }
+.vt-sb__finish[aria-current] { border-color: #1c1c1c; box-shadow: inset 0 0 0 1px #1c1c1c; font-weight: 600; }
+.vt-sb__finish:focus-visible { outline: 3px solid #1c1c1c; outline-offset: 2px; }
+.vt-sb__dot { width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(0,0,0,.2); flex: none; }
+.vt-sb__dot--chrome { background: linear-gradient(135deg,#f5f5f6,#a9adb2 55%,#eceded); }
+.vt-sb__dot--black { background: #161616; }
+.vt-sb__dot--gun-metal { background: linear-gradient(135deg,#7a7a78,#3c3c3b); }
+.vt-sb__dot--brushed-nickel { background: linear-gradient(135deg,#d3cec3,#98938a); }
+.vt-sb__dot--brushed-gold { background: linear-gradient(135deg,#e2c080,#a97f3b); }
+.vt-sb__measure { display: grid; grid-template-columns: 150px 1fr; gap: 18px; align-items: start; }
+.vt-sb__plan { background: #f6f4f1; border-radius: 6px; padding: 8px; }
+.vt-sb__plan svg { display: block; width: 100%; height: auto; }
+.vt-sb__field + .vt-sb__field { margin-top: 14px; }
+.vt-sb__field label { display: block; font-weight: 600; margin: 0 0 4px; font-size: 15px; }
+.vt-sb__input { display: flex; align-items: center; max-width: 220px; border: 1px solid #8d8882; border-radius: 6px; background: #fff; }
+.vt-sb__input:focus-within { outline: 3px solid #1c1c1c; outline-offset: 1px; }
+.vt-sb__input input { flex: 1; min-width: 0; height: 46px; border: 0; background: none; padding: 0 12px; font: inherit; font-size: 16px; color: inherit; outline: 0; box-shadow: none; }
+.vt-sb__input span { padding-right: 12px; color: #5f5b56; }
+.vt-sb__note { margin: 5px 0 0; font-size: 13px; color: #5f5b56; }
+.vt-sb__note.is-ok { color: #1f6b33; }
+.vt-sb__note.is-bad { color: #b3141c; }
+.vt-sb__tip { margin: 12px 0 0; font-size: 13px; color: #5f5b56; }
+.vt-sb__sum { margin: 20px 0 0; padding: 14px 16px; background: #f6f4f1; border-radius: 6px; }
+.vt-sb__row { display: flex; justify-content: space-between; gap: 16px; padding: 3px 0; }
+.vt-sb__row--total { border-top: 1px solid #d9d5cf; margin-top: 8px; padding-top: 10px; font-size: 18px; font-weight: 700; }
+.vt-sb__btn { display: block; width: 100%; min-height: 52px; margin: 14px 0 0; border: 0; border-radius: 6px; background: #1c1c1c; color: #fff; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+.vt-sb__btn:hover { background: #000; }
+.vt-sb__btn:focus-visible { outline: 3px solid #1c1c1c; outline-offset: 3px; }
+.vt-sb__btn[aria-busy="true"] { opacity: .6; cursor: progress; }
+.vt-sb__err { margin: 10px 0 0; color: #b3141c; font-weight: 600; }
+@media (max-width: 480px) {
+  .vt-sb__measure { grid-template-columns: 1fr; gap: 12px; }
+  .vt-sb__plan { max-width: 190px; }
+  .vt-sb__input { max-width: none; }
+}
+sticky-buy-button { display: none !important; }
+.vt-sb__sets { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; }
+.vt-sb__sets button { min-height: 44px; padding: 6px 14px; border: 1px solid #cfcac3; border-radius: 6px; background: #fff; color: #1c1c1c; font: inherit; cursor: pointer; }
+.vt-sb__sets button[aria-pressed="true"] { border-color: #1c1c1c; box-shadow: inset 0 0 0 1px #1c1c1c; font-weight: 600; }
+.vt-sb__sets button:focus-visible { outline: 3px solid #1c1c1c; outline-offset: 2px; }
+.vt-sb__input select { flex: 1; min-width: 0; width: 100%; height: 46px; border: 0; background: none; padding: 0 12px; font: inherit; font-size: 16px; color: inherit; outline: 0; }
+.vt-sb__near { margin: 0 0 14px; padding: 10px 12px; border-radius: 6px; background: #f6f4f1; font-size: 14px; }
+/* Pictures: one room, one background, hardware in the chosen finish */
+.vt-sb { --hw: #8f9499; }
+.vt-sb--black { --hw: #1b1b1b; }
+.vt-sb--gun-metal { --hw: #54555a; }
+.vt-sb--brushed-nickel { --hw: #a19a8d; }
+.vt-sb--brushed-gold { --hw: #b88d48; }
+.vt-sb__pic { display: block; width: 100%; height: auto; background: #f6f4f1; }
+.vt-sb__pic .w1 { fill: #f1eeea; } .vt-sb__pic .w2 { fill: #e7e3dd; } .vt-sb__pic .w3 { fill: #d3ccc2; } .vt-sb__pic .w4 { fill: #e3ded7; }
+.vt-sb__pic .fl { fill: #d8d2c9; } .vt-sb__pic .e { fill: #f6f4f1; stroke: #d8d2c9; }
+.vt-sb__pic .s { stroke: #a39d95; stroke-width: 3; } .vt-sb__pic .s2 { fill: #a39d95; }
+.vt-sb svg .g { fill: #a9c3c6; fill-opacity: .3; stroke: #7f9ea2; stroke-width: 1; }
+.vt-sb svg .f { stroke: var(--hw); stroke-width: 4; } .vt-sb svg .f2 { stroke: var(--hw); stroke-width: 2.6; }
+.vt-sb svg .h { fill: var(--hw); } .vt-sb svg .c { stroke: var(--hw); stroke-width: 2.4; }
+/* Finish: always one row */
+.vt-sb__finishes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.vt-sb__finish { flex-direction: column; justify-content: flex-start; gap: 6px; min-width: 0; padding: 10px 4px 9px; font-size: 13px; line-height: 1.25; text-align: center; }
+.vt-sb__dot { width: 28px; height: 28px; }
+/* Wall fixing: picture on the right */
+.vt-sb__box--fix { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.vt-sb__fix { flex: none; width: 76px; height: 68px; background: #f6f4f1; }
+.vt-sb .vt-bath-facts { margin: 12px 0 0; padding-left: 20px; list-style: disc; }
+@media (max-width: 480px) {
+  .vt-sb__finishes { gap: 6px; }
+  .vt-sb__finish { font-size: 12px; padding: 9px 2px 8px; }
+  .vt-sb__box--fix .vt-sb__text { padding: 8px 0 8px 10px; }
+  .vt-sb__fix { width: 54px; height: 62px; }
+}

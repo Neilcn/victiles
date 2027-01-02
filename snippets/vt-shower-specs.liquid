@@ -1,0 +1,42 @@
+{%- comment -%}
+  Specifications of a shower screen: one line per fact, the same order for every series.
+  Everything except the colour comes from the product's Shower screen series entry
+  (Content > Metaobjects > Shower screen series). An empty field leaves its line out.
+  Accepts: product
+{%- endcomment -%}
+{%- liquid
+  assign ser = product.metafields.shower.series.value
+  assign own = product.handle | replace: 'gunmetal', 'gun-metal'
+  assign colour = ''
+  assign order = 'Chrome,Black,Gun Metal,Brushed Nickel,Brushed Gold' | split: ','
+  for c in order
+    assign ch = c | handleize
+    if own contains ch
+      assign colour = c
+    endif
+  endfor
+  assign entry = false
+  if ser.door.value == 'entry'
+    assign entry = true
+  endif
+-%}
+<dl class="vt-bath-specs">
+  {%- render 'vt-spec-text', label: 'Series', text: ser.name.value -%}
+  {%- render 'vt-spec-text', label: 'Type', text: ser.screen_type.value -%}
+  {%- render 'vt-spec-text', label: 'Finish', text: colour -%}
+  {%- render 'vt-spec-text', label: 'Glass', text: ser.glass.value -%}
+  {%- render 'vt-spec-text', label: 'Glass height', text: ser.glass_height.value -%}
+  {%- if entry -%}
+    {%- render 'vt-spec-text', label: 'Each side', text: ser.front_width.value -%}
+  {%- else -%}
+    {%- render 'vt-spec-text', label: 'Front width (A)', text: ser.front_width.value -%}
+    {%- render 'vt-spec-text', label: 'Return depth (B)', text: ser.return_depth.value -%}
+  {%- endif -%}
+  {%- render 'vt-spec-text', label: 'Door opening', text: ser.door_opening.value -%}
+  {%- render 'vt-spec-text', label: 'Door side', text: ser.door_side.value -%}
+  {%- render 'vt-spec-text', label: 'Hardware', text: ser.hardware.value -%}
+  {%- render 'vt-spec-text', label: 'Wall fixing', text: ser.wall_fixing.value -%}
+  {%- render 'vt-spec-text', label: 'Water seal', text: ser.water_seal.value -%}
+  {%- render 'vt-spec-text', label: 'Suits', text: ser.suits.value -%}
+  {%- render 'vt-spec-text', label: 'Warranty', text: ser.warranty.value -%}
+</dl>

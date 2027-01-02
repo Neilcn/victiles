@@ -835,7 +835,7 @@
                     {%- endif -%}
                     {%- comment -%} Unified bathroom layout: the bath fields are filled in and the description no longer repeats the Specifications. {%- endcomment -%}
                     {%- assign vt_bath = false -%}
-                    {%- assign vt_floor = false -%}
+                    {%- assign vt_floor = false -%}{%- assign vt_screen = false -%}{%- if template.suffix == 'shower-builder' and product.metafields.shower.series.value != blank -%}{%- assign vt_screen = true -%}{%- endif -%}
                     {%- if request.page_type == 'product' and product.metafields.floor.floor_type.value != blank and product.metafields.floor.width_mm.value != blank -%}
                       {%- assign vt_floor = true -%}
                     {%- endif -%}
@@ -870,7 +870,7 @@
                                 <div class="wt-product__brand wt-product__brand--row">
                                     <span class="wt-product__brand__name">{%- if block.settings.brand == product.vendor -%}{%- render 'vt-brand', product: product -%}{%- else -%}{{ block.settings.brand }}{%- endif -%}</span>
                                 </div>
-                                <div class="vt-titlerow"><h1 class="wt-product__name">{{ product.title }}</h1>{% render 'vt-heart', place: 'title' %}</div>
+                                <div class="vt-titlerow"><h1 class="wt-product__name">{% if template.suffix == 'shower-builder' %}{{ product.title | split: ' Front Only' | first | split: ' Front & Return' | first | remove: ' –' | remove: ' Chrome' | remove: ' Black' | remove: ' Brushed Gold' }}{% else %}{{ product.title }}{% endif %}</h1>{% render 'vt-heart', place: 'title' %}</div>
                             </div>
                         {%- when 'price' -%}
                             <div
@@ -1138,7 +1138,7 @@
 
               {%- when 'collapsible_tab_dawn' -%}
                 <div class="product__accordion accordion quick-add-hidden" {{ block.shopify_attributes }}>
-                  <details id="Details-{{ block.id }}-{{ section.id }}"{% if bathware_pdp and block.settings.heading == "Description" %} open{% elsif block.settings.heading == "Specifications" and vt_bath or vt_floor %} open{% endif %}>
+                  <details id="Details-{{ block.id }}-{{ section.id }}"{% if bathware_pdp and block.settings.heading == "Description" %} open{% elsif block.settings.heading == "Specifications" and vt_bath or vt_floor or vt_screen %} open{% endif %}>
                     <summary>
                       <div class="summary__title">
                         {% render 'icon-accordion', icon: block.settings.icon %}
@@ -1159,12 +1159,12 @@
                         {%- endunless -%}
                       
                       {% elsif  block.settings.heading == "Download" %}
-                        {%- if vt_floor and product.metafields.custom.installation_guide.value != blank -%}{% render 'vt-floor-downloads', product: product %}{%- else -%}{% render 'product-downloads', product: product %}{%- endif -%}
+                        {%- if vt_screen -%}{% render 'vt-shower-downloads', product: product %}{%- elsif vt_floor and product.metafields.custom.installation_guide.value != blank -%}{% render 'vt-floor-downloads', product: product %}{%- else -%}{% render 'product-downloads', product: product %}{%- endif -%}
                       {% elsif  block.settings.heading == "Specifications" %}
                         {%- capture vt_tile -%}{%- render 'vt-is-tile', product: product -%}{%- endcapture -%}
                         {%- if vt_tile contains 'yes' -%}
                           {% render 'vt-tile-specs', product: product %}
-                        {%- elsif vt_floor -%}
+                        {%- elsif vt_screen -%}{% render 'vt-shower-specs', product: product %}{%- elsif vt_floor -%}
                           {% render 'vt-floor-specs', product: product %}
                         {%- elsif vt_bath -%}
                           {% render 'vt-bath-specs', product: product %}
@@ -2484,6 +2484,8 @@ document.addEventListener("DOMContentLoaded", disableSampleQuantityFields);
                                 {%- endif -%}
                             </p>
                         
+                        {%- when 'shower_builder' -%}
+                          {% render 'vt-shower-builder', product: product, block: block %}
                         {% when 'view_collection' %}
                           {%- comment -%} The series link now sits beside the brand name (vt-series-link). {%- endcomment -%}
                           {% when 'promo' %}
@@ -3695,6 +3697,15 @@ document.addEventListener("DOMContentLoaded", disableSampleQuantityFields);
       "type": "sku",
       "name": "t:sections.main-product.blocks.sku.name",
       "limit": 1
+    },
+    {
+      "type": "shower_builder",
+      "name": "Shower screen builder",
+      "limit": 1,
+      "settings": [
+        {"type": "text", "id": "tip", "label": "Measuring tip"},
+        {"type": "text", "id": "help", "label": "Out of range help"}
+      ]
     },
         {
       "type": "view_collection",

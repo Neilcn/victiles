@@ -135,7 +135,7 @@
         </a>
       </cart-remove-button>
       <div class="options">
-  {%- assign allowed_properties = "Unit selected,Wastage included,Number of boxes,Price per box (for reference),Calculated total (m² x price)" | split: "," -%}
+  {%- assign allowed_properties = "Front width,Return depth,Side A,Side B,Fixing,Unit selected,Wastage included,Number of boxes,Price per box (for reference),Calculated total (m² x price)" | split: "," -%}
  {%- if item.properties != blank -%}
   {%- for property in item.properties -%}
     {%- assign key = property.first -%}

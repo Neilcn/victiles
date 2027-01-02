@@ -1,0 +1,998 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "breadcrumbs": {
+      "type": "main-breadcrumbs",
+      "disabled": true,
+      "settings": {
+        "full-width-enabled": true,
+        "text_color": "rgba(0,0,0,0)",
+        "background_color": "rgba(0,0,0,0)",
+        "margin-top": 8,
+        "margin-bottom": 8
+      }
+    },
+    "vt_breadcrumbs": {
+      "type": "product-breadcrumbs",
+      "settings": {
+        "full-width-enabled": false,
+        "margin-top": 8,
+        "margin-bottom": 8
+      }
+    },
+    "175125954834cec904": {
+      "type": "apps",
+      "disabled": true,
+      "settings": {
+        "include_margins": true
+      }
+    },
+    "17497278860a20bda0": {
+      "type": "apps",
+      "disabled": true,
+      "custom_css": [
+        "h2.ga-title.section-title {text-align: center !important;}"
+      ],
+      "settings": {
+        "include_margins": true
+      }
+    },
+    "main": {
+      "type": "main-product",
+      "blocks": {
+        "custom_liquid_mHjxdA": {
+          "type": "custom_liquid",
+          "settings": {
+            "custom_liquid": "{% assign avia_visual_options = false %}\n{% assign avia_preview_config = product.metafields.custom.vanity_option_preview.value %}\n{% if avia_preview_config.enabled == true %}{% assign avia_visual_options = true %}{% endif %}\n{% if product.tags contains 'avia-stone-preview' and product.options contains 'Stone Selection' %}{% assign avia_visual_options = true %}{% endif %}\n{% assign avia_purchase_guard = false %}\n{% if product.options.size > 1 and product.tags contains 'variant-compatibility-guard' %}{% assign avia_purchase_guard = true %}{% endif %}\n{% if avia_purchase_guard or avia_visual_options %}\n<style>\n  [data-variant-guard] input:disabled + label {\n    opacity: .45; cursor: not-allowed; text-decoration: line-through;\n  }\n  [data-variant-guard-blocked=\"true\"] .shopify-payment-button { display: none !important; }\n\n  [data-variant-guard] label[data-stone-option] {\n    display: inline-flex; flex-direction: column; align-items: center;\n    justify-content: center; gap: 4px; width: 96px; max-width: 100%;\n    box-sizing: border-box; padding: 6px; vertical-align: middle;\n    white-space: normal; text-align: center;\n    height: 98px !important; min-height: 98px; overflow: visible;\n  }\n  [data-variant-guard] .stone-option-picture {\n    display: block; width: 60px; height: 60px; object-fit: contain;\n    background: #fff; pointer-events: none; flex: none;\n  }\n{% if avia_visual_options %}\n.avia-option-preview{position:fixed;z-index:10000;width:400px;max-width:calc(100vw - 16px);padding:10px 8px 8px;background:#fff;border:1px solid #ccc;border-radius:3px;box-shadow:0 2px 8px #0002;pointer-events:none;text-align:center;font-size:12px;line-height:1.4;box-sizing:border-box}\n.avia-option-preview[hidden]{display:none!important}\n.avia-option-preview img{display:block;width:100%;height:340px;max-height:calc(100vh - 80px);object-fit:contain;background:#fff;margin-bottom:8px}\n{% endif %}\n</style>\n<script>\n(() => {\n  const section = document.currentScript.closest('.shopify-section');\n  const names = {{ product.options | json }};\n  const variants = {{ product.variants | json }};\n  const purchaseGuardEnabled = {{ avia_purchase_guard | json }};\n\n  const stonePictures = {% if product.vendor == 'Avia' or product.vendor == 'AVIA' or avia_visual_options %}{\n    Phoenix: {flat: {{ 'AVIA-Phoenix-Flat.png' | file_url | json }}, under: {{ 'AVIA-Phoenix-Undermount.png' | file_url | json }}},\n    Esme: {flat: {{ 'AVIA-Esme-Flat.jpg' | file_url | json }}, under: {{ 'AVIA-Esme-Undermount.jpg' | file_url | json }}},\n    Sunny: {flat: {{ 'AVIA-Sunny-Flat.png' | file_url | json }}, under: {{ 'AVIA-Sunny-Undermount.png' | file_url | json }}},\n    Glacier: {flat: {{ 'AVIA-Glacier-Flat.jpg' | file_url | json }}, under: {{ 'AVIA-Glacier-Undermount.jpg' | file_url | json }}}\n  }{% else %}null{% endif %};\n  const visualPreview = {% if avia_visual_options %}{% if avia_preview_config.enabled == true %}{{ avia_preview_config | json }}{% else %}{\"enabled\":true}{% endif %}{% else %}null{% endif %};\n  const cabinetPreview = {% if avia_visual_options %}{{ product.featured_image | image_url: width: 500 | json }}{% else %}null{% endif %};\n  function init() {\n    const root = section && section.querySelector('.wt-product__info');\n    if (!root || root.hasAttribute('data-variant-guard')) return;\n    const inputs = i => Array.from(root.querySelectorAll('variant-options input[type=\"radio\"]')).filter(el => el.name === names[i]);\n    if (names.some((_, i) => !inputs(i).length)) return;\n    if (purchaseGuardEnabled) root.setAttribute('data-variant-guard', '');\n    const selected = () => names.map((_, i) => inputs(i).find(el => el.checked)?.value);\n    const match = values => variants.find(v => v.options.every((value, i) => value === values[i]));\n    let scheduled = false;\n    const setAttribute = (el, key, value) => {\n      if (el.getAttribute(key) !== value) el.setAttribute(key, value);\n    };\n\n    function optionPreview(name, value, top) {\n      if (visualPreview?.combination_previews) {\n        const index = names.indexOf(name);\n        if (index < 0) return null;\n        const current = selected();\n        const eligible = variants.filter(variant => variant.options[index] === value && names.every((optionName, i) =>\n          i === index || (name === 'Top Selection' && optionName === 'Stone Selection') || variant.options[i] === current[i]));\n        const exact = eligible.find(variant => variant.options.every((option, i) => i === index || option === current[i]));\n        const candidate = exact || eligible.find(variant => visualPreview.combination_previews[JSON.stringify(variant.options)]);\n        return candidate ? visualPreview.combination_previews[JSON.stringify(candidate.options)] || null : null;\n      }\n      const under = visualPreview ? /undermount|undermont/i.test(top) : /undermount/i.test(top);\n      const kind = under ? 'under' : 'flat';\n      if (name === 'Stone Selection') {\n        const picture = stonePictures && stonePictures[value];\n        return picture ? {src: picture[kind], text: value + (under ? ' — Stone Top with Undermount Basin' : ' — Flat Stone Top')} : null;\n      }\n      if (!visualPreview || name !== 'Top Selection') return null;\n      if (/cabinet only|no top/i.test(value)) return {src: cabinetPreview, text: value};\n      if (/ceramic/i.test(value) && !/undermount|undermont/i.test(value)) {\n        return visualPreview.ceramic?.[value] || null;\n      }\n      const index = names.indexOf('Stone Selection');\n      const valueSelected = selected()[index];\n      const stone = stonePictures && stonePictures[valueSelected] ? valueSelected : inputs(index).find(el => stonePictures && stonePictures[el.value])?.value;\n      if (/stone/i.test(value) && stone) {\n        const image = optionPreview('Stone Selection', stone, value);\n        return {src: image.src, text: value + ' — ' + stone};\n      }\n      return null;\n    }\n\n    function setupOptionPreview() {\n      if (!visualPreview || root.dataset.aviaOptionPreviewReady) return;\n      root.dataset.aviaOptionPreviewReady = 'true';\n      const popup = document.createElement('div');\n      popup.className = 'avia-option-preview';\n      popup.id = 'avia-option-preview-' + section.id;\n      popup.hidden = true;\n      popup.setAttribute('role', 'tooltip');\n      const image = document.createElement('img');\n      const caption = document.createElement('div');\n      popup.append(image, caption);\n      document.body.append(popup);\n      let active = null;\n      let previousDescription = null;\n      function hide() {\n        popup.hidden = true;\n        if (active) {\n          if (previousDescription === null) active.removeAttribute('aria-describedby');\n          else active.setAttribute('aria-describedby', previousDescription);\n        }\n        active = null;\n      }\n      function position() {\n        if (!active || popup.hidden) return;\n        const r = active.getBoundingClientRect();\n        const enlarge = innerWidth >= 768;\n        const gap = 12;\n        const leftSpace = r.left - gap - 8;\n        const rightSpace = innerWidth - r.right - gap - 8;\n        const side = Math.max(leftSpace, rightSpace);\n        const beside = enlarge && side >= 380;\n        popup.style.width = beside ? Math.min(860, innerWidth * 0.49, side) + 'px' : '400px';\n        image.style.height = beside ? Math.min(680, innerHeight * 0.74, popup.offsetWidth * 0.83) + 'px' : '340px';\n        image.style.maxHeight = 'calc(100vh - 80px)';\n        const {width, height} = popup.getBoundingClientRect();\n        const x = beside\n          ? (leftSpace >= rightSpace ? r.left - gap - width : r.right + gap)\n          : r.left + (r.width - width) / 2;\n        const y = beside ? r.top + (r.height - height) / 2\n          : (r.top >= height + 8 ? r.top - height - 8 : r.bottom + 8);\n        popup.style.left = Math.max(8, Math.min(x, innerWidth - width - 8)) + 'px';\n        popup.style.top = Math.max(8, Math.min(y, innerHeight - height - 8)) + 'px';\n      }\n      function show(label) {\n        const input = document.getElementById(label.htmlFor);\n        if (!input || input.disabled || !['Top Selection', 'Stone Selection'].includes(input.name)) { hide(); return; }\n        const topIndex = names.indexOf('Top Selection');\n        const preview = optionPreview(input.name, input.value, selected()[topIndex]);\n        if (!preview) { hide(); return; }\n        hide();\n        active = label;\n        previousDescription = label.getAttribute('aria-describedby');\n        label.setAttribute('aria-describedby', [previousDescription, popup.id].filter(Boolean).join(' '));\n        image.style.visibility = image.getAttribute('src') === preview.src && image.complete && image.naturalWidth > 0 ? 'visible' : 'hidden';\n        image.src = preview.src;\n        image.alt = preview.text;\n        caption.textContent = preview.text;\n        popup.hidden = false;\n        position();\n      }\n      function labelFor(target) {\n        if (!(target instanceof Element)) return null;\n        const label = target.closest('label[for]');\n        if (label) return label;\n        if (target.matches('input[type=\"radio\"]')) return root.querySelector('label[for=\"' + CSS.escape(target.id) + '\"]');\n        return null;\n      }\n      root.addEventListener('pointerover', event => {\n        if (event.pointerType === 'touch') return;\n        const label = labelFor(event.target);\n        if (label && label !== active) show(label);\n      });\n      root.addEventListener('pointerout', event => { if (active && !active.contains(event.relatedTarget)) hide(); });\n      root.addEventListener('focusin', event => { const label = labelFor(event.target); if (label) show(label); });\n      root.addEventListener('focusout', hide);\n      root.addEventListener('change', hide);\n      document.addEventListener('keydown', event => { if (event.key === 'Escape') hide(); });\n      window.addEventListener('scroll', hide, {passive: true});\n      window.addEventListener('resize', hide);\n      image.addEventListener('load', () => { image.style.visibility = 'visible'; position(); });\n      image.addEventListener('error', hide);\n      section.addEventListener('shopify:section:unload', () => { hide(); popup.remove(); }, {once: true});\n    }\n\n    function renderStonePictures() {\n      const topIndex = names.indexOf('Top Selection');\n      const stoneIndex = names.indexOf('Stone Selection');\n      if (!stonePictures || topIndex < 0 || stoneIndex < 0) return;\n      const top = selected()[topIndex] || '';\n      for (const input of inputs(stoneIndex)) {\n        const label = root.querySelector('label[for=\"' + CSS.escape(input.id) + '\"]');\n        if (!label) continue;\n        setAttribute(label, 'data-stone-option', '');\n        const preview = optionPreview('Stone Selection', input.value, top);\n        if (!preview) {\n          if (visualPreview?.combination_previews) {\n            label.querySelector('.stone-option-picture')?.remove();\n            label.removeAttribute('data-stone-option-image');\n          }\n          continue;\n        }\n        setAttribute(label, 'data-stone-option-image', '');\n        let img = label.querySelector('.stone-option-picture');\n        if (!img) {\n          img = document.createElement('img');\n          img.className = 'stone-option-picture';\n          img.alt = ''; // The existing option text provides the accessible name.\n          img.width = 76; img.height = 76;\n          img.decoding = 'async';\n          label.prepend(img);\n        }\n        // Keep a stable image URL while validation observes DOM changes.\n        const url = preview.src + (preview.src.includes('?') ? '&' : '?') + 'width=200';\n        setAttribute(img, 'src', url);\n      }\n    }\n    function reconcile() {\n      const prefix = [];\n      names.forEach((_, i) => {\n        const choices = inputs(i);\n        const possible = variants.filter(v => v.available && prefix.every((value, j) => v.options[j] === value));\n        const allowed = new Set(possible.map(v => v.options[i]));\n        let current = choices.find(el => el.checked);\n        if (!current || !allowed.has(current.value)) {\n          current = choices.find(el => allowed.has(el.value)) || current;\n          if (current) current.checked = true;\n        }\n        for (const input of choices) {\n          const disabled = !allowed.has(input.value);\n          if (input.disabled !== disabled) input.disabled = disabled;\n          if (input.classList.contains('disabled') !== disabled) input.classList.toggle('disabled', disabled);\n          const label = root.querySelector('label[for=\"' + CSS.escape(input.id) + '\"]');\n          if (label) {\n            setAttribute(label, 'aria-disabled', String(disabled));\n            setAttribute(label, 'tabindex', disabled ? '-1' : '0');\n          }\n        }\n        if (current) {\n          prefix.push(current.value);\n          const display = current.closest('.wt-product__option')?.querySelector('strong.value');\n          if (display && display.textContent !== current.value) display.textContent = current.value;\n        }\n      });\n      renderStonePictures();\n      return match(prefix);\n    }\n    function validatePurchase() {\n      const variant = reconcile();\n      const forms = Array.from(root.querySelectorAll('form[action*=\"/cart/add\"]'));\n      let blocked = !variant || !variant.available || !forms.length;\n      for (const form of forms) {\n        const field = form.querySelector('[name=\"id\"]');\n        const valid = Boolean(variant?.available && field && String(field.value) === String(variant.id));\n        blocked = blocked || !valid;\n        for (const button of form.querySelectorAll('[type=\"submit\"]')) {\n          if (!valid && !button.disabled) { button.disabled = true; button.dataset.variantGuardDisabled = 'true'; }\n          if (valid && button.dataset.variantGuardDisabled === 'true') {\n            delete button.dataset.variantGuardDisabled; button.disabled = false;\n          }\n        }\n      }\n      setAttribute(root, 'data-variant-guard-blocked', String(blocked));\n    }\n    function queue() {\n      if (scheduled) return;\n      scheduled = true;\n      requestAnimationFrame(() => { scheduled = false; validatePurchase(); });\n    }\n    function optionInput(event) {\n      const label = event.target.closest('label[for]');\n      return label ? document.getElementById(label.htmlFor) : event.target;\n    }\n    function preventDisabled(event) {\n      const input = optionInput(event);\n      if (input && names.includes(input.name) && input.disabled) {\n        event.preventDefault(); event.stopImmediatePropagation();\n      }\n    }\n    setupOptionPreview();\n    if (!purchaseGuardEnabled) return;\n    root.addEventListener('click', preventDisabled, true);\n    root.addEventListener('keydown', event => {\n      if (['Enter', ' ', 'Spacebar'].includes(event.key)) preventDisabled(event);\n    }, true);\n    root.addEventListener('change', event => {\n      if (!names.includes(event.target.name)) { queue(); return; }\n      reconcile(); // Before the theme reads its option inputs.\n      queue();\n      for (const delay of [100, 400, 1200]) setTimeout(validatePurchase, delay);\n    }, true);\n    root.addEventListener('submit', event => {\n      const form = event.target;\n      if (!form.matches('form[action*=\"/cart/add\"]')) return;\n      const variant = match(selected());\n      const field = form.querySelector('[name=\"id\"]');\n      if (!variant?.available || !field || String(field.value) !== String(variant.id)) {\n        event.preventDefault(); event.stopImmediatePropagation(); validatePurchase();\n      }\n    }, true);\n    new MutationObserver(queue).observe(root, {subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'disabled', 'value', 'checked']});\n    setupOptionPreview();\n    const before = selected().join('\\u0000');\n    reconcile();\n    if (selected().join('\\u0000') !== before) {\n      inputs(0).find(el => el.checked)?.dispatchEvent(new Event('change', {bubbles: true}));\n    }\n    validatePurchase();\n    for (const delay of [100, 400, 1200]) setTimeout(validatePurchase, delay);\n  }\n  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, {once: true});\n  else init();\n})();\n</script>\n{% endif %}"
+          },
+          "disabled": true
+        },
+        "title": {
+          "type": "title",
+          "settings": {
+            "brand": "{{ product.vendor }}",
+            "size_text": 140,
+            "size_text_mobile": 200
+          }
+        },
+        "90ea3cd3-aa22-44f6-b6de-365eb7f85b9c": {
+          "type": "separator",
+          "settings": {
+            "show-separator-line": false,
+            "color-background": "#ffffff",
+            "margin-top": 8,
+            "margin-bottom": 8
+          }
+        },
+        "custom_liquid_VGD46y": {
+          "type": "custom_liquid",
+          "settings": {
+            "custom_liquid": "{% assign b2b_customer = false %}\n\n{% if customer %}\n  {% for tag in customer.tags %}\n    {% if tag contains 'B2B' %}\n      {% assign b2b_customer = true %}\n      {% break %}\n    {% endif %}\n  {% endfor %}\n{% endif %}\n\n{%- unless b2b_customer or product.vendor == 'American Standard' -%}\n\n  {%- assign is_in_target_collections = false -%}\n\n  {%- for c in product.collections -%}\n    {%- if c.handle contains 'tiles'\n      or c.handle contains 'bathware'\n      or c.handle contains 'timber-flooring'\n      or c.handle == 'laminate-flooring'\n      or c.handle == 'hybrid-flooring'\n      or c.handle == 'luxury-vinyl-flooring'\n      or c.handle == 'strand-woven-bamboo-floor'\n      or c.handle == 'engineer-oak-flooring'\n      or c.handle == 'herringbone-flooring'\n      or c.handle == 'chevron-flooring'\n      or c.handle == 'ab-grade-oak-flooring'\n      or c.handle == 'mixer-taps'\n      or c.handle == 'shower-systems'\n      or c.handle == 'basins-wastes'\n      or c.handle == 'toilets'\n      or c.handle == 'vanities-mirrors'\n      or c.handle == 'sinks-accessories'\n      or c.handle == 'bath-spas'\n      or c.handle == 'heating'\n      or c.handle == 'bathroom-accessories'\n      or c.handle == 'natural-stones'\n      or c.handle == 'la-riviera'\n      or c.handle == 'byron'\n      or c.handle == 'otway'\n      or c.handle == 'artemis'\n      or c.handle == 'homey'\n      or c.handle == 'universal'\n      or c.handle == 'altea'\n      or c.handle == 'manufatti'\n      or c.handle == 'pietra'\n    -%}\n      {%- assign is_in_target_collections = true -%}\n      {%- break -%}\n    {%- endif -%}\n  {%- endfor -%}\n\n  {%- assign is_regular_price = true -%}\n\n  {%- if is_in_target_collections -%}\n    <div class=\"tiles-sale-banner w3-panel w3-red\" style=\"display:flex; align-items:center; gap:6px; flex-wrap:wrap;\">\n      <span style=\"text-align:left;\"><strong style=\"font-weight:900;\">NEW YEAR SALE | EXTRA 10% OFF</strong></span>\n      <strong style=\"margin-right:auto; text-align:left;\"></strong>\n      <span style=\"text-align:right;\">Use code: <strong>VICTILES10</strong></span>\n      <span style=\"flex-basis:100%;font-size:12px;text-align:left;\">1–31 January 2027</span>\n    </div>\n  {%- endif -%}\n\n{%- endunless -%}"
+          }
+        },
+        "gsc_countdown_timer_countdown_aPbGbJ": {
+          "type": "shopify://apps/gsc-countdown-timer/blocks/countdown/58dc5b1b-43d2-4209-b1f3-52aff31643ed",
+          "disabled": true,
+          "settings": {
+            "widget_id": "GSC-EMBED-eTpyoIKEVJud"
+          }
+        },
+        "price": {
+          "type": "price",
+          "settings": {
+            "show_tax_included": false,
+            "size_text": 180,
+            "size_text_mobile": 240
+          },
+          "disabled": true
+        },
+        "sku_BWaMGM": {
+          "type": "sku",
+          "settings": {},
+          "disabled": true
+        },
+        "separator_RrKQ4A": {
+          "type": "separator",
+          "settings": {
+            "show-separator-line": false,
+            "color-background": "#ffffff",
+            "margin-top": 8,
+            "margin-bottom": 8
+          }
+        },
+        "c1ba8695-94d2-40ad-ac06-93ec3b8cf38e": {
+          "type": "separator",
+          "settings": {
+            "show-separator-line": false,
+            "color-background": "#ffffff",
+            "margin-top": 8,
+            "margin-bottom": 16
+          }
+        },
+        "product_variations_VPy9FL": {
+          "type": "product_variations",
+          "settings": {
+            "option_name": "",
+            "option_value_metafield": "",
+            "products": []
+          },
+          "disabled": true
+        },
+        "linkedoption_app_block_RyKCxk": {
+          "type": "shopify://apps/linkedoption/blocks/app-block/564f3d71-fe5e-48d7-a0de-284b76666f1e",
+          "settings": {},
+          "disabled": true
+        },
+        "custom_liquid_DVf7Rj": {
+          "type": "custom_liquid",
+          "settings": {
+            "custom_liquid": "{% assign sv = product.selected_or_first_available_variant %}\n{% assign ss = sv.metafields.victiles_supplier_stock.availability.value %}\n\n<vss-stock-block id=\"VssCustom-{{ section.id }}\" data-section=\"{{ section.id }}\" data-url=\"{{ product.url }}\" hidden>\n  <span\n    data-stock\n    data-enabled=\"{{ ss.enabled | escape }}\"\n    data-quantity=\"{{ ss.quantity | escape }}\"\n    data-unit=\"{{ ss.unit | escape }}\"\n    data-checked=\"{{ ss.checked_at | escape }}\"\n    data-expires=\"{{ ss.expires_at | escape }}\"\n    data-variant=\"{{ sv.id }}\"\n    data-incoming-quantity=\"{{ ss.incoming_quantity | escape }}\"\n    data-incoming-expires=\"{{ ss.incoming_expires_at | escape }}\"\n    hidden\n  ></span>\n\n  <div class=\"vss-custom-row\" role=\"status\">\n    <div class=\"vss-custom-label\">\n      <span class=\"vss-custom-dot\" aria-hidden=\"true\"></span>\n      <span data-label></span>\n    </div>\n    <span class=\"vss-custom-incoming\" data-incoming-label hidden></span>\n  </div>\n\n  <div class=\"vss-custom-line\" aria-hidden=\"true\"></div>\n</vss-stock-block>\n\n<style>\n  vss-stock-block { display:block; width:100%; color:#2b813f; margin:20px 0 28px; }\n  vss-stock-block[hidden] { display:none !important; }\n  .vss-custom-row { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:4px 16px; }\n  .vss-custom-label { display:flex; align-items:center; gap:10px; font:inherit; font-size:20px; line-height:1.5; }\n  .vss-custom-incoming { color:#4B5563; font-size:16px; line-height:1.5; }\n  .vss-custom-incoming[hidden] { display:none !important; }\n  .vss-custom-dot { width:12px; height:12px; flex:0 0 12px; border-radius:50%; background:currentColor; }\n  .vss-custom-line { height:7px; width:100%; margin-top:12px; border-radius:4px; background:currentColor; }\n</style>\n\n<script>\nif (!customElements.get('vss-stock-block')) {\n  customElements.define('vss-stock-block', class extends HTMLElement {\n    connectedCallback() {\n      this.scope = this.closest('section[data-product-handle]') || this.closest('.shopify-section');\n      this.sequence = 0;\n      this.start = () => {\n        this.pending = true;\n        this.hidden = true;\n        this.sequence++;\n        clearTimeout(this.timer);\n        this.controller?.abort();\n      };\n      this.end = event => this.load(event.target.currentVariant?.id);\n      this.resume = () => this.paint();\n      this.scope?.addEventListener('variantChangeStart', this.start);\n      this.scope?.addEventListener('variantChangeEnd', this.end);\n      window.addEventListener('pageshow', this.resume);\n      document.addEventListener('visibilitychange', this.resume);\n      this.frame = requestAnimationFrame(() => this.paint());\n    }\n\n    disconnectedCallback() {\n      this.sequence++;\n      this.controller?.abort();\n      clearTimeout(this.timer);\n      cancelAnimationFrame(this.frame);\n      this.scope?.removeEventListener('variantChangeStart', this.start);\n      this.scope?.removeEventListener('variantChangeEnd', this.end);\n      window.removeEventListener('pageshow', this.resume);\n      document.removeEventListener('visibilitychange', this.resume);\n    }\n\n    paint() {\n      clearTimeout(this.timer);\n      this.hidden = true;\n      if (this.pending) return;\n\n      const d = this.querySelector('[data-stock]')?.dataset;\n      if (!d) return;\n\n      const now = Date.now();\n      const checked = Date.parse(d.checked);\n      const expires = Date.parse(d.expires);\n      if (\n        d.enabled !== 'true' ||\n        !/^\\d+(\\.\\d+)?$/.test(d.quantity) ||\n        !Number.isFinite(Number(d.quantity)) ||\n        !d.unit.trim() ||\n        !Number.isFinite(checked) ||\n        !Number.isFinite(expires) ||\n        checked > now + 300000 ||\n        expires <= now ||\n        expires <= checked ||\n        expires - checked > 93600000\n      ) return;\n\n      this.querySelector('[data-label]').textContent = `${d.quantity} ${d.unit} available`;\n\n      const incomingLabel = this.querySelector('[data-incoming-label]');\n      const incomingQuantity = d.incomingQuantity ?? '';\n      const incomingExpires = Date.parse(d.incomingExpires);\n      const showIncoming =\n        (d.unit === 'm²' || d.unit === 'pcs') &&\n        Number(d.quantity) < 100 &&\n        /^\\d+(\\.\\d+)?$/.test(incomingQuantity) &&\n        Number.isFinite(Number(incomingQuantity)) &&\n        Number(incomingQuantity) > 0 &&\n        Number.isFinite(incomingExpires) &&\n        incomingExpires > now;\n\n      incomingLabel.textContent = showIncoming\n        ? `${incomingQuantity} ${d.unit} expected to arrive`\n        : '';\n      incomingLabel.hidden = !showIncoming;\n\n      this.hidden = false;\n      const nextExpiry = showIncoming ? Math.min(expires, incomingExpires) : expires;\n      this.timer = setTimeout(() => this.paint(), Math.min(nextExpiry - now + 50, 2147483647));\n    }\n\n    async load(id) {\n      this.start();\n      if (!id) return;\n\n      const sequence = this.sequence;\n      const controller = new AbortController();\n      this.controller = controller;\n      const timeout = setTimeout(() => controller.abort(), 15000);\n\n      try {\n        const url = new URL(this.dataset.url, location.origin);\n        url.searchParams.set('variant', id);\n        url.searchParams.set('section_id', this.dataset.section);\n        const response = await fetch(url, { signal:controller.signal, credentials:'same-origin' });\n        if (!response.ok) return;\n\n        const html = new DOMParser().parseFromString(await response.text(), 'text/html');\n        const source = html.getElementById(this.id)?.querySelector('[data-stock]');\n        if (!this.isConnected || sequence !== this.sequence || !source || source.dataset.variant !== String(id)) return;\n\n        this.querySelector('[data-stock]').replaceWith(source.cloneNode(true));\n        this.pending = false;\n        this.paint();\n      } catch (error) {\n        if (sequence === this.sequence) this.hidden = true;\n      } finally {\n        clearTimeout(timeout);\n      }\n    }\n  });\n}\n</script>"
+          },
+          "disabled": true
+        },
+        "variant_picker_FHDfXr": {
+          "type": "variant_picker",
+          "settings": {
+            "picker_type": "button",
+            "color_swatch_names": "",
+            "variant_picture_swatch_names": "",
+            "dropdown_swatch_names": "Front Door Size\nReturn Panel Size",
+            "margin-top": 8,
+            "margin-bottom": 8
+          },
+          "disabled": true
+        },
+        "view_collection_VzJzye": {
+          "type": "view_collection",
+          "settings": {},
+          "disabled": true
+        },
+        "inventory_JWQnXt": {
+          "type": "inventory",
+          "settings": {
+            "inventory_threshold": 10,
+            "show_inventory_quantity": true
+          },
+          "disabled": true
+        },
+        "custom_liquid_dafMPN": {
+          "type": "custom_liquid",
+          "disabled": true,
+          "settings": {
+            "custom_liquid": "{% assign in_wall_tiles = false %}\n\n{% for collection in product.collections %}\n  {% if collection.title == 'Wall Tiles' %}\n    {% unless product.tags contains 'Pavers' %}\n      {% unless product.tags contains 'Porcelain Panels' %}\n        {% assign in_wall_tiles = true %}\n      {% endunless %}\n    {% endunless %}\n  {% endif %}\n{% endfor %}\n\n{% if in_wall_tiles %}\n<button\n  type=\"button\"\n  id=\"add-sample\"\n  class=\"button\"\n  style=\"margin-top:10px; background:#000; color:#fff; padding:12px 24px; width:100%;\"\n>\n  Get A Sample\n</button>\n\n<div class=\"my-custom-area\">\n  <p><b>Notes:</b> Please note that samples are not full-size tiles. Colour, shade, texture and pattern between production runs will vary from batch to batch.</p>\n</div>\n\n<!-- Mini-cart popup (fallback if no drawer cart exists) -->\n<div id=\"mini-cart\" style=\"display:none; position:fixed; right:20px; top:100px; background:#fff; border:1px solid #ddd; padding:20px; width:320px; z-index:9999; box-shadow:0 4px 12px rgba(0,0,0,0.15); border-radius:8px;\">\n  <h4 style=\"margin-bottom:10px;\">Your Cart</h4>\n  <div id=\"mini-cart-items\"></div>\n  <a href=\"/cart\" style=\"display:block; margin-top:10px; text-align:center; background:#000; color:#fff; padding:10px; border-radius:5px;\">Go to Cart</a>\n</div>\n{% endif %}\n\n<script>\n// ===== ADD SAMPLE PRODUCT WITH LIMITS =====\ndocument.querySelector('#add-sample')?.addEventListener('click', function() {\n  const mainTitle = \"{{ product.title | escape }}\"; // current product title\n  const mainProductUrl = \"{{ product.url }}\";\n  const mainProductImage = \"{{ product.featured_image | img_url: 'small' }}\";\n\n  const MAX_SAMPLE_PER_PRODUCT = 1;  // ⬅️ Limit 1 per main product\n  const MAX_SAMPLE_TOTAL = 5;        // ⬅️ Limit 5 total samples in cart\n\n  // Step 1: Check cart contents\n  fetch('/cart.js')\n    .then(response => response.json())\n    .then(cart => {\n      let existingSampleQtyForProduct = 0;\n      let totalSampleQty = 0;\n\n      cart.items.forEach(item => {\n        if (item.properties && item.properties[\"Sample of \"]) {\n          totalSampleQty += item.quantity;\n\n          if (item.properties[\"Sample of \"] === mainTitle) {\n            existingSampleQtyForProduct += item.quantity;\n          }\n        }\n      });\n\n      // Check 1 per product rule\n      if (existingSampleQtyForProduct >= MAX_SAMPLE_PER_PRODUCT) {\n        alert(\"You already have a sample for this product in your cart.\");\n        throw new Error(\"Per-product sample limit reached\");\n      }\n\n      // Check total 5 samples rule\n      if (totalSampleQty >= MAX_SAMPLE_TOTAL) {\n        alert(\"You already have the maximum of \" + MAX_SAMPLE_TOTAL + \" samples in your cart.\");\n        throw new Error(\"Total sample limit reached\");\n      }\n\n      // Step 2: Fetch the 'Sample' product\n      return fetch('/products/Sample.js');\n    })\n    .then(response => response.json())\n    .then(product => {\n      const sampleVariantId = product.variants[0].id;\n\n      // Step 3: Add the sample to the cart\n      return fetch('/cart/add.js', {\n        method: 'POST',\n        headers: { 'Content-Type': 'application/json' },\n        body: JSON.stringify({\n          items: [\n            {\n              id: sampleVariantId,\n              quantity: 1,\n              properties: {\n                \"Sample of \": mainTitle,\n                \"Main Product URL\": mainProductUrl,\n                \"Main Product Image\": mainProductImage\n              }\n            }\n          ]\n        })\n      });\n    })\n    .then(() => {\n      // Step 4: Show cart drawer or fallback popup\n      if (window.Shopify && Shopify.theme && Shopify.theme.sections) {\n        const drawerToggle = document.querySelector(\n          '[data-drawer-trigger], button[data-action=\"open-drawer\"], button[aria-controls=\"CartDrawer\"]'\n        );\n        if (drawerToggle) {\n          drawerToggle.click(); // open drawer\n        } else {\n          showMiniCart();\n        }\n      } else {\n        showMiniCart();\n      }\n    })\n    .catch(error => {\n      if (!error.message.includes(\"limit\")) console.error(error);\n    });\n});\n\n// ====== Mini-cart popup (fallback if theme has no drawer) ======\nfunction showMiniCart() {\n  fetch('/cart.js')\n    .then(response => response.json())\n    .then(cart => {\n      const miniCart = document.getElementById('mini-cart');\n      const itemsContainer = document.getElementById('mini-cart-items');\n      itemsContainer.innerHTML = '';\n\n      cart.items.forEach(item => {\n        const imageSrc = item.properties && item.properties[\"Main Product Image\"]\n          ? item.properties[\"Main Product Image\"]\n          : item.image;\n\n        itemsContainer.innerHTML += `\n          <div style=\"margin-bottom:10px; display:flex; align-items:center; gap:10px;\">\n            <img src=\"${imageSrc}\" style=\"width:50px; height:50px; object-fit:cover; border-radius:4px;\">\n            <div>\n              <div style=\"font-size:12px; font-weight:bold; color:blue;\">${item.properties[\"Sample of \"] || ''}</div>\n              <div>Qty: ${item.quantity}</div>\n            </div>\n          </div>\n        `;\n      });\n\n      miniCart.style.display = 'block';\n      setTimeout(() => { miniCart.style.display = 'none'; }, 4000);\n    });\n}\n\n// ===== DISABLE SAMPLE QUANTITY FIELD (cart drawer + cart page) =====\nfunction disableSampleQuantityFields() {\n  const qtyInputs = document.querySelectorAll('input[name=\"updates[]\"], input[data-quantity-input]');\n  qtyInputs.forEach(function(input) {\n    const lineItem = input.closest('[data-cart-item], .cart-item, .cart-drawer__item');\n    const properties = lineItem?.textContent || '';\n    if (properties.includes('Sample of')) {\n      input.value = 1;\n      input.setAttribute('readonly', true);\n      input.style.pointerEvents = 'none';\n      input.style.opacity = '0.5';\n    }\n  });\n}\ndocument.addEventListener(\"DOMContentLoaded\", disableSampleQuantityFields);\n</script>"
+          }
+        },
+        "buy_buttons": {
+          "type": "buy_buttons",
+          "settings": {
+            "show_dynamic_checkout": true,
+            "show_gift_card_recipient": true,
+            "show_qty_selector": false,
+            "text_color": "rgba(0,0,0,0)",
+            "background_color": "rgba(0,0,0,0)"
+          },
+          "disabled": true
+        },
+        "wishlist_by_square_wishlist_button_tz9pqc": {
+          "type": "shopify://apps/wishlist-by-square/blocks/wishlist-button/88ec2beb-ce43-48ed-b791-0a6554082c2b",
+          "settings": {}
+        },
+        "custom_liquid_JpFy7H": {
+          "type": "custom_liquid",
+          "settings": {
+            "custom_liquid": "{% if product.metafields.custom.brochure_link %}\n  <a href=\"{{ product.metafields.custom.brochure_link | escape }}\" \n     class=\"btn brochure-button\" \n     target=\"_blank\" \n     rel=\"noopener noreferrer\">\n    Download Brochure\n  </a>\n{% endif %}"
+          }
+        },
+        "complementary_VKKgGD": {
+          "type": "complementary",
+          "settings": {
+            "block_heading": "Goes well with",
+            "product_list_limit": 5,
+            "enable_swipe": true,
+            "image-ratio": "square"
+          }
+        },
+        "separator_HcYGiH": {
+          "type": "separator",
+          "disabled": true,
+          "settings": {
+            "show-separator-line": true,
+            "color-background": "#dedede",
+            "margin-top": 0,
+            "margin-bottom": 0
+          }
+        },
+        "description": {
+          "type": "description",
+          "disabled": true,
+          "settings": {
+            "is_open": true,
+            "icon": "none"
+          }
+        },
+        "a05fcf3e-8e1a-4f1f-8d97-2055eb17138d": {
+          "type": "separator",
+          "disabled": true,
+          "settings": {
+            "show-separator-line": true,
+            "color-background": "#dedede",
+            "margin-top": 0,
+            "margin-bottom": 0
+          }
+        },
+        "collapsible_tab_yBm3rC": {
+          "type": "collapsible_tab",
+          "disabled": true,
+          "settings": {
+            "heading": "Specifications",
+            "content": "<p>111</p>",
+            "page": "",
+            "custom-liquid": "<script>\ndocument.addEventListener('DOMContentLoaded', function () {\n  document.querySelectorAll('.tfv1-tr').forEach(function (row) {\n    const label = row.querySelector('.tfv1-label .tfv1-data');\n    const value = row.querySelector('.tfv1-value .tfv1-data');\n\n    if (!label || !value) return;\n\n    const labelText = label.textContent.trim();\n    const valueText = value.textContent.trim();\n\n    if (valueText === '-' || valueText === '') {\n      row.style.display = 'none';\n    }\n  });\n});\n</script>",
+            "icon": "none"
+          }
+        },
+        "separator_X73bDR": {
+          "type": "separator",
+          "disabled": true,
+          "settings": {
+            "show-separator-line": true,
+            "color-background": "#dedede",
+            "margin-top": 0,
+            "margin-bottom": 0
+          }
+        },
+        "collapsible_tab_Yk7e3G": {
+          "type": "collapsible_tab",
+          "disabled": true,
+          "settings": {
+            "heading": "Installation Guide",
+            "content": "",
+            "page": "installation-guide",
+            "custom-liquid": "<div class=\"pdf-download\">Product Catalogue <a href=\"https://cdn.shopify.com/s/files/1/0680/5137/0121/files/WARRANTY.pdf?v=1752970977\"><svg id=\"move-layer-down\" xmlns=\"http://www.w3.org/2000/svg\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\"> <path id=\"Path_356\" data-name=\"Path 356\" d=\"M10,5.5l-4,4-4-4\" fill=\"none\" stroke=\"#212121\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\"></path> <line id=\"Line_20\" data-name=\"Line 20\" y1=\"9\" transform=\"translate(6 0.5)\" fill=\"none\" stroke=\"#212121\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\"></line> <line id=\"Line_21\" data-name=\"Line 21\" x1=\"11\" transform=\"translate(0.5 11.5)\" fill=\"none\" stroke=\"#212121\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\"></line> </svg></a>\n</div>",
+            "icon": "none"
+          }
+        },
+        "separator_gDwzxi": {
+          "type": "separator",
+          "disabled": true,
+          "settings": {
+            "show-separator-line": true,
+            "color-background": "#dedede",
+            "margin-top": 0,
+            "margin-bottom": 0
+          }
+        },
+        "collapsible_tab_Q7UFgL": {
+          "type": "collapsible_tab",
+          "disabled": true,
+          "settings": {
+            "heading": "Shipping and Delivery",
+            "content": "<ul><li>At VICTILES, we offer delivery and shop collection for online orders, with standard Metro delivery in Victoria at $110 for tiles and $99 for other products, and in-stock items available for collection or dispatch within 3–5 business days.</li><li>Tiles may vary in colour, texture, or appearance due to their design, and shade variations are common in clay products; no responsibility is accepted for crazing, shade variations, or accidents due to slippery tiles, improper maintenance, or inappropriate tile selection.</li><li>Tiles must be inspected upon receipt and laid according to industry standards, as laying them signifies acceptance of their quality and appearance, with no claims accepted afterwards.</li><li>For change-of-mind returns, you can return unused items within 3 weeks of receipt. A minimum of 3 boxes from the same batch is required. A 30% restocking fee applies.</li></ul>",
+            "page": "",
+            "custom-liquid": "",
+            "icon": "none"
+          }
+        },
+        "separator_dXEhhE": {
+          "type": "separator",
+          "settings": {
+            "show-separator-line": true,
+            "color-background": "#000000",
+            "margin-top": 8,
+            "margin-bottom": 8
+          }
+        },
+        "collapsible_tab_dawn_YE9id3": {
+          "type": "collapsible_tab_dawn",
+          "settings": {
+            "heading": "Description",
+            "icon": "none",
+            "content": "",
+            "page": ""
+          }
+        },
+        "separator_D9UrPr": {
+          "type": "separator",
+          "settings": {
+            "show-separator-line": true,
+            "color-background": "#000000",
+            "margin-top": 8,
+            "margin-bottom": 8
+          }
+        },
+        "collapsible_tab_dawn_KgfFYK": {
+          "type": "collapsible_tab_dawn",
+          "settings": {
+            "heading": "Specifications",
+            "icon": "none",
+            "content": "",
+            "page": "specification"
+          }
+        },
+        "separator_HVXhc7": {
+          "type": "separator",
+          "settings": {
+            "show-separator-line": true,
+            "color-background": "#000000",
+            "margin-top": 8,
+            "margin-bottom": 8
+          }
+        },
+        "collapsible_tab_dawn_99Dp8g": {
+          "type": "collapsible_tab_dawn",
+          "settings": {
+            "heading": "Download",
+            "icon": "none",
+            "content": "",
+            "page": "installation-guide"
+          }
+        },
+        "separator_iFpRqG": {
+          "type": "separator",
+          "settings": {
+            "show-separator-line": true,
+            "color-background": "#000000",
+            "margin-top": 8,
+            "margin-bottom": 8
+          }
+        },
+        "collapsible_tab_dawn_UApMah": {
+          "type": "collapsible_tab_dawn",
+          "settings": {
+            "heading": "Shipping and Delivery",
+            "icon": "none",
+            "content": "<h3>Delivery across Australia</h3><p>Delivery cost depends on the screen and your location, and is calculated at checkout.</p><h3>Dispatch and in-store pickup</h3><p>In-stock items are typically ready for pickup or dispatch within <strong>3–5 business days</strong>. In-store pickup is available for online orders.</p><h3>Check your screen before installation</h3><p>Check the size, glass and hardware as soon as your order arrives and before it is installed. Contact us straight away if anything is damaged or missing.</p><h3>Change-of-mind returns</h3><p>You can return unused items within <strong>3 weeks of receipt</strong>. A 30% restocking fee applies.</p>",
+            "page": ""
+          }
+        },
+        "separator_Wnmnyf": {
+          "type": "separator",
+          "settings": {
+            "show-separator-line": true,
+            "color-background": "#000000",
+            "margin-top": 8,
+            "margin-bottom": 8
+          }
+        },
+        "share_buttons_Ct9CXx": {
+          "type": "share_buttons",
+          "disabled": true,
+          "settings": {
+            "heading": "Share",
+            "social_facebook_link": true,
+            "social_twitter_link": true,
+            "social_pinterest_link": true,
+            "social_whatsapp_link": true,
+            "mail_link": true
+          }
+        },
+        "contact_form_popup_jE3XnQ": {
+          "type": "contact_form_popup",
+          "settings": {
+            "size_icon": "none",
+            "size_link": "Contact Us for Sample"
+          }
+        },
+        "shower_builder": {
+          "type": "shower_builder",
+          "settings": {
+            "tip": "Measure after the walls and floor are tiled. Check the top, middle and bottom.",
+            "help": "For other sizes call 1300 569 065."
+          }
+        }
+      },
+      "block_order": [
+        "custom_liquid_mHjxdA",
+        "title",
+        "90ea3cd3-aa22-44f6-b6de-365eb7f85b9c",
+        "custom_liquid_VGD46y",
+        "gsc_countdown_timer_countdown_aPbGbJ",
+        "price",
+        "sku_BWaMGM",
+        "separator_RrKQ4A",
+        "c1ba8695-94d2-40ad-ac06-93ec3b8cf38e",
+        "product_variations_VPy9FL",
+        "linkedoption_app_block_RyKCxk",
+        "custom_liquid_DVf7Rj",
+        "variant_picker_FHDfXr",
+        "view_collection_VzJzye",
+        "inventory_JWQnXt",
+        "custom_liquid_dafMPN",
+        "shower_builder",
+        "buy_buttons",
+        "wishlist_by_square_wishlist_button_tz9pqc",
+        "custom_liquid_JpFy7H",
+        "complementary_VKKgGD",
+        "separator_HcYGiH",
+        "description",
+        "a05fcf3e-8e1a-4f1f-8d97-2055eb17138d",
+        "collapsible_tab_yBm3rC",
+        "separator_X73bDR",
+        "collapsible_tab_Yk7e3G",
+        "separator_gDwzxi",
+        "collapsible_tab_Q7UFgL",
+        "separator_dXEhhE",
+        "collapsible_tab_dawn_YE9id3",
+        "separator_D9UrPr",
+        "collapsible_tab_dawn_KgfFYK",
+        "separator_HVXhc7",
+        "collapsible_tab_dawn_99Dp8g",
+        "separator_iFpRqG",
+        "collapsible_tab_dawn_UApMah",
+        "separator_Wnmnyf",
+        "share_buttons_Ct9CXx",
+        "contact_form_popup_jE3XnQ"
+      ],
+      "custom_css": [
+        ".button-layout {display: flex; gap: 10px; flex-direction: row;}",
+        ".product__tax {display: none;}",
+        ".button-layout .button {margin-top: 0; border: 1px solid #000;}",
+        ".button-layout #custom-add-to-cart {border: 1px solid #000;}",
+        "@media (max-width: 790px) {.button-layout {flex-direction: column; } .button- .button h1.wt-product__name {font-size: 18px !important; } .wt-product__option .swiper-slide {max-width: 80% !important; }}",
+        ".product-price-per-m2 {font-size: 30px !important; font-weight: 600 !important;}"
+      ],
+      "settings": {
+        "vanity_product": "kingsley-freestanding-vanity-1200mm-single-bowl-coastal-oak",
+        "vanity_intro": "<p><strong>Kingsley Collection</strong></p><ul><li>Premium plywood construction</li><li>Drawer organiser included</li><li>Premium soft-closing runners</li><li>Grooved panel design</li><li>Two-pack matt and durable timber finishes</li><li>Double bowl option for 1500mm only</li><li>Side storage space</li><li>Australian Design Number: 202616973</li></ul>",
+        "vanity_specs": "Cabinet colour: Coastal Oak\nSize: 1200mm Single Bowl\nDimensions: 1200mm wide × 460mm deep × 860mm high\nTop options: Cabinet Only, Flat Stone Bench Top, or Stone Top with Ceramic Undermount Basin",
+        "bathware_menu_handles": "bathwares bathwares-mixer-taps short-basin-mixers tall-basin-mixers wall-mixers wall-mixers-with-divertors bath-basin-wall-mixer-sets free-standing-bath-mixers three-pieces-basin-sets three-pieces-bath-sets wall-top-assemblies basin-spouts bath-spout sink-spouts sink-laundry-mixer sink-laundry-tap-sets sensor-taps twin-showers rail-showers hand-showers shower-heads shower-arms shower-screens bath-screens walk-in-panels moulded-shower-bases tiled-bases niche-boxes shower-floor-wastes linear-floor-grates above-counter-basins semi-recessed-basins insert-vanity-basins semi-insert-basins under-counter-basins wall-mounted-basins freestanding-basins basin-wastes bottle-traps back-to-wall-toilet-suites close-coupled-toilets bidets disabled-toilet junior-toilets toilet-seats toilet-spare-parts inwall-toilets concealed-cisterns push-plate-buttons smart-toilets smart-bidet-toilet-seats vanity freestanding-vanities wall-hung-vanities tall-boys led-mirror framed-mirrors led-mirror-cabinets mirror-cabinets kitchen-sinks stainless-steel-sinks granite-sinks fireclay-sinks single-bowl-sinks double-bowls-sinks laundry-troughs sink-wastes insert-baths freestanding-baths back-to-wall-baths corner-baths insert-spas freestanding-spas corner-spas bath-wastes floor-heating thermostats insulation space-heating in-wall-heating-system towel-rings towel-racks hand-towel-rails single-towel-rails double-towel-rails heated-towel-rails non-heated-towel-ladders heated-towel-ladders toilet-roll-holders toilet-brush-holders robe-hooks soap-dishes shower-shelves dda-care-accessories mixer-taps shower-systems basins-wastes all-toilets sinks-accessories bath-spas heating bathroom-accessories bathroom-mixers spouts kitchen-mixers bathroom-tap-sets commercial-tapwares showers shower-screens-panels shower-bases shower-wastes-channels basins basin-wastes-traps toilet-suites inwall-toilet-suites smart-toilet-series tornado-rimless-toilets mirrors all-mirror-cabinets sink-accessories bathtubs spas bath-accessories underfloor-heating other-heating towel-rings-rails towel-ladders toilet-holders other-bathroom-accessories",
+        "full-width-enabled": false,
+        "desktop-media-size": "normal",
+        "desktop-layout": "carousel-horizontal",
+        "desktop-image-ratio": "original",
+        "enable_video_looping": true,
+        "enable-preselected-variant": true,
+        "enable-image-zoom": true,
+        "mobile-image": "small",
+        "text_color": "rgba(0,0,0,0)",
+        "background_color": "rgba(0,0,0,0)",
+        "margin-top": 40,
+        "margin-bottom": 60
+      }
+    },
+    "featured_collection_UUywA6": {
+      "type": "featured-collection",
+      "disabled": true,
+      "name": "t:sections.featured-collection.presets.name",
+      "settings": {
+        "title": "You may also like",
+        "disable_on_mobile": false,
+        "collection": "tiles",
+        "product_list": [],
+        "products_to_show": 5,
+        "enable_stack_products": false,
+        "show_view_all": false,
+        "button_select": "primary",
+        "show_see_all": false,
+        "number_of_column_desktop": 5,
+        "spacing_desktop": "16",
+        "make_products_full_width": true,
+        "number_of_column_mobile": 2.1,
+        "spacing_mobile": "16",
+        "text_alignment": "left",
+        "image_ratio": "square",
+        "show_video": false,
+        "show_secondary_image": false,
+        "show_vendor": true,
+        "show_product_rating": true,
+        "enable_quick_add_button": false,
+        "color-body-text": "rgba(0,0,0,0)",
+        "background_color": "rgba(0,0,0,0)",
+        "margin-top": 20,
+        "margin-bottom": 20
+      }
+    },
+    "product_recommendations_pNX3q4": {
+      "type": "product-recommendations",
+      "name": "t:sections.product-recommendations.presets.name",
+      "settings": {
+        "heading": "You may also like",
+        "disable_on_mobile": false,
+        "products_to_show": 10,
+        "number_of_column_desktop": 5,
+        "make_products_full_width": true,
+        "show_secondary_image_on_hover": true,
+        "number_of_column_mobile": 2.1,
+        "text_alignment": "left",
+        "image_ratio": "square",
+        "show_vendor": true,
+        "show_product_rating": true,
+        "color-body-text": "rgba(0,0,0,0)",
+        "background_color": "rgba(0,0,0,0)",
+        "margin-top": 20,
+        "margin-bottom": 20
+      }
+    },
+    "video_reels_Wkg9w6": {
+      "type": "video-reels",
+      "blocks": {
+        "product_UpYgx8": {
+          "type": "product",
+          "settings": {
+            "video_hosted": "shopify://files/videos/reelvideo_2.mp4",
+            "featured_product": "aura-white-matt-travertine-tile-look-600x600mm"
+          }
+        },
+        "product_H76EPY": {
+          "type": "product",
+          "settings": {
+            "video_hosted": "shopify://files/videos/bc5b22c0-5261-11f0-b18e-f5abde61943a.MP4",
+            "featured_product": "hf-origin-white-matt-finish-300x600mm"
+          }
+        },
+        "product_8Tbrwp": {
+          "type": "product",
+          "settings": {
+            "video_hosted": "shopify://files/videos/Videos2026-01-08_135225_188.mp4",
+            "featured_product": "est-05232-piemme-300x600mm-homey-stripes-blue-glossy-made-in-italy"
+          }
+        },
+        "product_xn3cY6": {
+          "type": "product",
+          "settings": {
+            "video_hosted": "shopify://files/videos/Videos2026-01-08_135216_550.mp4",
+            "featured_product": "equ0031-la-riviera-vert-gloss-subway-65x200mm-made-in-spain"
+          }
+        },
+        "product_6MUqQg": {
+          "type": "product",
+          "settings": {
+            "video_hosted": "shopify://files/videos/video111_Alan.mp4",
+            "featured_product": "tus0023-universal-mirabell-feature-610x1222mm"
+          }
+        },
+        "product_nMjfUV": {
+          "type": "product",
+          "settings": {
+            "video_hosted": "shopify://files/videos/MW.mp4",
+            "featured_product": "caloro60120m-calacutta-oro-matt-600x1200mm"
+          }
+        },
+        "product_cJYXpQ": {
+          "type": "product",
+          "settings": {
+            "video_hosted": "shopify://files/videos/shirley.mp4",
+            "featured_product": "plasil3060m-plazzo-silver-matt-300x600mm"
+          }
+        },
+        "product_nEqXiV": {
+          "type": "product",
+          "settings": {
+            "video_hosted": "shopify://files/videos/dune-mosaic.mp4",
+            "featured_product": "188859-dune-kit-kat-mosaic-water-glossy-115x231"
+          }
+        },
+        "product_jb4qKW": {
+          "type": "product",
+          "settings": {
+            "video_hosted": "shopify://files/videos/reefvideo_3.mp4",
+            "featured_product": "victiles-wins-600x600mm-matt-porcelian-tile-moon"
+          }
+        },
+        "product_r8DhUf": {
+          "type": "product",
+          "settings": {
+            "video_hosted": "shopify://files/videos/reelvideo_4.mp4",
+            "featured_product": "dec-forcar-deco-formes-carrara-298x256mm"
+          }
+        },
+        "product_BcEtdT": {
+          "type": "product",
+          "settings": {
+            "video_hosted": "shopify://files/videos/06JulyWEB.mp4",
+            "featured_product": "orbat-light-grey-matt-tile-p4-600x600mm"
+          }
+        }
+      },
+      "block_order": [
+        "product_UpYgx8",
+        "product_H76EPY",
+        "product_8Tbrwp",
+        "product_xn3cY6",
+        "product_6MUqQg",
+        "product_nMjfUV",
+        "product_cJYXpQ",
+        "product_nEqXiV",
+        "product_jb4qKW",
+        "product_r8DhUf",
+        "product_BcEtdT"
+      ],
+      "custom_css": [
+        ".video-reels [data-swiper-slide] .video-container low-power-video {border-radius: 0px !important;}",
+        ".video-reels [data-swiper-slide] .video-container {border-radius: 0px !important;}",
+        ".shoppable-product-card {border-radius: 0px !important;}",
+        "span.price-item.price-item--regular.wt-product__price__final.wt-product__price__final {color: #ca151d !important;}"
+      ],
+      "settings": {
+        "heading": "Latest Inspirations",
+        "quick-add-enabled": false,
+        "hide-brand-name": false,
+        "video_button": false,
+        "color-body-text": "rgba(0,0,0,0)",
+        "background_color": "rgba(0,0,0,0)",
+        "margin-top": 60,
+        "margin-bottom": 20
+      }
+    },
+    "image_with_text_xaU3tD": {
+      "type": "image-with-text",
+      "blocks": {
+        "text_TDDdDy": {
+          "type": "text",
+          "settings": {
+            "text": "<h2>Tiles Melbourne – Affordable Quality Tiles & Flooring</h2><p>Looking for high-quality tiles in Melbourne at the best prices? VICTILES is a trusted tile store offering a wide range of wall tiles, floor tiles, bathware, timber flooring and more. Whether you're renovating or building, we supply premium tiles Melbourne homeowners and builders rely on for style, durability, and value.</p>",
+            "text_style": "body",
+            "disable_on_mobile": false
+          }
+        }
+      },
+      "block_order": [
+        "text_TDDdDy"
+      ],
+      "custom_css": [
+        "h2 {font-size: 1.6em;}"
+      ],
+      "name": "t:sections.image-with-text.presets.name",
+      "settings": {
+        "title": "",
+        "layout": "text_first",
+        "desktop-percentage-image-width": 50,
+        "full-width-enabled": false,
+        "slide_height": "fixed_height",
+        "desktop_fixed_height": 320,
+        "mobile_fixed_height": 460,
+        "section-color-body-text": "rgba(0,0,0,0)",
+        "section-color-overlay": "#dfdfdf",
+        "section-color-overlay-opacity": 100,
+        "color-body-text": "rgba(0,0,0,0)",
+        "color-overlay": "rgba(0,0,0,0)",
+        "color-overlay-opacity": 100,
+        "desktop_image": "shopify://shop_images/victiles_store.jpg",
+        "desktop_text_vertical_position": "center",
+        "desktop_text_horizontal_position": "left",
+        "mobile_image": "shopify://shop_images/victile_store_mobile_new.jpg",
+        "mobile_text_horizontal_position": "center",
+        "margin-top": 20,
+        "margin-bottom": 20
+      }
+    },
+    "image_with_text_g6dtNn": {
+      "type": "image-with-text",
+      "blocks": {
+        "heading_qiyabL": {
+          "type": "heading",
+          "settings": {
+            "heading": "Melbourne’s Trusted Tile Store",
+            "heading_is_h1": false,
+            "disable_on_mobile": false,
+            "size_heading": 100,
+            "size_heading_mobile": 100
+          }
+        },
+        "text_LhBgDY": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Looking for quality tiles in Melbourne at the best prices? VICTILES is a trusted tiles store offering tiles for every need. From bathroom tiles and kitchen tiles to floor tiles and feature wall tiles, we supply tiles that Melbourne homeowners and builders rely on for style, durability and value. Whether you're renovating or building, our tiles selection and competitive pricing make VICTILES your ultimate tiles destination.</p>",
+            "text_style": "body",
+            "disable_on_mobile": false
+          }
+        }
+      },
+      "block_order": [
+        "heading_qiyabL",
+        "text_LhBgDY"
+      ],
+      "name": "t:sections.image-with-text.presets.name",
+      "settings": {
+        "title": "",
+        "layout": "image_first",
+        "desktop-percentage-image-width": 50,
+        "full-width-enabled": false,
+        "slide_height": "fixed_height",
+        "desktop_fixed_height": 320,
+        "mobile_fixed_height": 460,
+        "section-color-body-text": "rgba(0,0,0,0)",
+        "section-color-overlay": "rgba(0,0,0,0)",
+        "section-color-overlay-opacity": 100,
+        "color-body-text": "rgba(0,0,0,0)",
+        "color-overlay": "rgba(0,0,0,0)",
+        "color-overlay-opacity": 100,
+        "desktop_image": "shopify://shop_images/hp_p3.jpg",
+        "desktop_text_vertical_position": "center",
+        "desktop_text_horizontal_position": "left",
+        "mobile_image": "shopify://shop_images/hp_p3_mobile.jpg",
+        "mobile_text_horizontal_position": "center",
+        "margin-top": 20,
+        "margin-bottom": 20
+      }
+    },
+    "image_with_text_6eHa6t": {
+      "type": "image-with-text",
+      "blocks": {
+        "heading_D3AMnB": {
+          "type": "heading",
+          "settings": {
+            "heading": "Upgrade Your Space",
+            "heading_is_h1": false,
+            "disable_on_mobile": false,
+            "size_heading": 200,
+            "size_heading_mobile": 100
+          }
+        },
+        "text_m4Jtpa": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Discover premium-quality tiles, flooring, bathware, and more — all in one place.<br/>Explore our extensive collection and enjoy a seamless one-stop shopping experience, with expert advice from our sales team to help you choose products that work beautifully together for your home or commercial space.</p>",
+            "text_style": "body",
+            "disable_on_mobile": false
+          }
+        },
+        "button_Mcp9Rh": {
+          "type": "button",
+          "settings": {
+            "button_select": "primary",
+            "button_label": "View More",
+            "button_link": "shopify://pages/project",
+            "disable_on_mobile": false
+          }
+        }
+      },
+      "block_order": [
+        "heading_D3AMnB",
+        "text_m4Jtpa",
+        "button_Mcp9Rh"
+      ],
+      "settings": {
+        "title": "",
+        "layout": "text_first",
+        "desktop-percentage-image-width": 50,
+        "full-width-enabled": false,
+        "slide_height": "adapt_to_first_image",
+        "desktop_fixed_height": 320,
+        "mobile_fixed_height": 460,
+        "section-color-body-text": "rgba(0,0,0,0)",
+        "section-color-overlay": "#dedede",
+        "section-color-overlay-opacity": 100,
+        "color-body-text": "rgba(0,0,0,0)",
+        "color-overlay": "rgba(0,0,0,0)",
+        "color-overlay-opacity": 100,
+        "desktop_image": "shopify://shop_images/ecfb56101e2f4e1e907629d378a2a580.jpg",
+        "desktop_text_vertical_position": "center",
+        "desktop_text_horizontal_position": "left",
+        "mobile_text_horizontal_position": "center",
+        "margin-top": 60,
+        "margin-bottom": 60
+      }
+    },
+    "176767554562fee611": {
+      "type": "_blocks",
+      "settings": {}
+    },
+    "ec5a6457-3cb6-4605-94df-ac6400f950f1": {
+      "type": "featured-collection",
+      "disabled": true,
+      "settings": {
+        "title": "You May Also Like",
+        "disable_on_mobile": false,
+        "collection": "",
+        "product_list": [
+          "12timblg-61231-timeworn-blue-gloss-100x200mm",
+          "12timblx-61230-timeworn-blue-external-100x200mm",
+          "12timgyg-61229-timeworn-grey-gloss-100x200mm",
+          "12timgyx-61228-timeworn-grey-external-100x200mm",
+          "12timwhg-61227-timeworn-white-gloss-100x200mm"
+        ],
+        "products_to_show": 10,
+        "enable_stack_products": false,
+        "show_view_all": false,
+        "button_select": "primary",
+        "show_see_all": false,
+        "number_of_column_desktop": 5,
+        "spacing_desktop": "8",
+        "make_products_full_width": false,
+        "number_of_column_mobile": 2,
+        "spacing_mobile": "16",
+        "text_alignment": "left",
+        "image_ratio": "square",
+        "show_video": false,
+        "show_secondary_image": true,
+        "show_vendor": true,
+        "show_product_rating": false,
+        "enable_quick_add_button": false,
+        "color-body-text": "rgba(0,0,0,0)",
+        "background_color": "rgba(0,0,0,0)",
+        "margin-top": 60,
+        "margin-bottom": 60
+      }
+    },
+    "benefits_video_wybLKE": {
+      "type": "benefits-video",
+      "blocks": {
+        "video_Mf6bbL": {
+          "type": "video",
+          "settings": {
+            "text": "<p>Your text here</p>"
+          }
+        },
+        "video_DzEYDn": {
+          "type": "video",
+          "settings": {
+            "text": "<p>Your text here</p>"
+          }
+        },
+        "video_LA4tdJ": {
+          "type": "video",
+          "settings": {
+            "text": "<p>Your text here</p>"
+          }
+        },
+        "video_kFaM7T": {
+          "type": "video",
+          "settings": {
+            "text": "<p>Your text here</p>"
+          }
+        },
+        "video_4YwRcz": {
+          "type": "video",
+          "settings": {
+            "text": "<p>Your text here</p>"
+          }
+        },
+        "video_cpxigk": {
+          "type": "video",
+          "settings": {
+            "text": "<p>Your text here</p>"
+          }
+        }
+      },
+      "block_order": [
+        "video_Mf6bbL",
+        "video_DzEYDn",
+        "video_LA4tdJ",
+        "video_kFaM7T",
+        "video_4YwRcz",
+        "video_cpxigk"
+      ],
+      "disabled": true,
+      "settings": {
+        "heading": "Benefits video reels",
+        "video_button": false,
+        "text_alignment": "center",
+        "text_style": "body",
+        "color-body-text": "rgba(0,0,0,0)",
+        "background_color": "rgba(0,0,0,0)",
+        "margin-top": 20,
+        "margin-bottom": 20
+      }
+    },
+    "features_banner_wiKkaQ": {
+      "type": "features-banner",
+      "blocks": {
+        "image_P4yL64": {
+          "type": "image",
+          "settings": {
+            "select_icon": "bag",
+            "heading": "Banner title",
+            "text": "<p>Items you love at prices that fit your budget.</p>",
+            "link": ""
+          }
+        },
+        "image_m7jjzm": {
+          "type": "image",
+          "settings": {
+            "select_icon": "user",
+            "heading": "Banner title",
+            "text": "<p>Items you love at prices that fit your budget.</p>",
+            "link": ""
+          }
+        },
+        "image_AkKWrq": {
+          "type": "image",
+          "settings": {
+            "select_icon": "search",
+            "heading": "Banner title",
+            "text": "<p>Items you love at prices that fit your budget.</p>",
+            "link": ""
+          }
+        },
+        "image_XPgaAR": {
+          "type": "image",
+          "settings": {
+            "select_icon": "star",
+            "heading": "Banner title",
+            "text": "<p>Items you love at prices that fit your budget.</p>",
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "image_P4yL64",
+        "image_m7jjzm",
+        "image_AkKWrq",
+        "image_XPgaAR"
+      ],
+      "disabled": true,
+      "settings": {
+        "heading": "",
+        "size_heading_mobile": 80,
+        "size_heading": 80,
+        "icon_width_mobile": 36,
+        "icon_width_desktop": 48,
+        "icon_layout": "center",
+        "columns_desktop": "4",
+        "icon_layout_mobile": "grid",
+        "color_body_icon": "rgba(0,0,0,0)",
+        "color_background_icon": "rgba(0,0,0,0)",
+        "color_body_text": "rgba(0,0,0,0)",
+        "background_color": "rgba(0,0,0,0)",
+        "margin-top": 40,
+        "margin-bottom": 40
+      }
+    },
+    "newsletter_pEcrBa": {
+      "type": "newsletter",
+      "blocks": {
+        "heading_mLFMeW": {
+          "type": "heading",
+          "settings": {
+            "heading": "Subscribe to our emails",
+            "heading_disable_on_mobile": false,
+            "size_heading": 100,
+            "size_heading_mobile": 100
+          }
+        },
+        "paragraph_d8VNPK": {
+          "type": "paragraph",
+          "settings": {
+            "paragraph": "<p>Be the first to know about new collections and exclusive offers.</p>",
+            "text_disable_on_mobile": false
+          }
+        },
+        "email_form_gTPAyG": {
+          "type": "email_form",
+          "settings": {
+            "button_select": "primary"
+          }
+        }
+      },
+      "block_order": [
+        "heading_mLFMeW",
+        "paragraph_d8VNPK",
+        "email_form_gTPAyG"
+      ],
+      "disabled": true,
+      "settings": {
+        "color-body-text": "rgba(0,0,0,0)",
+        "background_color": "rgba(0,0,0,0)",
+        "margin-top": 60,
+        "margin-bottom": 60
+      }
+    }
+  },
+  "order": [
+    "breadcrumbs",
+    "vt_breadcrumbs",
+    "175125954834cec904",
+    "17497278860a20bda0",
+    "main",
+    "featured_collection_UUywA6",
+    "product_recommendations_pNX3q4",
+    "video_reels_Wkg9w6",
+    "image_with_text_xaU3tD",
+    "image_with_text_g6dtNn",
+    "image_with_text_6eHa6t",
+    "176767554562fee611",
+    "ec5a6457-3cb6-4605-94df-ac6400f950f1",
+    "benefits_video_wybLKE",
+    "features_banner_wiKkaQ",
+    "newsletter_pEcrBa"
+  ]
+}

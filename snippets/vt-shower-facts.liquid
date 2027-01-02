@@ -1,0 +1,6 @@
+{%- comment -%} Key facts of a shower screen, under the price. Everything comes from the product's Shower screen series entry (Content > Metaobjects). Accepts: ser {%- endcomment -%}
+<ul class="vt-bath-facts" not-quick-add>
+  {%- if ser.screen_type.value != blank -%}<li>{{ ser.screen_type.value | escape }}, {{ ser.glass.value | split: ' clear' | first | escape }} safety glass</li>{%- endif -%}
+  {%- if ser.front_width.value != blank -%}<li>{% if ser.door.value == 'entry' %}Each side{% else %}Fits openings{% endif %} {{ ser.front_width.value | escape }}{% if ser.door.value != 'entry' %} wide{% endif %}</li>{%- endif -%}
+  {%- if ser.door_side.value != blank -%}<li>{{ ser.door_side.value | escape }}</li>{%- endif -%}
+</ul>

@@ -1,0 +1,231 @@
+{%- comment -%}
+  Shower screen builder. Front only adds this product. Front and return adds the matching
+  variant of the Front & Return product, so the SKU is the same one Odoo uses.
+  Standard sets are one product at the set price. Corner entry screens are two
+  sides of the same product. Accepts: product, block (settings: tip, help)
+{%- endcomment -%}
+{%- liquid
+  assign ph = product.handle
+  assign fix = 'Brackets'
+  assign entry = false
+  assign front_word = '-front-only'
+  assign series_handle = ''
+  assign set_handle = ''
+  if ph contains 'gem-series-configuration-a-'
+    assign series_handle = 'gem-a-shower-screens'
+  elsif ph contains 'gem-series-configuration-b-'
+    assign series_handle = 'gem-b-shower-screen'
+  elsif ph contains 'gem-series-configuration-c-'
+    assign series_handle = 'gem-c-shower-screens'
+  elsif ph contains 'violet-10-10mm-frameless-pivot-'
+    assign series_handle = 'violet-10-pivot-shower-screen'
+    assign set_handle = 'violet-10-10mm-frameless-pivot-standard-set'
+    assign fix = 'Channel'
+  elsif ph contains 'violet-10-10mm-frameless-sliding-'
+    assign series_handle = 'violet-10-sliding-shower-screen'
+    assign fix = 'Channel'
+  elsif ph contains 'semi-frameless-corner-entry'
+    assign series_handle = 'violet-6-sliding-shower-screen'
+    assign entry = true
+    assign front_word = '-corner-entry'
+  elsif ph contains 'semi-frameless-pivot-'
+    assign series_handle = 'violet-6-pivot-shower-screen'
+  elsif ph contains 'semi-frameless-sliding-'
+    assign series_handle = 'violet-6-sliding-shower-screen'
+  endif
+  assign series = collections[series_handle]
+  assign order = 'Chrome,Black,Gun Metal,Brushed Nickel,Brushed Gold' | split: ','
+  assign colour = ''
+  assign colour_handle = ''
+  assign own = ph | replace: 'gunmetal', 'gun-metal'
+  for c in order
+    assign ch = c | handleize
+    if own contains ch
+      assign colour = c
+      assign colour_handle = ch
+    endif
+  endfor
+  for p in series.products
+    assign h = p.handle | replace: 'gunmetal', 'gun-metal'
+    if h contains '-front-return' and h contains colour_handle
+      assign full = p
+    endif
+  endfor
+  assign corner = false
+  assign ret_fixed = false
+  if full != blank
+    assign corner = true
+    assign rs = full.variants.first.option2
+    unless rs contains '-'
+      assign ret_fixed = true
+    endunless
+  endif
+  assign front = product
+  assign start = 'front'
+  if ph contains '-front-return'
+    assign start = 'corner'
+    assign front_word = '-front-return'
+    for p in series.products
+      assign h = p.handle | replace: 'gunmetal', 'gun-metal'
+      if h contains '-front-only' and h contains colour_handle
+        assign front = p
+      endif
+    endfor
+  endif
+  assign door = 'hinge'
+  if entry
+    assign door = 'entry'
+  elsif series_handle contains 'violet-10-pivot'
+    assign door = 'pivot'
+  elsif series_handle contains 'violet-10-sliding'
+    assign door = 'slide'
+  elsif series_handle contains 'violet-6-pivot'
+    assign door = 'fpivot'
+  elsif series_handle contains 'violet-6-sliding'
+    assign door = 'fslide'
+  endif
+  assign ser = product.metafields.shower.series.value
+  assign trade = false
+  for tag in customer.tags
+    if tag contains 'B2B'
+      assign trade = true
+    endif
+  endfor
+  assign sel = product.selected_variant
+  assign step = 0
+-%}
+{{ 'vt-shower-builder.css' | asset_url | stylesheet_tag }}
+<vt-shower-builder class="vt-sb vt-sb--{{ colour_handle }}"{% if entry %} data-entry{% endif %} {{ block.shopify_attributes }}>
+  <p class="vt-sb__price"><span data-sb="price">{{ product.price_min | money }}</span> <small>incl. GST<span data-sb="for"></span></small></p>
+  {%- if trade -%}<p class="vt-sb__tip">Retail price shown. Any trade pricing on your account is applied in the cart.</p>{%- endif -%}
+  {%- if ser != blank -%}{%- render 'vt-shower-facts', ser: ser -%}{%- endif -%}
+
+  {%- unless entry -%}
+  {%- assign step = step | plus: 1 -%}
+  <fieldset class="vt-sb__step">
+    <legend class="vt-sb__label">{{ step }}. Where is the shower?</legend>
+    <div class="vt-sb__cards">
+      <label class="vt-sb__card">
+        <input type="radio" name="sb-layout" value="front"{% if start == 'front' %} checked{% endif %}>
+        <span class="vt-sb__box">
+          {% render 'vt-shower-pic', place: 'front', door: door %}
+          <span class="vt-sb__text"><b>Between two walls</b><small>Front only</small></span>
+        </span>
+      </label>
+      {%- if corner -%}
+      <label class="vt-sb__card">
+        <input type="radio" name="sb-layout" value="corner"{% if start == 'corner' %} checked{% endif %}>
+        <span class="vt-sb__box">
+          {% render 'vt-shower-pic', place: 'corner', door: door %}
+          <span class="vt-sb__text"><b>In a corner</b><small>Front and return panel</small></span>
+        </span>
+      </label>
+      {%- endif -%}
+    </div>
+  </fieldset>
+  {%- endunless -%}
+
+  {%- assign step = step | plus: 1 -%}
+  <div class="vt-sb__step" role="group" aria-labelledby="sb-finish-label">
+    <span class="vt-sb__label" id="sb-finish-label">{{ step }}. Finish: <span>{{ colour }}</span></span>
+    <div class="vt-sb__finishes">
+      {%- for c in order -%}
+        {%- assign ch = c | handleize -%}
+        {%- for p in series.products -%}
+          {%- assign h = p.handle | replace: 'gunmetal', 'gun-metal' -%}
+          {%- if h contains front_word and h contains ch -%}
+            <a class="vt-sb__finish" data-sb-finish href="/products/{{ p.handle }}{% if p.template_suffix != 'shower-builder' %}?view=shower-builder{% endif %}"{% if p.id == product.id %} aria-current="true"{% endif %}><span class="vt-sb__dot vt-sb__dot--{{ ch }}" aria-hidden="true"></span>{{ c }}</a>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endfor -%}
+    </div>
+  </div>
+
+  {%- assign step = step | plus: 1 -%}
+  <div class="vt-sb__step" role="group" aria-labelledby="sb-size-label">
+    <span class="vt-sb__label" id="sb-size-label">{{ step }}. Your size</span>
+    <div class="vt-sb__sets" data-sb="sets" hidden><span>Standard sets:</span></div>
+    <p class="vt-sb__near" data-sb="near" aria-live="polite" hidden></p>
+    <div class="vt-sb__measure">
+      <div class="vt-sb__plan" aria-hidden="true">
+        {%- unless entry -%}
+        <svg viewBox="0 0 200 150" font-size="15" font-weight="600" fill="#1c1c1c" data-sb-front>
+          <path d="M30 118V20H170V118" fill="none" stroke="#8d8882" stroke-width="9"/>
+          <path d="M35 112H165" stroke="#c8141c" stroke-width="5"/><text x="95" y="140">A</text>
+        </svg>
+        {%- endunless -%}
+        <svg viewBox="0 0 200 150" font-size="15" font-weight="600" fill="#1c1c1c" data-sb-corner{% unless entry %} hidden{% endunless %}>
+          <path d="M30 118V20H185" fill="none" stroke="#8d8882" stroke-width="9"/>
+          <path d="M35 112H150V25" fill="none" stroke="#c8141c" stroke-width="5"/><text x="88" y="140">A</text><text x="164" y="75">B</text>
+        </svg>
+      </div>
+      <div>
+        <div class="vt-sb__field">
+          <label for="sb-a">{% if entry %}A: first side{% else %}A: front width{% endif %}</label>
+          <div class="vt-sb__input"><input id="sb-a" data-sb="a" type="number" inputmode="numeric" min="1" step="1" autocomplete="off" aria-describedby="sb-a-note"><span>mm</span></div>
+          <p class="vt-sb__note" id="sb-a-note" data-sb="a-note" aria-live="polite"></p>
+        </div>
+        {%- if corner or entry -%}
+        <div class="vt-sb__field" data-sb-corner{% unless entry %} hidden{% endunless %}>
+          <label for="sb-b">{% if entry %}B: second side{% else %}B: return depth{% endif %}</label>
+          {%- if ret_fixed -%}
+          <div class="vt-sb__input"><select id="sb-b" data-sb="b" data-fixed aria-describedby="sb-b-note">
+            <option value="">Choose a panel</option>
+          </select></div>
+          {%- else -%}
+          <div class="vt-sb__input"><input id="sb-b" data-sb="b" type="number" inputmode="numeric" min="1" step="1" autocomplete="off" aria-describedby="sb-b-note"><span>mm</span></div>
+          {%- endif -%}
+          <p class="vt-sb__note" id="sb-b-note" data-sb="b-note" aria-live="polite"></p>
+        </div>
+        {%- endif -%}
+      </div>
+    </div>
+    {%- if block.settings.tip != blank -%}<p class="vt-sb__tip">{{ block.settings.tip | escape }}</p>{%- endif -%}
+  </div>
+
+  {%- if front.options contains 'Fixing' -%}
+  {%- assign step = step | plus: 1 -%}
+  <fieldset class="vt-sb__step">
+    <legend class="vt-sb__label">{{ step }}. Wall fixing</legend>
+    <div class="vt-sb__cards">
+      {%- for v in front.options_by_name['Fixing'].values -%}
+      <label class="vt-sb__card">
+        <input type="radio" name="sb-fixing" value="{{ v | escape }}"{% if v == fix %} checked{% endif %}>
+        <span class="vt-sb__box vt-sb__box--fix"><span class="vt-sb__text"><b>{{ v }}</b><small>{% if v == fix %}Standard for this screen{% else %}Same price{% endif %}</small></span>
+          <svg class="vt-sb__fix" viewBox="0 0 72 64" fill="none" aria-hidden="true"><path fill="#c9c3ba" d="M0 0h18v64H0z"/><path class="g" d="M20 5h54v54H20z"/>{% if v == 'Channel' %}<path class="h" d="M17 2h7v60h-7z"/>{% else %}<path class="h" d="M17 12h12v11H17zM17 41h12v11H17z"/>{% endif %}</svg></span>
+      </label>
+      {%- endfor -%}
+    </div>
+  </fieldset>
+  {%- endif -%}
+
+  <div class="vt-sb__sum">
+    <div class="vt-sb__row"><span data-sb="front-label">{% if entry %}Side A{% else %}Front with door{% endif %}</span><span data-sb="front-line"></span></div>
+    {%- if corner or entry -%}<div class="vt-sb__row" data-sb="return-row"{% unless entry %} hidden{% endunless %}><span>{% if entry %}Side B{% else %}Return panel{% endif %}</span><span data-sb="return-line"></span></div>{%- endif -%}
+    <div class="vt-sb__row vt-sb__row--total"><span>Total</span><span data-sb="total"></span></div>
+  </div>
+  <button type="button" class="vt-sb__btn" data-sb="add">Add to cart</button>
+  <p class="vt-sb__err" data-sb="err" role="alert" hidden></p>
+
+  {%- capture sides_json -%}
+    {%- if entry -%}
+      {%- for v in product.variants -%}{"id":{{ v.id }},"size":{{ v.option1 | json }},"price":{{ v.price }}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}
+    {%- endif -%}
+  {%- endcapture -%}
+  {%- capture combo_json -%}
+    {%- unless entry -%}{%- for v in full.variants -%}{"id":{{ v.id }},"f":{{ v.option1 | json }},"r":{{ v.option2 | json }},"price":{{ v.price }}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}{%- endunless -%}
+  {%- endcapture -%}
+  {%- capture set_json -%}
+    {%- if set_handle != '' -%}
+      {%- assign first = true -%}
+      {%- for v in all_products[set_handle].variants -%}{%- if v.option1 == colour -%}{%- unless first -%},{%- endunless -%}{%- assign first = false -%}{"id":{{ v.id }},"a":{{ v.option2 | split: ' x ' | first | plus: 0 }},"b":{{ v.option2 | split: ' x ' | last | remove: 'mm' | plus: 0 }},"price":{{ v.price }}}{%- endif -%}{%- endfor -%}
+    {%- endif -%}
+  {%- endcapture -%}
+  <script type="application/json" data-sb-data>
+    {"series":{{ series_handle | append: front_word | json }},"currency":{{ cart.currency.iso_code | json }},"help":{{ block.settings.help | json }},
+    "sel":{% if sel %}{"price":{{ sel.price }},"label":{{ sel.title | json }}}{% else %}null{% endif %},
+    "front":[{%- for v in front.variants -%}{"id":{{ v.id }},"size":{{ v.option1 | json }},"fixing":{{ v.option2 | default: '' | json }},"price":{{ v.price }}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}],
+    "sides":[{{ sides_json }}],"combos":[{{ combo_json }}],"sets":[{{ set_json }}]}
+  </script>
+</vt-shower-builder>
+<script src="{{ 'vt-shower-builder.js' | asset_url }}" defer></script>
