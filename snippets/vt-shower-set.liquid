@@ -5,11 +5,12 @@
   Accepts: product, series (collection with every size), ser (Shower screen series entry)
 {%- endcomment -%}
 {%- assign v = product.selected_or_first_available_variant -%}
+{%- assign many = false -%}{%- if series.id != blank -%}{%- assign many = true -%}{%- endif -%}
 <vt-shower-builder class="vt-sb vt-sb--chrome" data-one>
-  <p class="vt-sb__price">{{ v.price | money }} <small>incl. GST{% if series.products_count > 0 or v.title contains "x" or v.title contains "Return" %}, complete set{% endif %}</small></p>
+  <p class="vt-sb__price">{{ v.price | money }} <small>incl. GST{% if many or v.title contains "x" or v.title contains "Return" %}, complete set{% endif %}</small></p>
   {%- if ser != blank -%}{%- render 'vt-shower-facts', ser: ser -%}{%- endif -%}
   {%- assign n = 0 -%}
-  {%- unless product.has_only_default_variant or series.products_count > 0 -%}
+  {%- unless product.has_only_default_variant or many -%}
   {%- comment -%} One product with its own options: a card for each choice. {%- endcomment -%}
   {%- for o in product.options_with_values -%}
   {%- assign n = n | plus: 1 -%}
@@ -41,7 +42,7 @@
   </div>
   {%- endfor -%}
   {%- endunless -%}
-  {%- if series.products_count > 0 -%}
+  {%- if many -%}
   <div class="vt-sb__step" role="group" aria-labelledby="sb-set-label">
     <span class="vt-sb__label" id="sb-set-label">1. Your size</span>
     <div class="vt-sb__finishes vt-sb__corners">
