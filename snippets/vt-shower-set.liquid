@@ -1,12 +1,47 @@
 {%- comment -%}
-  Shower screen sold as one complete corner set (curved or angled front). One product per size,
+  Shower screen added to the cart in one piece. Either one product per size (curved or angled front),
+  or one product with its own Size, Layout or Color options,
   so the customer picks a size, sees which corner it fits, and adds it to the cart.
   Accepts: product, series (collection with every size), ser (Shower screen series entry)
 {%- endcomment -%}
 {%- assign v = product.selected_or_first_available_variant -%}
 <vt-shower-builder class="vt-sb vt-sb--chrome" data-one>
-  <p class="vt-sb__price">{{ v.price | money }} <small>incl. GST, complete set</small></p>
+  <p class="vt-sb__price">{{ v.price | money }} <small>incl. GST{% if series.products_count > 0 or v.title contains "x" or v.title contains "Return" %}, complete set{% endif %}</small></p>
   {%- if ser != blank -%}{%- render 'vt-shower-facts', ser: ser -%}{%- endif -%}
+  {%- assign n = 0 -%}
+  {%- unless product.has_only_default_variant or series.products_count > 0 -%}
+  {%- comment -%} One product with its own options: a card for each choice. {%- endcomment -%}
+  {%- for o in product.options_with_values -%}
+  {%- assign n = n | plus: 1 -%}
+  {%- assign oi = forloop.index0 -%}
+  {%- assign is_colour = false -%}{%- if o.name == 'Color' or o.name == 'Finish' -%}{%- assign is_colour = true -%}{%- endif -%}
+  <div class="vt-sb__step" role="group" aria-labelledby="sb-opt-{{ oi }}">
+    <span class="vt-sb__label" id="sb-opt-{{ oi }}">{{ n }}. {% if o.name == 'Size' %}Your size{% elsif o.name == 'Layout' %}Where is the shower?{% else %}Finish: <span>{{ v.options[oi] }}</span>{% endif %}</span>
+    <div class="vt-sb__finishes{% unless is_colour %} vt-sb__corners{% endunless %}">
+      {%- for val in o.values -%}
+        {%- assign hit = nil -%}
+        {%- for w in product.variants -%}
+          {%- assign same = true -%}
+          {%- for x in w.options -%}{%- assign want = v.options[forloop.index0] -%}{%- if forloop.index0 == oi -%}{%- assign want = val.name -%}{%- endif -%}{%- if x != want -%}{%- assign same = false -%}{%- endif -%}{%- endfor -%}
+          {%- if same -%}{%- assign hit = w -%}{%- endif -%}
+        {%- endfor -%}
+        <a class="vt-sb__finish" href="/products/{{ product.handle }}?{% if product.template_suffix != 'shower-builder' %}view=shower-builder&{% endif %}variant={{ hit.id }}"{% if val.name == v.options[oi] %} aria-current="true"{% endif %}>
+          {%- if is_colour -%}<span class="vt-sb__dot vt-sb__dot--{{ val.name | replace: 'Matte Black', 'Black' | handleize }}" aria-hidden="true"></span>{{ val.name }}
+          {%- else -%}<b>{% if val.name == 'Front Only' %}Between two walls{% elsif val.name == 'Front and Return' %}In a corner{% else %}{{ val.name }}{% endif %}</b>
+            {%- if o.name == 'Layout' -%}<span>{{ val.name }}</span>{%- endif -%}
+            {%- assign nom = val.name | split: 'x' | first | remove: 'mm' | strip -%}
+            {%- assign parts = ser.front_sizes.value | split: ', ' -%}
+            {%- for q in parts -%}{%- assign y = q | split: '=' -%}{%- if y[0] == nom -%}<span>Fits {{ y[1] | replace: '-', ' to ' }} mm each way</span>{%- endif -%}{%- endfor -%}
+            <span>{{ hit.price | money }}</span>
+          {%- endif -%}</a>
+      {%- endfor -%}
+    </div>
+    {%- if o.name == 'Size' -%}<p class="vt-sb__tip">Measure from the corner along both walls. Both measurements need to be inside the range shown.</p>{%- endif -%}
+    {%- if o.name == 'Layout' -%}<p class="vt-sb__tip">Front fits {{ ser.front_width.value | escape }}.{% if ser.return_depth.value != blank %} Return panel fits {{ ser.return_depth.value | escape }}.{% endif %} Measure before you order.</p>{%- endif -%}
+  </div>
+  {%- endfor -%}
+  {%- endunless -%}
+  {%- if series.products_count > 0 -%}
   <div class="vt-sb__step" role="group" aria-labelledby="sb-set-label">
     <span class="vt-sb__label" id="sb-set-label">1. Your size</span>
     <div class="vt-sb__finishes vt-sb__corners">
@@ -19,6 +54,7 @@
     </div>
     <p class="vt-sb__tip">Measure from the corner along both walls. Both measurements need to be inside the range shown.</p>
   </div>
+  {%- endif -%}
   <button type="button" class="vt-sb__btn" data-sb="add">Add to cart</button>
   <p class="vt-sb__err" data-sb="err" role="alert" hidden></p>
   <script type="application/json" data-sb-data>{"one":{{ v.id }},"currency":{{ cart.currency.iso_code | json }}}</script>
