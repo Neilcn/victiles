@@ -8,9 +8,19 @@ if (!customElements.get('vt-shower-builder')) {
       const nf = new Intl.NumberFormat('en-AU', { style: 'currency', currency: this.data.currency });
       this.money = (c) => nf.format(c / 100);
       this.el = (n) => this.querySelector(`[data-sb="${n}"]`);
+      /* One complete set: nothing to choose but the size, which is its own product. */
+      if (this.data.one) {
+        this.pick = { s: {}, set: { id: this.data.one } };
+        this.el('add').addEventListener('click', () => this.add());
+        return;
+      }
       this.fixed = !!(this.el('b') && this.el('b').hasAttribute('data-fixed'));
       const d = this.data, std = (x) => /Standard Set/i.test(x.f);
       const mm = (t) => Number((t.match(/\d+/) || [0])[0]);
+      /* Nominal sizes (820mm) become what they fit (750-810mm). */
+      const fit = (m, v) => (m && m[v]) || v, map = d.fit || {};
+      d.front.forEach((x) => { x.size = fit(map.f, x.size); });
+      d.combos.forEach((x) => { x.f = fit(map.f, x.f); x.r = fit(map.r, x.r); });
       d.combos.filter(std).forEach((x) => d.sets.push({ id: x.id, a: mm(x.f), b: mm(x.r), price: x.price }));
       d.combos = d.combos.filter((x) => !std(x));
       /* Each return adds the same amount to every front, so the first front gives the return prices. */
@@ -106,7 +116,7 @@ if (!customElements.get('vt-shower-builder')) {
       const fresh = d.sel && !s.a && !s.b;
       this.el('price').textContent = fresh ? this.money(d.sel.price) : (done ? '' : 'From ') + this.money(total);
       this.el('for').textContent = fresh ? `, ${d.sel.label}` : '';
-      if (!this.entry) this.el('front-label').textContent = set ? `Standard set ${set.a} x ${set.b}mm` : 'Front with door';
+      if (!this.entry) this.el('front-label').textContent = set ? `Standard set ${set.a} x ${set.b}mm` : d.frontLabel || 'Front with door';
       this.el('front-line').textContent = set ? this.money(set.price) : f ? this.money(f.price) : 'Enter A';
       if (this.el('return-row')) {
         this.el('return-row').hidden = !s.corner || !!set;

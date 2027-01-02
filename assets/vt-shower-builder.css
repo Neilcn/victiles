@@ -87,3 +87,6 @@ sticky-buy-button { display: none !important; }
   .vt-sb__box--fix .vt-sb__text { padding: 8px 0 8px 10px; }
   .vt-sb__fix { width: 54px; height: 62px; }
 }
+/* Complete corner sets: one card per size */
+.vt-sb__corners .vt-sb__finish { padding: 12px 8px; font-size: 14px; font-weight: 400; }
+.vt-sb__corners .vt-sb__finish b { font-size: 15px; }

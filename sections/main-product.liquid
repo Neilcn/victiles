@@ -870,7 +870,7 @@
                                 <div class="wt-product__brand wt-product__brand--row">
                                     <span class="wt-product__brand__name">{%- if block.settings.brand == product.vendor -%}{%- render 'vt-brand', product: product -%}{%- else -%}{{ block.settings.brand }}{%- endif -%}</span>
                                 </div>
-                                <div class="vt-titlerow"><h1 class="wt-product__name">{% if template.suffix == 'shower-builder' %}{{ product.title | split: ' Front Only' | first | split: ' Front & Return' | first | remove: ' –' | remove: ' Chrome' | remove: ' Black' | remove: ' Brushed Gold' }}{% else %}{{ product.title }}{% endif %}</h1>{% render 'vt-heart', place: 'title' %}</div>
+                                <div class="vt-titlerow"><h1 class="wt-product__name">{% if template.suffix == 'shower-builder' %}{{ product.title | split: ' Front Only' | first | split: ' Front & Return' | first | split: ' Door Only' | first | split: ' Door And Return' | first | remove: ' –' | remove: ' Chrome' | remove: ' Black' | remove: ' Brushed Gold' }}{% else %}{{ product.title }}{% endif %}</h1>{% render 'vt-heart', place: 'title' %}</div>
                             </div>
                         {%- when 'price' -%}
                             <div

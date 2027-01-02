@@ -1,0 +1,26 @@
+{%- comment -%}
+  Shower screen sold as one complete corner set (curved or angled front). One product per size,
+  so the customer picks a size, sees which corner it fits, and adds it to the cart.
+  Accepts: product, series (collection with every size), ser (Shower screen series entry)
+{%- endcomment -%}
+{%- assign v = product.selected_or_first_available_variant -%}
+<vt-shower-builder class="vt-sb vt-sb--chrome" data-one>
+  <p class="vt-sb__price">{{ v.price | money }} <small>incl. GST, complete set</small></p>
+  {%- if ser != blank -%}{%- render 'vt-shower-facts', ser: ser -%}{%- endif -%}
+  <div class="vt-sb__step" role="group" aria-labelledby="sb-set-label">
+    <span class="vt-sb__label" id="sb-set-label">1. Your size</span>
+    <div class="vt-sb__finishes vt-sb__corners">
+      {%- assign sizes = series.products | sort: 'price' -%}
+      {%- for p in sizes -%}
+        {%- assign s = p.metafields.shower.series.value -%}
+        {%- assign size = p.title | split: ' ' | last | remove: 'mm' -%}
+        <a class="vt-sb__finish" href="/products/{{ p.handle }}{% if p.template_suffix != 'shower-builder' %}?view=shower-builder{% endif %}"{% if p.id == product.id %} aria-current="true"{% endif %}><b>{{ size }} x {{ size }}mm</b>{% if s.front_width.value != blank %}<span>Fits {{ s.front_width.value | escape }} each way</span>{% endif %}<span>{{ p.price | money }}</span></a>
+      {%- endfor -%}
+    </div>
+    <p class="vt-sb__tip">Measure from the corner along both walls. Both measurements need to be inside the range shown.</p>
+  </div>
+  <button type="button" class="vt-sb__btn" data-sb="add">Add to cart</button>
+  <p class="vt-sb__err" data-sb="err" role="alert" hidden></p>
+  <script type="application/json" data-sb-data>{"one":{{ v.id }},"currency":{{ cart.currency.iso_code | json }}}</script>
+</vt-shower-builder>
+<script src="{{ 'vt-shower-builder.js' | asset_url }}" defer></script>

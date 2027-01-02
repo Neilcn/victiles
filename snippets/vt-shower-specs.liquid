@@ -20,6 +20,19 @@
     assign entry = true
   endif
 -%}
+  {%- comment -%} Sold by a nominal size: list what each size fits. {%- endcomment -%}
+  {%- assign fa = ser.front_width.value -%}
+  {%- if ser.front_sizes.value != blank -%}
+    {%- capture fa -%}{%- assign parts = ser.front_sizes.value | split: ', ' -%}{%- for x in parts -%}{%- assign y = x | split: '=' -%}{{ y[1] }} mm{% if y[0] != y[1] %} ({{ y[0] }} size){% endif %}{%- unless forloop.last -%}, {% endunless -%}{%- endfor -%}{%- endcapture -%}
+  {%- endif -%}
+  {%- assign fb = ser.return_depth.value -%}
+  {%- if ser.return_sizes.value != blank -%}
+    {%- capture fb -%}{%- assign parts = ser.return_sizes.value | split: ', ' -%}{%- for x in parts -%}{%- assign y = x | split: '=' -%}{{ y[1] }} mm{% if y[0] != y[1] %} ({{ y[0] }} size){% endif %}{%- unless forloop.last -%}, {% endunless -%}{%- endfor -%}{%- endcapture -%}
+  {%- endif -%}
+  {%- assign la = 'Front width (A)' -%}
+  {%- assign lb = 'Return depth (B)' -%}
+  {%- if ser.door.value == 'walkin' -%}{%- assign la = 'Panel width (A)' -%}{%- endif -%}
+  {%- if ser.door.value == 'curved' or ser.door.value == 'neo' -%}{%- assign la = 'Fits, first wall' -%}{%- assign lb = 'Fits, second wall' -%}{%- endif -%}
 <dl class="vt-bath-specs">
   {%- render 'vt-spec-text', label: 'Series', text: ser.name.value -%}
   {%- render 'vt-spec-text', label: 'Supplier code', text: ser.code.value -%}
@@ -32,8 +45,8 @@
   {%- if entry -%}
     {%- render 'vt-spec-text', label: 'Each side', text: ser.front_width.value -%}
   {%- else -%}
-    {%- render 'vt-spec-text', label: 'Front width (A)', text: ser.front_width.value -%}
-    {%- render 'vt-spec-text', label: 'Return depth (B)', text: ser.return_depth.value -%}
+    {%- render 'vt-spec-text', label: la, text: fa -%}
+    {%- render 'vt-spec-text', label: lb, text: fb -%}
   {%- endif -%}
   {%- render 'vt-spec-text', label: 'Door width', text: ser.door_width.value -%}
   {%- render 'vt-spec-text', label: 'Clear opening', text: ser.door_opening.value -%}

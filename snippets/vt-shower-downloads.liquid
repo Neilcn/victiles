@@ -15,11 +15,19 @@
     {%- assign vt_url = ser.measure_guide | file_url -%}
     {%- render 'vt-doc-card', url: vt_url, title: 'Shower Screen Measuring Guide', note: 'Six steps to get your size right.', style: 'shower-measure' -%}
   {%- endif -%}
-  {%- if ser.install_front.value != blank -%}
+  {%- assign one_guide = false -%}
+  {%- if ser.install_front.value != blank and ser.install_corner.value != blank -%}
+    {%- assign ua = ser.install_front | file_url -%}{%- assign ub = ser.install_corner | file_url -%}
+    {%- if ua == ub -%}{%- assign one_guide = true -%}{%- endif -%}
+  {%- endif -%}
+  {%- if one_guide -%}
+    {%- render 'vt-doc-card', url: ua, title: 'Installation Guide', note: 'Step by step fitting instructions.', style: 'install' -%}
+  {%- endif -%}
+  {%- if ser.install_front.value != blank and one_guide == false -%}
     {%- assign vt_url = ser.install_front | file_url -%}
     {%- render 'vt-doc-card', url: vt_url, title: 'Installation Guide: Front Only', note: 'For a shower between two walls.', style: 'install' -%}
   {%- endif -%}
-  {%- if ser.install_corner.value != blank -%}
+  {%- if ser.install_corner.value != blank and one_guide == false -%}
     {%- assign vt_url = ser.install_corner | file_url -%}
     {%- assign vt_title = 'Installation Guide: Front and Return' -%}
     {%- if ser.door.value == 'entry' -%}{%- assign vt_title = 'Installation Guide' -%}{%- endif -%}
