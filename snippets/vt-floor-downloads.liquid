@@ -18,7 +18,7 @@
       endif
       assign name = item.file_name | append: ''
       assign low = name | downcase
-      if low contains 'install' or low contains 'warranty' or low contains 'care' or low contains 'brochure'
+      if low contains 'install' or low contains 'warranty' or low contains 'care' or low contains 'maintenance' or low contains 'brochure'
         continue
       endif
       assign key = '|' | append: item.system.handle | append: '|'
@@ -40,7 +40,7 @@
       assign seen = seen | append: item.system.handle | append: '|'
       assign tech_count = tech_count | plus: 1
       assign title = name | split: ' - ' | first
-      assign title = title | replace: 'VOC Floorscore', 'VOC' | replace: 'Acoustic Report', 'Acoustic Test' | remove: ' P3'
+      assign title = title | replace: 'VOC Floorscore', 'VOC' | replace: 'Acoustic Report', 'Acoustic Test' | remove: ' P3' | replace: 'Fire&Smoke', 'Fire and Smoke'
       if title contains 'Test'
         assign title = title | append: ' Report'
       elsif title == 'VOC'
@@ -59,7 +59,7 @@
   {%- endfor -%}
 {%- endcapture -%}
 <div class="vt-docs vt-docs--many vt-docs--floor">
-  {%- assign groups = 'install,warranty,care,brochure' | split: ',' -%}
+  {%- assign groups = 'install,warranty,care,maintenance,brochure' | split: ',' -%}
   {%- for group in groups -%}
     {%- for item in product.metafields.custom.installation_guide.value -%}
       {%- liquid
@@ -75,7 +75,7 @@
         if seen contains key
           continue
         endif
-        assign title = name | split: ' - ' | first | replace: 'Floor Care', 'Floor Care Guide'
+        assign title = name | split: ' - ' | first | replace: 'Floor Care', 'Floor Care Guide' | replace: 'Maintenance', 'Floor Care Guide'
         if low contains 'herringbone' or low contains 'parquetry'
           if f.pattern.value == 'Plank'
             continue
@@ -95,7 +95,7 @@
           assign b = 'Guide'
         elsif group == 'warranty'
           assign style = 'bath-warranty'
-        elsif group == 'care'
+        elsif group == 'care' or group == 'maintenance'
           assign style = 'care'
         endif
       -%}

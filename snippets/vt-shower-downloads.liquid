@@ -15,6 +15,16 @@
     {%- assign vt_url = ser.measure_guide | file_url -%}
     {%- render 'vt-doc-card', url: vt_url, title: 'Shower Screen Measuring Guide', note: 'Six steps to get your size right.', style: 'shower-measure' -%}
   {%- endif -%}
+  {%- if ser.install_front.value != blank -%}
+    {%- assign vt_url = ser.install_front | file_url -%}
+    {%- render 'vt-doc-card', url: vt_url, title: 'Installation Guide: Front Only', note: 'For a shower between two walls.', style: 'install' -%}
+  {%- endif -%}
+  {%- if ser.install_corner.value != blank -%}
+    {%- assign vt_url = ser.install_corner | file_url -%}
+    {%- assign vt_title = 'Installation Guide: Front and Return' -%}
+    {%- if ser.door.value == 'entry' -%}{%- assign vt_title = 'Installation Guide' -%}{%- endif -%}
+    {%- render 'vt-doc-card', url: vt_url, title: vt_title, note: 'For a shower in a corner.', style: 'install' -%}
+  {%- endif -%}
   {%- assign vt_handle = 'warranty-' | append: vendor -%}
   {%- assign item = metaobjects.installation_guide[vt_handle] -%}
   {%- if item.pdf_file != blank -%}

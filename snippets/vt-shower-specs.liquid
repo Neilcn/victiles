@@ -22,8 +22,11 @@
 -%}
 <dl class="vt-bath-specs">
   {%- render 'vt-spec-text', label: 'Series', text: ser.name.value -%}
+  {%- render 'vt-spec-text', label: 'Supplier code', text: ser.code.value -%}
   {%- render 'vt-spec-text', label: 'Type', text: ser.screen_type.value -%}
+  {%- render 'vt-spec-text', label: 'Layout', text: ser.panel_layout.value -%}
   {%- render 'vt-spec-text', label: 'Finish', text: colour -%}
+  {%- render 'vt-spec-text', label: 'Finishes available', text: ser.finishes.value -%}
   {%- render 'vt-spec-text', label: 'Glass', text: ser.glass.value -%}
   {%- render 'vt-spec-text', label: 'Glass height', text: ser.glass_height.value -%}
   {%- if entry -%}
@@ -32,11 +35,16 @@
     {%- render 'vt-spec-text', label: 'Front width (A)', text: ser.front_width.value -%}
     {%- render 'vt-spec-text', label: 'Return depth (B)', text: ser.return_depth.value -%}
   {%- endif -%}
-  {%- render 'vt-spec-text', label: 'Door opening', text: ser.door_opening.value -%}
+  {%- render 'vt-spec-text', label: 'Door width', text: ser.door_width.value -%}
+  {%- render 'vt-spec-text', label: 'Clear opening', text: ser.door_opening.value -%}
+  {%- render 'vt-spec-text', label: 'Door swing', text: ser.door_swing.value -%}
   {%- render 'vt-spec-text', label: 'Door side', text: ser.door_side.value -%}
   {%- render 'vt-spec-text', label: 'Hardware', text: ser.hardware.value -%}
   {%- render 'vt-spec-text', label: 'Wall fixing', text: ser.wall_fixing.value -%}
+  {%- render 'vt-spec-text', label: 'Wall adjustment', text: ser.wall_adjustment.value -%}
   {%- render 'vt-spec-text', label: 'Water seal', text: ser.water_seal.value -%}
   {%- render 'vt-spec-text', label: 'Suits', text: ser.suits.value -%}
+  {%- render 'vt-spec-text', label: 'Installation', text: ser.installation.value -%}
+  {%- render 'vt-spec-text', label: 'Care', text: ser.care.value -%}
   {%- render 'vt-spec-text', label: 'Warranty', text: ser.warranty.value -%}
 </dl>
